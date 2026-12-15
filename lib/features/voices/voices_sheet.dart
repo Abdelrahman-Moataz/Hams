@@ -51,6 +51,12 @@ class _VoicesSheetState extends State<_VoicesSheet> {
     if (mounted) setState(() => _playingId = null);
   }
 
+  void _say(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Palette.surfaceRaised),
+    );
+  }
+
   Future<void> _playDevice(Narrator n) async {
     final lang = AppSettings.instance.lang;
     final text = ContentRepository.instance.previewFor(lang);
@@ -93,7 +99,10 @@ class _VoicesSheetState extends State<_VoicesSheet> {
             ),
             const SizedBox(height: 18),
             Text(s.voiceLabel, style: Theme.of(context).textTheme.labelSmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
+            Text(s.voicesAreGenerated,
+                style: const TextStyle(color: Palette.textMuted, fontSize: 12, height: 1.5)),
+            const SizedBox(height: 10),
             for (final n in narrators)
               _VoiceRow(
                 narrator: n,
@@ -103,12 +112,11 @@ class _VoicesSheetState extends State<_VoicesSheet> {
                 onPlay: () => n.isDevice ? _playDevice(n) : _playRecorded(n),
                 onSelect: () {
                   if (n.isDevice) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(s.deviceOnlyComparison),
-                        backgroundColor: Palette.surfaceRaised,
-                      ),
-                    );
+                    _say(s.deviceOnlyComparison);
+                    return;
+                  }
+                  if (!n.hasFullSet) {
+                    _say(s.previewOnlyWhy);
                     return;
                   }
                   settings.setVoice(n.id);
@@ -150,7 +158,9 @@ class _VoiceRow extends StatelessWidget {
     final s = S(lang);
     final subtitle = narrator.isDevice
         ? (narrator.label(lang) ?? '')
-        : (narrator.gender == 'female' ? s.t('امرأة', 'Woman') : s.t('رجل', 'Man'));
+        : narrator.hasFullSet
+            ? (narrator.gender == 'female' ? s.t('امرأة', 'Woman') : s.t('رجل', 'Man'))
+            : '${narrator.gender == 'female' ? s.t('امرأة', 'Woman') : s.t('رجل', 'Man')} · ${s.previewOnly}';
     return InkWell(
       onTap: onSelect,
       child: Padding(
