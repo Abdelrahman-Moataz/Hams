@@ -6,6 +6,7 @@ const sceneAssets = {
   'desert': 'assets/scenes/desert.webp',
   'home': 'assets/scenes/home.webp',
   'travel': 'assets/scenes/travel.webp',
+  'kids': 'assets/scenes/kids.webp',
 };
 
 /// A single still behind the storyteller. Controls and text remain on the

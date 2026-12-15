@@ -37,7 +37,7 @@ void main() {
       }
     }
     expect(resolved, names);
-    expect(resolved.length, 252);
+    expect(resolved.length, 300);
   });
 
   test(

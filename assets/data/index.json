@@ -1,5 +1,5 @@
 {
- "version": 9,
+ "version": 11,
  "themes": {
   "rain": {
    "ar": "مطر وشتا",
@@ -20,6 +20,10 @@
   "travel": {
    "ar": "سفر وقطر",
    "en": "Travel and Trains"
+  },
+  "kids": {
+   "ar": "حكايات صغار",
+   "en": "Little Ones"
   }
  },
  "preview": {
@@ -570,6 +574,96 @@
      "وبعد شوية، حسيت إني تقيل شوية. مش تقل تعب. تقل نوم.",
      "وسندت راسي على الحيطة، وسيبت الشنطة تحت السرير، وسيبت الدنيا كلها تحت السرير، ونمت."
     ]
+   },
+   {
+    "id": "ar-21",
+    "lang": "ar",
+    "theme": "kids",
+    "title": "القمر اللي بيتكسف",
+    "minutes": 3,
+    "words": 171,
+    "paragraphs": [
+     "القمر طلع بدري الليلة دي، قبل ما الدنيا تنام. بس لما بصّ على المدينة لقى النور لسه قوي، والمصابيح شغالة، والناس لسه صاحية. فاتكسف، واستخبى ورا سحابة.",
+     "السحابة كانت ناعمة وبيضا زي القطن، وحسّت بيه وهو بيدخل جواها. قالتله: مالك يا قمر، إيه اللي جابك هنا؟",
+     "قالها: أنا طالع كل يوم، ومحدش بيبصلي. كلهم بيبصوا للمصابيح، وأنا قاعد لوحدي فوق.",
+     "السحابة ضحكت ضحكة هادية، وقالتله: استنى شوية. أنا عارفة حاجة إنت مش عارفها.",
+     "وفي أوضة صغيرة تحت، طفل فتح الشباك عشان يدخّل هوا. وشاف السما، وقال بصوت واطي: القمر!",
+     "القمر سمع الصوت، وطلّع نصه من ورا السحابة بالراحة.",
+     "الطفل رفع إيده وقال: إنت لسه هنا. أنا قلت يمكن نمت.",
+     "السحابة بعدت شوية، والنور وقع على الأرض، وبقى زي سجادة فضية ممدودة في الأوضة.",
+     "الطفل قال: تعالى كل يوم، وأنا هستناك.",
+     "القمر وعد، وقعد ساكت يحرس الشباك.",
+     "الأوضة هديت. والشباك بقى فيه نور خفيف، مش قوي، بالراحة كده.",
+     "والطفل قفل عينيه، وحس إن رجليه بقت تقيلة، وإن الدنيا بقت دافية.",
+     "والقمر فضل صاحي فوق، بيسأل على كل شباك في المدينة، واحد واحد."
+    ]
+   },
+   {
+    "id": "ar-22",
+    "lang": "ar",
+    "theme": "kids",
+    "title": "أرنوب والظل الطويل",
+    "minutes": 3,
+    "words": 128,
+    "paragraphs": [
+     "أرنوب كان بيحب ينام بدري. كل يوم بعد الحكاية، يقفل عينيه على طول وينام.",
+     "بس الليلة دي، أول ما دخل السرير، شاف على الحيطة حاجة طويلة سودة، ومعاها ودن طويلة.",
+     "اتخض وقال: ماما، في حد هنا في الأوضة!",
+     "ماما جت، وبصّت، وضحكت. وقالتله: ده ظلّك يا حبيبي. بيطلع لما النور ييجي من وراك.",
+     "أرنوب بصّ تاني. الظل كان مرفوع إيده زي ما هو مرفوع إيده.",
+     "جرب يحرّك ودنه، الظل حرّك ودنه.",
+     "جرب يهزّ رجله، الظل هزّ رجله.",
+     "ضحك، وقال: ده بيقلدني!",
+     "ماما قالت: أيوة، وهو صاحبك. مش هيعمل حاجة، هو بس بيمشي معاك.",
+     "أرنوب قال: تصبح على خير يا ظل.",
+     "وبعدها ماما طفّت النور الكبير، وسابت نور صغير في الحيطة. الظل صغر، وصغر، لحد ما بقى صغير خالص.",
+     "أرنوب قفل عينيه، والظل راح ينام هو كمان في الحيطة."
+    ]
+   },
+   {
+    "id": "ar-23",
+    "lang": "ar",
+    "theme": "kids",
+    "title": "الدبدوب اللي بيسهر",
+    "minutes": 3,
+    "words": 132,
+    "paragraphs": [
+     "بعد ما الولد نام، الدبدوب فضل قاعد على السرير، وضهره مستند على الحيطة.",
+     "قال لنفسه: أنا مش تعبان خالص. أنا دبدوب، والدباديب مش بتنم.",
+     "سمع صوت التلاجة وهي بتطقطق، وصوت الساعة في الصالة، وصوت كوتشي في الشارع.",
+     "قام بصّ من الشباك، وعدّ النجوم. وصل لعشرة، وبعدها تلخبط، ورجع من الأول.",
+     "جرب يقفل عينيه، بس فتحهم تاني بسرعة عشان يشوف الأوضة.",
+     "افتكر الحكاية اللي اتقرت قبل النوم، وافتكر آخر سطر فيها، وضحك لوحده.",
+     "البطانية كانت دافية، والولد كان بيتنفس بالراحة، وشعره على المخدة.",
+     "الدبدوب حس إن إيده بقت تقيلة، وإن رجليه بقت تقيلة.",
+     "قال: خلاص، أنا هقفل عيني شوية صغيرة بس. مش نايم، مفيش نوم.",
+     "والشوية الصغيرة بقت طويلة، وطويلة، وطويلة.",
+     "الصبح، الولد صحى، ولقى الدبدوب نايم على وشه، وودنه متنية.",
+     "ضحك وقال: إنت كنت سهران بقى؟",
+     "والدبدوب مردّش، لأنه كان لسه نايم."
+    ]
+   },
+   {
+    "id": "ar-24",
+    "lang": "ar",
+    "theme": "kids",
+    "title": "السحابة اللي غطّت المدينة",
+    "minutes": 3,
+    "words": 124,
+    "paragraphs": [
+     "في الليل، سحابة صغيرة كانت ماشية فوق المدينة، بالراحة، من غير صوت.",
+     "بصّت تحت، وشافت الشوارع لسه صاحية، والعربيات بتجري، والناس بتتكلم بصوت عالي.",
+     "قالت: أنا لازم أغطّيهم. هما تعبانين ومش عارفين.",
+     "فتحت نفسها على الآخر، وبقت زي بطانية كبيرة رمادية، وفردت نفسها فوق المدينة كلها.",
+     "الشوارع بقت هادية. والعربيات قلّت. والناس دخلت.",
+     "غطّت بيت ورا بيت، وشباك ورا شباك.",
+     "سمعت صوت حد بيقفل الشباك بالراحة، وصوت مفتاح بيلف.",
+     "غطّت المدرسة، والسوق، والكوبري، والجامع اللي فيه نور صغير.",
+     "وبعد شوية، بقى فيها مطر خفيف، زي همس، وقع على الأسطح من غير صوت.",
+     "السحابة قالت: كده أحسن. كده كلهم هيناموا.",
+     "وفضلت ماشية على المدينة، ساكتة، وبتشيل اللي فيه من همّ الدنيا.",
+     "وفي الآخر، تعبت هي كمان، ونامت فوق المدينة، زي بطانية ممدودة على سرير كبير."
+    ]
    }
   ],
   "en": [
@@ -1110,6 +1204,96 @@
      "And I sat and thought about it. The things I carry. The things I do not need. The things I could leave here.",
      "After a while I felt heavier. Not a tired heaviness. A sleepy one.",
      "I rested my head against the wall, left the bag under the bed, left the whole world under the bed, and slept."
+    ]
+   },
+   {
+    "id": "en-21",
+    "lang": "en",
+    "theme": "kids",
+    "title": "The Moon Who Hid Behind a Cloud",
+    "minutes": 3,
+    "words": 272,
+    "paragraphs": [
+     "The moon came up early tonight, before the world was ready to sleep. But when it looked down, the city was still bright: lamps on, windows lit, people moving about. So the moon felt shy, and hid behind a cloud.",
+     "The cloud was soft and white, like cotton, and it felt the moon slip inside. It said, \"What is it, moon? Why are you here?\"",
+     "The moon said, \"I come up every night and nobody looks at me. Everyone looks at the lamps. And I sit up here alone.\"",
+     "The cloud laughed, very quietly, and said, \"Wait a little. I know something you do not.\"",
+     "Down below, in a small room, a child opened the window to let some air in. Then the child looked up at the sky and said, in a small voice, \"The moon!\"",
+     "The moon heard it, and slowly pushed half of itself out from behind the cloud.",
+     "The child lifted a hand and said, \"You are still there. I thought maybe you had gone to sleep.\"",
+     "The cloud moved aside a little, and the light fell on the floor and lay there like a silver rug.",
+     "The child said, \"Come every night, and I will wait for you.\"",
+     "The moon promised, and stayed quiet, keeping watch over the window.",
+     "The room grew still. The window held a soft light now, not a strong one, just enough.",
+     "The child closed both eyes, and felt heavy and warm, the way you do at the end of a day.",
+     "And the moon stayed awake above, checking every window in the city, one by one, until the last one went dark."
+    ]
+   },
+   {
+    "id": "en-22",
+    "lang": "en",
+    "theme": "kids",
+    "title": "Bun and the Long Shadow",
+    "minutes": 3,
+    "words": 189,
+    "paragraphs": [
+     "Bun liked going to bed early. Every night, after the story, he shut his eyes and was asleep before the light was off.",
+     "But tonight, as soon as he climbed into bed, he saw something long and dark on the wall, and it had long ears.",
+     "Bun sat up fast and said, \"Mama, there is someone in my room!\"",
+     "Mama came and looked, and laughed. She said, \"That is your shadow, sweetheart. It comes when the light is behind you.\"",
+     "Bun looked again. The shadow had its hand up, the same as his hand was up.",
+     "He wiggled one ear, and the shadow wiggled its ear.",
+     "He shook one foot, and the shadow shook its foot.",
+     "Bun laughed and said, \"It copies me!\"",
+     "Mama said, \"Yes, and it is your friend. It will not do anything. It just walks with you.\"",
+     "Bun said, \"Goodnight, shadow.\"",
+     "Then Mama turned off the big light and left the small one on the wall. The shadow shrank, and shrank, until it was very small indeed.",
+     "Bun closed his eyes, and the shadow went to sleep too, flat on the wall, where it lives."
+    ]
+   },
+   {
+    "id": "en-23",
+    "lang": "en",
+    "theme": "kids",
+    "title": "The Bear Who Stayed Awake",
+    "minutes": 3,
+    "words": 208,
+    "paragraphs": [
+     "After the boy fell asleep, the bear stayed sitting up in bed, his back against the wall.",
+     "He told himself, \"I am not tired at all. I am a bear, and bears do not sleep.\"",
+     "He heard the fridge click, and the clock in the hall, and one shoe on the street outside.",
+     "He got up and looked out of the window and counted the stars. He got to ten, lost count, and started again.",
+     "He tried closing his eyes, but opened them quickly to check the room was still there.",
+     "He thought about the story from earlier, and about the last line of it, and laughed to himself in the dark.",
+     "The blanket was warm. The boy was breathing slowly, his hair flat on the pillow.",
+     "The bear felt his arms go heavy, and then his legs.",
+     "He said, \"All right. I will close my eyes for one small minute. Not sleeping. Just resting.\"",
+     "The small minute got longer, and longer, and longer.",
+     "In the morning the boy woke up and found the bear face down on the pillow with one ear folded over.",
+     "The boy laughed and said, \"So you were awake all night, were you?\"",
+     "The bear did not answer, because he was still asleep."
+    ]
+   },
+   {
+    "id": "en-24",
+    "lang": "en",
+    "theme": "kids",
+    "title": "The Cloud That Tucked the City In",
+    "minutes": 3,
+    "words": 196,
+    "paragraphs": [
+     "At night, a small cloud went walking over the city, slowly, without a sound.",
+     "It looked down and saw the streets still awake: cars moving, people talking too loudly, a shop still open.",
+     "The cloud said, \"I should tuck them in. They are tired and they do not know it.\"",
+     "So it opened itself wide and became a big grey blanket, and spread out over the whole city.",
+     "The streets went quiet. The cars thinned out. People went inside.",
+     "The cloud tucked in one house, then another, and one window after another.",
+     "It heard someone close a window softly, and a key turn in a lock.",
+     "It covered the school, and the market, and the bridge, and the small lamp in the doorway of the mosque.",
+     "After a while it began to rain, very lightly, like whispering, on the roofs, without any noise at all.",
+     "The cloud said, \"That is better. Now they will sleep.\"",
+     "And it kept moving over the city, quiet, taking the day off people’s shoulders.",
+     "In the end it grew tired too, and lay down over the city like a blanket spread on a very large bed, and went to sleep."
     ]
    }
   ]
@@ -1829,6 +2013,38 @@
    "kind": "story"
   },
   {
+   "path": "ar-youssef-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-21.ogg",
+   "bytes": 324542,
+   "sha256": "01ff626d3c3cbc00c39efdab00b2bbc8322c2785b96288a3964fd85dfb16c63c",
+   "duration_ms": 115246,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-22.ogg",
+   "bytes": 244256,
+   "sha256": "16ee43c3534afc9d56029fe03fd8d4527b98d033a187e3406930e85f3efac868",
+   "duration_ms": 83766,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-23.ogg",
+   "bytes": 247105,
+   "sha256": "43b1ffb5d72a4655a5e800a13b91c8489ad70185d36a7eabc9bcf5471b9343c2",
+   "duration_ms": 85246,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-24.ogg",
+   "bytes": 256989,
+   "sha256": "09cb2c7fdeb51ee45a2dc928309491013dbdcc10dfdd8067a3f91019f030a5b1",
+   "duration_ms": 90486,
+   "kind": "story"
+  },
+  {
    "path": "en-youssef-01.ogg",
    "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-01.ogg",
    "bytes": 699273,
@@ -1986,6 +2202,38 @@
    "bytes": 411660,
    "sha256": "f739fbba3ddef560139ea56040228636c23a0a7c22676dc2a0456ae35b8971a4",
    "duration_ms": 147246,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-21.ogg",
+   "bytes": 356425,
+   "sha256": "0eb7974761705572646b873424c77b2e8c300622497051190109af67e4244baa",
+   "duration_ms": 118806,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-22.ogg",
+   "bytes": 262470,
+   "sha256": "5c478f48338ac6754dbf634c79084c3821eaba4f3621f2ee20ed8b3b70817bf5",
+   "duration_ms": 88446,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-23.ogg",
+   "bytes": 276131,
+   "sha256": "c2e053334972286ff73825ad9cd797ec3157a49e23eb4c1102f0cc183618a1e4",
+   "duration_ms": 94606,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-24.ogg",
+   "bytes": 272949,
+   "sha256": "0d1817495a6c24a0eeb47aa9f3f1eff3c0ff3a4125b9c7f1b0165e01d36e1315",
+   "duration_ms": 92886,
    "kind": "story"
   },
   {
@@ -2149,6 +2397,38 @@
    "kind": "story"
   },
   {
+   "path": "ar-adam-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-21.ogg",
+   "bytes": 291266,
+   "sha256": "b44f70be38530f2b05e4ab5a6d718eeac4cffb130dc9daa9e227351b946457d5",
+   "duration_ms": 98526,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-22.ogg",
+   "bytes": 240451,
+   "sha256": "310dd982a14f4d110b280a2760d0d25804855bd20d055115a4c8713ee34fcf62",
+   "duration_ms": 82206,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-23.ogg",
+   "bytes": 224039,
+   "sha256": "aa3d145d226daf317a23281bc75a85deb7a273dcb699e74a6ee6865238f30d1c",
+   "duration_ms": 75966,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-24.ogg",
+   "bytes": 235929,
+   "sha256": "4437204584912edd942a753ec9dfd9118143408dcb10d99141f6fcdb92cf0746",
+   "duration_ms": 79326,
+   "kind": "story"
+  },
+  {
    "path": "en-adam-01.ogg",
    "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-01.ogg",
    "bytes": 593746,
@@ -2306,6 +2586,38 @@
    "bytes": 357603,
    "sha256": "c38dc9999ef99fe4ab9e7d1959abf7fc2219e36acd3ec239c9076a075dc99471",
    "duration_ms": 125326,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-21.ogg",
+   "bytes": 335916,
+   "sha256": "a5e5ebb872038a42d1d824dd5e786f34965383ce89c7725b0a08f02c6f7e4ef3",
+   "duration_ms": 116966,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-22.ogg",
+   "bytes": 238446,
+   "sha256": "b970dffdac6095741f5229f202fd89726bb5d2d44f74a6cc287f34d1396102d4",
+   "duration_ms": 81526,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-23.ogg",
+   "bytes": 263148,
+   "sha256": "e03045cf5a860b7898f1649402d0674b846410832a618b8111177721290c1e72",
+   "duration_ms": 91486,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-24.ogg",
+   "bytes": 272533,
+   "sha256": "b4a34cefdff4a7f484a1d5390a7ec18ba45eb3dcd7fa56ab22c0defaf5c28717",
+   "duration_ms": 94366,
    "kind": "story"
   },
   {
@@ -2469,6 +2781,38 @@
    "kind": "story"
   },
   {
+   "path": "ar-salma-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-21.ogg",
+   "bytes": 302346,
+   "sha256": "8df57cd584a7a4c5ecc30ccf17b3b22ceb8f555970ba58038ce70fa2fb94d751",
+   "duration_ms": 106646,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-22.ogg",
+   "bytes": 226530,
+   "sha256": "69e37dab5b00880bf3aeaa7a2d9b602fd35cdca98618c1a8fac246bc1d2b839a",
+   "duration_ms": 79886,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-23.ogg",
+   "bytes": 232347,
+   "sha256": "d83e9796aceb43201a6b33bcc4a96f912563327330c1545449425021fc192247",
+   "duration_ms": 80886,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-24.ogg",
+   "bytes": 250658,
+   "sha256": "3b3829e65bab04dfbb1c2f0baea4a3c945497827db3069bc416f21844462beba",
+   "duration_ms": 90566,
+   "kind": "story"
+  },
+  {
    "path": "en-salma-01.ogg",
    "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-01.ogg",
    "bytes": 605882,
@@ -2626,6 +2970,38 @@
    "bytes": 352606,
    "sha256": "d4aacbfa5f317e6232d8b7211e9b0a65ef34059bd4fa0b94fbd0905d788a6ebf",
    "duration_ms": 122086,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-21.ogg",
+   "bytes": 367183,
+   "sha256": "ea593c4da724806ce2ef2c47ca0e455fd8724849556ef59886fd96dbf8b84bec",
+   "duration_ms": 129726,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-22.ogg",
+   "bytes": 267781,
+   "sha256": "926f902870b2c5cbd87d889d405e3e4f640744aef24d37327810071b4c834f2a",
+   "duration_ms": 93926,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-23.ogg",
+   "bytes": 270713,
+   "sha256": "f59a181d77fbfba0b70b29f65bf535e9ded3d2f27b3ae8234e46a20e871703a9",
+   "duration_ms": 96486,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-24.ogg",
+   "bytes": 263232,
+   "sha256": "43d53635f408d7e196940a45b173d6a459b498a74c1fa5a38105a3fb31b0b240",
+   "duration_ms": 92046,
    "kind": "story"
   },
   {
@@ -2789,6 +3165,38 @@
    "kind": "story"
   },
   {
+   "path": "ar-nour-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-21.ogg",
+   "bytes": 294492,
+   "sha256": "9675cf7c2a3e5c0ac31023dca0099c807755e8e068d3022d40a201f108e46ea2",
+   "duration_ms": 98846,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-22.ogg",
+   "bytes": 206793,
+   "sha256": "ec4982d000f2caab2873476807b4db23697c1b3bc3b118bf0304a2eb40c43064",
+   "duration_ms": 68046,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-23.ogg",
+   "bytes": 214664,
+   "sha256": "e7141e76fdec2bd18f619fcb3a8b9df7e2003804ce25b1ac579664da1ea2e8d8",
+   "duration_ms": 70726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-24.ogg",
+   "bytes": 235954,
+   "sha256": "3f3790d0f44c5307689c078451d76829457dac02e018c5b5dc8f05574b2c1e66",
+   "duration_ms": 79406,
+   "kind": "story"
+  },
+  {
    "path": "en-nour-01.ogg",
    "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-01.ogg",
    "bytes": 604908,
@@ -2946,6 +3354,38 @@
    "bytes": 364429,
    "sha256": "b85918550a7214938eafd1efa89c9579b533536e72a9142a20f0a5e98524edfd",
    "duration_ms": 122886,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-21.ogg",
+   "bytes": 322484,
+   "sha256": "dd499d0048a8a812c0275a375434f174afcbce807c20a5a357bf7ebb08348fa4",
+   "duration_ms": 106326,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-22.ogg",
+   "bytes": 253510,
+   "sha256": "9263623814229e132d4df15e4df7c60a55b9597d927d8dee7121477147ef72d3",
+   "duration_ms": 84086,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-23.ogg",
+   "bytes": 251319,
+   "sha256": "e2e99c1141d0dd1b7c1f56248e890e8ab7783b52d0c8000b9816d48d8b689dbc",
+   "duration_ms": 82206,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-24.ogg",
+   "bytes": 253718,
+   "sha256": "1e8285897832873889444e7467a1582407290cd0289e7dba724c1cafa3997e83",
+   "duration_ms": 84326,
    "kind": "story"
   },
   {
@@ -3109,6 +3549,38 @@
    "kind": "story"
   },
   {
+   "path": "ar-mariam-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-21.ogg",
+   "bytes": 329262,
+   "sha256": "a46726e10aa436928fcc2a3e68591a815cdbb7bfce8526a6e8bd98b3f0999b2f",
+   "duration_ms": 112686,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-22.ogg",
+   "bytes": 227409,
+   "sha256": "c62a93684cb83e374a35198bef505801d0afe552d2b45bb465a3cc6ea1296f16",
+   "duration_ms": 76966,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-23.ogg",
+   "bytes": 254892,
+   "sha256": "515235c62d50c4cccc8439dbc8e7e905cda4cd191644fe8ae811ca6b453eb013",
+   "duration_ms": 85046,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-24.ogg",
+   "bytes": 238852,
+   "sha256": "8e5aa49912feab122fdc3e41ca4d1469cb61c91b8a31fbe13d0d507559f2f86c",
+   "duration_ms": 81766,
+   "kind": "story"
+  },
+  {
    "path": "en-mariam-01.ogg",
    "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-01.ogg",
    "bytes": 648268,
@@ -3266,6 +3738,38 @@
    "bytes": 368048,
    "sha256": "fd4f6c90c4fdf36bb98ccd8eac0d682da2015363230a71b456c0a7c436751cd2",
    "duration_ms": 124806,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-21.ogg",
+   "bytes": 338757,
+   "sha256": "ed3e7cf508eac2e36141b2f6450b6c9fefa40be5a727665d14eecc63cae4188f",
+   "duration_ms": 111766,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-22.ogg",
+   "bytes": 252667,
+   "sha256": "f9fbff45c59008aae0643b8012e6c4524c96790cf43a43619a950eec75354aec",
+   "duration_ms": 84046,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-23.ogg",
+   "bytes": 266387,
+   "sha256": "2e6e7687571f738f8d3e48d8afa431ab7ab5b257202dedf26df5a7d2e415d68c",
+   "duration_ms": 86926,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-24.ogg",
+   "bytes": 280618,
+   "sha256": "969bca452b7aea52f97c36ed0671975b92d54a0e22f20a489cbb72dff85d7a4a",
+   "duration_ms": 94446,
    "kind": "story"
   }
  ],

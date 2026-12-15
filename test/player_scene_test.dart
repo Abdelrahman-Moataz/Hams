@@ -24,8 +24,8 @@ void main() {
       ]);
   test('five known themes map to distinct bundled pictures', () {
     expect(
-        sceneAssets.keys.toSet(), {'rain', 'sea', 'desert', 'home', 'travel'});
-    expect(sceneAssets.values.toSet().length, 5);
+        sceneAssets.keys.toSet(), {'rain', 'sea', 'desert', 'home', 'travel', 'kids'});
+    expect(sceneAssets.values.toSet().length, 6);
     for (final path in sceneAssets.values) {
       expect(File(path).lengthSync(), inExclusiveRange(0, 100000));
     }
