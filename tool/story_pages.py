@@ -36,7 +36,7 @@ for lang,stories in index['languages'].items():
  links[lang]=[]
  for story in stories:
     sid=story['id']; assert re.fullmatch(rf'{lang}-\d\d',sid)
-    theme=story['theme']; assert theme in {'rain','sea','desert','home','travel'}
+    theme=story['theme']; assert theme in {'rain','sea','desert','home','travel','kids'}
     number=int(sid.rsplit('-',1)[1]); title=story['title']
     text=story['paragraphs']; assert text
     desc=' '.join(text[0].split()); desc=desc if len(desc)<=145 else desc[:145].rsplit(' ',1)[0]+'…'
