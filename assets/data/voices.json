@@ -18,9 +18,7 @@
    "source": "recorded",
    "bundle": "download",
    "kind": "generated",
-   "coverage": "preview_only",
-   "label_ar": "معاينة بس",
-   "label_en": "Preview only"
+   "coverage": "full"
   },
   {
    "id": "adam",
@@ -82,5 +80,5 @@
    "kind": "device"
   }
  ],
- "note": "All six voices are generated from text, not human recordings. Only karim has all forty stories; the other five have preview clips only until their sets are generated."
+ "note": "Generated voices, not human recordings. karim is the only voice with the full forty stories; the rest are previews."
 }
