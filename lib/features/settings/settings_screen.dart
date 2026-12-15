@@ -40,7 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context, _) {
         final settings = AppSettings.instance;
         final s = S(settings.lang);
-        final narrators = ContentRepository.instance.recordedNarrators;
+        final narrators = ContentRepository.instance.recordedNarrators.where((n) => n.hasFullSet).toList();
         return Scaffold(
           appBar: AppBar(title: Text(s.settings)),
           body: ListView(
