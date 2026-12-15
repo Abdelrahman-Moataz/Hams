@@ -1,5 +1,21 @@
 # حكايات — Flutter app
 
+## Screens
+
+<p align="center">
+  <img src="docs/screenshots/home-ar.png" alt="The Hams home screen in Arabic: five themes, four stories each, and the narrator row" width="300" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/home-en.png" alt="The Hams home screen in English: the same five themes and the narrator row" width="300" />
+</p>
+
+## Reels
+
+<p align="center">
+  <a href="docs/reels/hams-rain-30s.mp4"><img src="docs/reels/hams-rain-30s-poster.jpg" alt="A still from the rain and winter reel: the night window and the lamp, with a line of the story on screen" width="300" /></a>
+</p>
+
+Each reel lands here as it is cut, one still beside the next. Click a still to watch the thirty-second clip with sound.
+
 ## How this tree is built
 
 This is not a full Flutter project; it is the part that matters. The platform scaffolding is generated, not hand-written, because hand-written gradle is how builds break.
