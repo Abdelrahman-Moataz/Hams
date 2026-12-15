@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
+import '../../audio/audio_repository.dart';
 import '../../audio/player_service.dart';
 import '../../data/content_repository.dart';
 import '../../main.dart';
 import '../../models/story.dart';
 import '../reader/reader_screen.dart';
 import '../voices/voices_sheet.dart';
+import 'storyteller.dart';
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key, required this.story});
@@ -18,6 +20,7 @@ class PlayerScreen extends StatefulWidget {
 
 class _PlayerScreenState extends State<PlayerScreen> {
   final _service = PlayerService.instance;
+  bool _showText = true;
 
   @override
   void initState() {
@@ -25,6 +28,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _service.playStory(widget.story, AppSettings.instance.voiceId);
     });
+  }
+
+  int _activeParagraph(Duration position, Duration total) {
+    final paras = widget.story.paragraphs;
+    if (paras.isEmpty) return 0;
+    if (total.inMilliseconds <= 0) return 0;
+    final frac = (position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+    final weights = paras.map((p) => p.length).toList();
+    final sum = weights.fold<int>(0, (a, b) => a + b);
+    if (sum == 0) return 0;
+    var acc = 0.0;
+    for (var i = 0; i < weights.length; i++) {
+      acc += weights[i] / sum;
+      if (frac <= acc) return i;
+    }
+    return paras.length - 1;
   }
 
   @override
@@ -39,19 +58,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ? Duration(minutes: widget.story.minutes)
             : _service.duration;
         final position = _service.position > duration ? duration : _service.position;
+        final index = _activeParagraph(position, duration);
+        final paras = widget.story.paragraphs;
 
         return Scaffold(
           body: Container(
             decoration: const BoxDecoration(
               gradient: RadialGradient(
-                center: Alignment(0, -0.15),
-                radius: 1.1,
+                center: Alignment(0, -0.35),
+                radius: 1.2,
                 colors: [Color(0xFF1C1917), Color(0xFF0E0C0B)],
               ),
             ),
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
                 child: Column(
                   children: [
                     Row(
@@ -62,20 +83,32 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         ),
                         const Spacer(),
                         IconButton(
+                          onPressed: () => setState(() => _showText = !_showText),
+                          icon: Icon(
+                            _showText ? Icons.notes : Icons.notes_outlined,
+                            color: _showText ? Palette.accent : Palette.textSecondary,
+                            size: 20,
+                          ),
+                        ),
+                        IconButton(
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => ReaderScreen(story: widget.story)),
                           ),
-                          icon: const Icon(Icons.subject, color: Palette.textSecondary, size: 20),
+                          icon: const Icon(Icons.menu_book_outlined, color: Palette.textSecondary, size: 20),
                         ),
                       ],
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 2),
+                    Storyteller(talking: _service.isPlaying, size: 104),
+                    const SizedBox(height: 10),
                     Text(
                       widget.story.title,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 4),
                     Text(
                       s.t(
                         _themeName(widget.story.theme, true),
@@ -83,15 +116,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      voice,
-                      style: const TextStyle(color: Palette.textMuted, fontSize: 12, letterSpacing: 0.8),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: _showText
+                          ? AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 420),
+                              child: SingleChildScrollView(
+                                key: ValueKey(index),
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                                child: Text(
+                                  paras.isEmpty ? '' : paras[index],
+                                  textAlign: lang == 'ar' ? TextAlign.right : TextAlign.left,
+                                  style: TextStyle(
+                                    color: Palette.textSecondary,
+                                    fontSize: 16.5,
+                                    height: lang == 'ar' ? 1.95 : 1.8,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                    const Spacer(),
                     if (_service.downloading)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 18),
+                        padding: const EdgeInsets.only(bottom: 10),
                         child: LinearProgressIndicator(
                           value: _service.downloadProgress,
                           minHeight: 2,
@@ -101,12 +149,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ),
                     if (_service.error != null)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Text(
-                          (_service.error ?? '').contains('no clip')
-                              ? s.voiceNotReady
-                              : s.downloadFailed,
-                          style: const TextStyle(color: Palette.textSecondary, fontSize: 13),
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Column(
+                          children: [
+                            Text(
+                              _failureText(s),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Palette.textSecondary, fontSize: 13, height: 1.6),
+                            ),
+                            TextButton(
+                              onPressed: () => _service.playStory(widget.story, AppSettings.instance.voiceId),
+                              child: Text(s.retryDownload,
+                                  style: const TextStyle(color: Palette.accent, fontSize: 13)),
+                            ),
+                          ],
                         ),
                       ),
                     SliderTheme(
@@ -134,7 +190,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             style: Theme.of(context).textTheme.bodySmall),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
@@ -146,8 +202,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         GestureDetector(
                           onTap: _service.toggle,
                           child: Container(
-                            width: 72,
-                            height: 72,
+                            width: 68,
+                            height: 68,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(color: Palette.accent, width: 1.2),
@@ -155,18 +211,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             child: Icon(
                               _service.isPlaying ? Icons.pause : Icons.play_arrow_rounded,
                               color: Palette.accent,
-                              size: 34,
+                              size: 32,
                             ),
                           ),
                         ),
                         _RoundButton(
                           icon: Icons.graphic_eq,
-                          label: s.voiceLabel,
+                          label: voice,
                           onTap: () => showVoicesSheet(context),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -182,6 +237,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (t.key == key) return ar ? t.nameAr : t.nameEn;
     }
     return key;
+  }
+
+  String _failureText(S s) {
+    switch (_service.failure) {
+      case AudioFailure.noClip:
+        return s.noIndex;
+      case AudioFailure.http:
+        return s.httpFailed;
+      case AudioFailure.checksum:
+        return s.checksumFailed;
+      case AudioFailure.network:
+        return s.networkFailed;
+      case null:
+        return s.downloadFailed;
+    }
   }
 
   String _fmt(Duration d) {
@@ -240,6 +310,8 @@ class _RoundButton extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Palette.textMuted, fontSize: 11),
             ),
           ],
