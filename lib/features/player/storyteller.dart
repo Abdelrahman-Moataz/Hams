@@ -1,31 +1,69 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../../app/theme.dart';
 
-/// A drawn storyteller that moves its mouth while the voice plays.
+/// Which drawing of the storyteller to show.
 ///
-/// It is deliberately not lip-sync: there is no audio analysis on the device,
-/// so the mouth follows a layered oscillator that reads as speech at a glance.
-/// Cheap, no assets, no download, and it stops dead the moment audio stops.
-class Storyteller extends StatefulWidget {
-  const Storyteller({super.key, required this.talking, this.size = 118});
+/// [warm] is the illustrated one: skin, hair, a garment. [minimal] is the
+/// abstract one: warm shapes and a halo ring, no hair or garment detail.
+/// Flip [kStorytellerVariant] to switch the whole app; nothing else changes.
+enum StorytellerVariant { warm, minimal }
 
+/// The variant currently shipped.
+const StorytellerVariant kStorytellerVariant = StorytellerVariant.warm;
+
+/// A calm figure that sits with the story and moves its mouth while the
+/// narration plays.
+///
+/// Everything is drawn with [Canvas] calls: no images, no fonts, no network.
+/// The eyes rest closed and open to soft crescents only while speaking, so a
+/// paused screen reads as someone asleep rather than someone staring.
+class Storyteller extends StatefulWidget {
+  const Storyteller({
+    super.key,
+    required this.talking,
+    this.size = 104,
+    this.variant = kStorytellerVariant,
+  });
+
+  /// True while the narration is playing.
   final bool talking;
+
+  /// Width and height of the square drawing area.
   final double size;
+
+  final StorytellerVariant variant;
 
   @override
   State<Storyteller> createState() => _StorytellerState();
 }
 
-class _StorytellerState extends State<Storyteller> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 12),
-  )..repeat();
+class _StorytellerState extends State<Storyteller>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  double _open = 0; // 0 = resting, 1 = fully speaking
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 9),
+    )..repeat();
+    _open = widget.talking ? 1 : 0;
+  }
+
+  @override
+  void didUpdateWidget(Storyteller old) {
+    super.didUpdateWidget(old);
+    if (old.talking != widget.talking) {
+      setState(() => _open = widget.talking ? 1 : 0);
+    }
+  }
 
   @override
   void dispose() {
-    _c.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -35,11 +73,16 @@ class _StorytellerState extends State<Storyteller> with SingleTickerProviderStat
       width: widget.size,
       height: widget.size,
       child: AnimatedBuilder(
-        animation: _c,
+        animation: _controller,
         builder: (context, _) {
-          final t = _c.value * 12.0; // seconds since start
+          final t = _controller.value * 2 * math.pi;
           return CustomPaint(
-            painter: _FacePainter(t: t, talking: widget.talking),
+            painter: _FigurePainter(
+              t: t,
+              talking: widget.talking,
+              open: _open,
+              variant: widget.variant,
+            ),
           );
         },
       ),
@@ -47,106 +90,342 @@ class _StorytellerState extends State<Storyteller> with SingleTickerProviderStat
   }
 }
 
-class _FacePainter extends CustomPainter {
-  _FacePainter({required this.t, required this.talking});
+class _Palette {
+  static const skinTop = Color(0xFFDDB094);
+  static const skinBottom = Color(0xFFC08F72);
+  static const skinMid = Color(0xFFD2A183);
+  static const hairLight = Color(0xFF4A342B);
+  static const hairDark = Color(0xFF33221C);
+  static const clothTop = Color(0xFF9A6152);
+  static const clothBottom = Color(0xFF7A4A3E);
+  static const clothSeam = Color(0xFF6B4038);
+  static const neck = Color(0xFFC08E70);
+  static const feature = Color(0xFF4A3228);
+  static const brow = Color(0xFF6B4A3C);
+  static const nose = Color(0xFFA9765C);
+  static const mouth = Color(0xFF7C4A3D);
+  static const mouthOpen = Color(0xFF6E3C32);
+  static const mouthOpenLight = Color(0xFF8A4E42);
+
+  // minimal variant
+  static const faceLight = Color(0xFFE4C6A6);
+  static const faceMid = Color(0xFFD2AF8D);
+  static const shoulderMin = Color(0xFF8A6448);
+  static const neckMin = Color(0xFFD8B795);
+  static const featureMin = Color(0xFF6B4A38);
+  static const mouthMin = Color(0xFF8A5A46);
+  static const mouthMinOpen = Color(0xFF7A4A3A);
+  static const haloRing = Color(0xFFC9A227);
+}
+
+class _FigurePainter extends CustomPainter {
+  _FigurePainter({
+    required this.t,
+    required this.talking,
+    required this.open,
+    required this.variant,
+  });
 
   final double t;
   final bool talking;
-
-  double get _talk {
-    if (!talking) return 0.0;
-    // Three incommensurate layers so the rhythm never repeats audibly.
-    final v = 0.55 * math.sin(t * 2 * math.pi * 3.1) +
-        0.30 * math.sin(t * 2 * math.pi * 6.7 + 1.3) +
-        0.15 * math.sin(t * 2 * math.pi * 11.3 + 0.4);
-    return ((v + 1) / 2).clamp(0.0, 1.0);
-  }
-
-  double get _blink {
-    // A blink every 4.7 seconds, 140 ms long.
-    final phase = (t % 4.7) / 4.7;
-    if (phase > 0.97) {
-      final k = (phase - 0.97) / 0.03;
-      return (math.sin(k * math.pi)).clamp(0.0, 1.0);
-    }
-    return 0.0;
-  }
+  final double open;
+  final StorytellerVariant variant;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final c = Offset(w / 2, h / 2);
+    final s = size.width / 240.0;
+    canvas.save();
+    canvas.scale(s);
 
-    // Warm halo behind the head.
-    final halo = Paint()
-      ..shader = RadialGradient(
-        colors: [Palette.accentDim.withValues(alpha: 0.28), Colors.transparent],
-      ).createShader(Rect.fromCircle(center: c, radius: w * 0.5));
-    canvas.drawCircle(c, w * 0.5, halo);
+    // A very slow sway around the base of the figure. Under a degree, so it
+    // reads as breathing rather than movement.
+    final sway = math.sin(t) * 0.008;
+    canvas.translate(120, 240);
+    canvas.rotate(sway);
+    canvas.translate(-120, -240);
 
-    // Gentle sway, like someone talking with their head, not nodding.
-    final sway = math.sin(t * 2 * math.pi * 0.23) * w * 0.012;
-    final head = c.translate(sway, math.sin(t * 2 * math.pi * 0.31) * h * 0.008);
-    final r = w * 0.30;
+    final pulse = 0.94 + 0.06 * math.sin(t * 1.3);
 
-    final headPaint = Paint()..color = Palette.surfaceRaised;
-    final line = Paint()
-      ..color = Palette.accentDim
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    canvas.drawCircle(head, r, headPaint);
-    canvas.drawCircle(head, r, line);
-
-    // Shoulders: two soft arcs so it reads as a figure, not a smiley.
-    final shoulder = Path()
-      ..moveTo(head.dx - r * 1.5, h * 0.97)
-      ..quadraticBezierTo(head.dx, h * 0.66, head.dx + r * 1.5, h * 0.97);
-    canvas.drawPath(shoulder, line);
-
-    // Eyes.
-    final eyeY = head.dy - r * 0.18;
-    final eyeDx = r * 0.42;
-    final eyePaint = Paint()..color = Palette.textSecondary;
-    final eyeH = (r * 0.11) * (1 - _blink) + 0.8;
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(head.dx - eyeDx, eyeY), width: r * 0.30, height: eyeH),
-      eyePaint,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(head.dx + eyeDx, eyeY), width: r * 0.30, height: eyeH),
-      eyePaint,
-    );
-
-    // Brows lift a little with the voice.
-    final browPaint = Paint()
-      ..color = Palette.textMuted.withValues(alpha: 0.65)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9;
-    final lift = r * 0.05 * _talk;
-    for (final dx in [-eyeDx, eyeDx]) {
-      final brow = Path()
-        ..moveTo(head.dx + dx - r * 0.15, eyeY - r * 0.34 - lift)
-        ..quadraticBezierTo(
-          head.dx + dx,
-          eyeY - r * 0.42 - lift,
-          head.dx + dx + r * 0.15,
-          eyeY - r * 0.34 - lift,
-        );
-      canvas.drawPath(brow, browPaint);
+    if (variant == StorytellerVariant.warm) {
+      _paintWarm(canvas, pulse);
+    } else {
+      _paintMinimal(canvas, pulse);
     }
 
-    // Mouth: opens with the talk value, closed and still when paused.
-    final mouthH = r * (0.06 + 0.34 * _talk);
-    final mouth = Rect.fromCenter(
-      center: Offset(head.dx, head.dy + r * 0.34),
-      width: r * 0.52,
-      height: mouthH,
+    canvas.restore();
+  }
+
+  // ---------------------------------------------------------------- warm ----
+
+  void _paintWarm(Canvas canvas, double pulse) {
+    _glow(canvas, 104, 98, const Color(0xFFFFC48A), 0.20 * pulse);
+
+    // shoulders and collar
+    final cloth = Path()
+      ..moveTo(40, 240)
+      ..cubicTo(44, 206, 68, 188, 94, 181)
+      ..lineTo(120, 200)
+      ..lineTo(146, 181)
+      ..cubicTo(172, 188, 196, 206, 200, 240)
+      ..close();
+    canvas.drawPath(
+      cloth,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_Palette.clothTop, _Palette.clothBottom],
+        ).createShader(const Rect.fromLTWH(40, 181, 160, 59)),
     );
-    canvas.drawOval(mouth, Paint()..color = Palette.textMuted.withValues(alpha: 0.55));
-    canvas.drawOval(mouth, line);
+    canvas.drawPath(
+      Path()
+        ..moveTo(94, 181)
+        ..lineTo(120, 202)
+        ..lineTo(146, 181),
+      Paint()
+        ..color = _Palette.clothSeam.withValues(alpha: 0.5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+
+    // neck
+    canvas.drawPath(
+      Path()
+        ..moveTo(108, 128)
+        ..lineTo(132, 128)
+        ..lineTo(132, 172)
+        ..quadraticBezierTo(120, 180, 108, 172)
+        ..close(),
+      Paint()..color = _Palette.neck,
+    );
+
+    // head
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(120, 102), width: 92, height: 100),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_Palette.skinTop, _Palette.skinMid, _Palette.skinBottom],
+          stops: [0.0, 0.6, 1.0],
+        ).createShader(const Rect.fromLTWH(74, 52, 92, 100)),
+    );
+
+    // hair
+    final hair = Path()
+      ..moveTo(72, 106)
+      ..cubicTo(68, 62, 90, 40, 120, 40)
+      ..cubicTo(150, 40, 172, 62, 168, 106)
+      ..cubicTo(166, 92, 162, 80, 152, 74)
+      ..cubicTo(140, 67, 128, 68, 120, 69)
+      ..cubicTo(108, 70, 96, 73, 88, 80)
+      ..cubicTo(80, 87, 75, 96, 72, 106)
+      ..close();
+    canvas.drawPath(
+      hair,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_Palette.hairLight, _Palette.hairDark],
+        ).createShader(const Rect.fromLTWH(68, 40, 104, 66)),
+    );
+    for (final lock in [
+      Path()
+        ..moveTo(72, 104)
+        ..cubicTo(68, 110, 68, 120, 71, 128)
+        ..cubicTo(70, 118, 72, 108, 76, 102)
+        ..close(),
+      Path()
+        ..moveTo(168, 104)
+        ..cubicTo(172, 110, 172, 120, 169, 128)
+        ..cubicTo(170, 118, 168, 108, 164, 102)
+        ..close(),
+    ]) {
+      canvas.drawPath(lock, Paint()..color = _Palette.hairDark);
+    }
+    // a quiet sheen so the hair does not read as a cap
+    canvas.drawPath(
+      Path()
+        ..moveTo(92, 62)
+        ..cubicTo(102, 52, 118, 48, 130, 51)
+        ..cubicTo(116, 53, 102, 58, 94, 66)
+        ..close(),
+      Paint()..color = _Palette.hairLight.withValues(alpha: 0.45),
+    );
+
+    _face(canvas, feature: _Palette.feature, brow: _Palette.brow,
+        nose: _Palette.nose, mouth: _Palette.mouth,
+        mouthOpen: _Palette.mouthOpen, mouthLight: _Palette.mouthOpenLight,
+        browY: 88);
+  }
+
+  // ------------------------------------------------------------- minimal ----
+
+  void _paintMinimal(Canvas canvas, double pulse) {
+    _glow(canvas, 104, 100, const Color(0xFFF2C79A), 0.16 * pulse);
+    canvas.drawCircle(
+      const Offset(120, 104),
+      86,
+      Paint()
+        ..color = _Palette.haloRing.withValues(alpha: 0.16)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+
+    // neck, then shoulders
+    canvas.drawRect(
+      const Rect.fromLTWH(108, 146, 24, 46),
+      Paint()..color = _Palette.neckMin,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, 240)
+        ..cubicTo(32, 206, 66, 188, 120, 188)
+        ..cubicTo(174, 188, 208, 206, 216, 240)
+        ..close(),
+      Paint()..color = _Palette.shoulderMin,
+    );
+
+    canvas.drawCircle(
+      const Offset(120, 104),
+      48,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_Palette.faceLight, _Palette.faceMid],
+        ).createShader(const Rect.fromLTWH(72, 56, 96, 96)),
+    );
+
+    _face(canvas, feature: _Palette.featureMin, brow: _Palette.brow,
+        nose: _Palette.nose, mouth: _Palette.mouthMin,
+        mouthOpen: _Palette.mouthMinOpen, mouthLight: _Palette.mouthMinOpen,
+        browY: 88, showBrows: false, eyeY: 103, mouthY: 133);
+  }
+
+  // -------------------------------------------------------------- shared ----
+
+  /// Eyes, nose and mouth. [open] drives both the eyes and the mouth, so the
+  /// face always changes as one piece.
+  void _face(
+    Canvas canvas, {
+    required Color feature,
+    required Color brow,
+    required Color nose,
+    required Color mouth,
+    required Color mouthOpen,
+    required Color mouthLight,
+    required double browY,
+    bool showBrows = true,
+    double eyeY = 101,
+    double mouthY = 130,
+  }) {
+    final eyePaint = Paint()
+      ..color = feature
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.8
+      ..strokeCap = StrokeCap.round;
+
+    if (showBrows) {
+      final browPaint = Paint()
+        ..color = brow.withValues(alpha: 0.35 + 0.06 * open)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round;
+      canvas.drawPath(
+        Path()
+          ..moveTo(96, browY)
+          ..quadraticBezierTo(104, browY - 4 - 2 * open, 112, browY - open),
+        browPaint,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(128, browY - open)
+          ..quadraticBezierTo(136, browY - 4 - 2 * open, 144, browY),
+        browPaint,
+      );
+    }
+
+    // resting: a soft downward curve (closed, content).
+    // speaking: the curve lifts into a crescent. Interpolated by [open].
+    for (final dx in [-11.0, 11.0]) {
+      final cx = 120 + dx;
+      final dip = 5.0 - 12.0 * open; // +5 down when closed, -7 up when speaking
+      canvas.drawPath(
+        Path()
+          ..moveTo(cx - 7, eyeY + (open > 0.5 ? 2 : 0))
+          ..quadraticBezierTo(cx, eyeY + dip, cx + 7, eyeY + (open > 0.5 ? 2 : 0)),
+        eyePaint,
+      );
+    }
+
+    // nose
+    canvas.drawPath(
+      Path()
+        ..moveTo(120, eyeY + 11)
+        ..quadraticBezierTo(123, eyeY + 15, 120, eyeY + 17),
+      Paint()
+        ..color = nose.withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+    );
+
+    if (open < 0.5) {
+      // calm, slightly content: a small upward curve
+      canvas.drawPath(
+        Path()
+          ..moveTo(111, mouthY)
+          ..quadraticBezierTo(120, mouthY + 4, 129, mouthY),
+        Paint()
+          ..color = mouth
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round,
+      );
+      return;
+    }
+
+    // speaking: a soft oval that opens and closes with three slow layers.
+    // No teeth, nothing wide.
+    final wave = 0.55 * math.sin(t * 2.3) +
+        0.30 * math.sin(t * 1.15 + 1.1) +
+        0.15 * math.sin(t * 3.7 + 0.4);
+    final ry = 5.0 + 3.6 * wave;
+    final rx = 7.6 + 0.7 * wave;
+    final center = Offset(120, mouthY + 2);
+    canvas.drawOval(
+      Rect.fromCenter(center: center, width: rx * 2, height: ry * 2),
+      Paint()..color = mouthOpen,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: center.translate(0, -ry * 0.35),
+        width: rx * 1.3,
+        height: ry * 0.55,
+      ),
+      Paint()..color = mouthLight.withValues(alpha: 0.55),
+    );
+  }
+
+  void _glow(Canvas canvas, double cx, double cy, Color color, double alpha) {
+    canvas.drawCircle(
+      Offset(cx, cy),
+      98,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            color.withValues(alpha: alpha),
+            color.withValues(alpha: alpha * 0.3),
+            color.withValues(alpha: 0),
+          ],
+          stops: const [0.0, 0.7, 1.0],
+        ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 98)),
+    );
   }
 
   @override
-  bool shouldRepaint(_FacePainter old) => old.t != t || old.talking != talking;
+  bool shouldRepaint(_FigurePainter old) =>
+      old.t != t || old.talking != talking || old.variant != variant;
 }
