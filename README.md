@@ -11,7 +11,13 @@
 ## Reels
 
 <p align="center">
-  <a href="docs/reels/hams-rain-30s.mp4"><img src="docs/reels/hams-rain-30s-poster.jpg" alt="A still from the rain and winter reel: the night window and the lamp, with a line of the story on screen" width="300" /></a>
+  <a href="docs/reels/hams-rain-30s.mp4"><img src="docs/reels/hams-rain-30s-poster.jpg" alt="A still from the rain and winter reel: the night window and the lamp, with a line of the story on screen" width="220" /></a>
+  &nbsp;
+  <a href="docs/reels/hams-sea-30s.mp4"><img src="docs/reels/hams-sea-30s-poster.jpg" alt="A still from the sea reel: the moon over the water at night, with a line of المركب اللي بيرجع on screen" width="220" /></a>
+  &nbsp;
+  <a href="docs/reels/hams-home-30s.mp4"><img src="docs/reels/hams-home-30s-poster.jpg" alt="A still from the home reel: the lamp and the shelf, with a line of الجدة والكنكة on screen" width="220" /></a>
+  &nbsp;
+  <a href="docs/reels/hams-desert-30s.mp4"><img src="docs/reels/hams-desert-30s-poster.jpg" alt="A still from the desert reel: the dunes under a crescent moon, with a line of A Night in the Desert on screen" width="220" /></a>
 </p>
 
 Each reel lands here as it is cut, one still beside the next. Click a still to watch the thirty-second clip with sound.
