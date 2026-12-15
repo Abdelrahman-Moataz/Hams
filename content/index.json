@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "themes": {
   "rain": {
    "ar": "مطر وشتا",
@@ -1143,9 +1143,7 @@
    "source": "recorded",
    "bundle": "download",
    "kind": "generated",
-   "coverage": "preview_only",
-   "label_ar": "معاينة بس",
-   "label_en": "Preview only"
+   "coverage": "full"
   },
   {
    "id": "salma",
@@ -1930,6 +1928,326 @@
    "bytes": 411660,
    "sha256": "f739fbba3ddef560139ea56040228636c23a0a7c22676dc2a0456ae35b8971a4",
    "duration_ms": 147246,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-01.ogg",
+   "bytes": 545845,
+   "sha256": "315b213f83bbd8cb598856e067fb495b056881bd3e0a3db1a371f649ef524285",
+   "duration_ms": 188566,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-02.ogg",
+   "bytes": 570852,
+   "sha256": "b85991fa7f7a10d2f806e55a542ff8b7cc1da09e8b41e7512d2bb5758ac43cd5",
+   "duration_ms": 196046,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-03.ogg",
+   "bytes": 507988,
+   "sha256": "1c0d39b5493c24651263767c9c86df2ec312c1c4b471c15caecd4ed50751a6f1",
+   "duration_ms": 172726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-04.ogg",
+   "bytes": 417287,
+   "sha256": "83fa4f50ed301737316aa27ad6d76913fcd5078678ce6ed00312471f034ec7af",
+   "duration_ms": 144486,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-05.ogg",
+   "bytes": 572923,
+   "sha256": "d383ba2f307c266d067d597ef1522df9a40c31cbda25a587e17d5046b078565f",
+   "duration_ms": 205446,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-06.ogg",
+   "bytes": 558032,
+   "sha256": "20e7b0b8716266430e9059d2bd585d2acf877a9e8d61e2513829f6c4a8f7d7b9",
+   "duration_ms": 191686,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-07.ogg",
+   "bytes": 473478,
+   "sha256": "f63ec7b1c09f6425e701c21d9b09d263760cec578b9207b9f0b90b1c0bd47573",
+   "duration_ms": 165966,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-08.ogg",
+   "bytes": 421512,
+   "sha256": "ce16a320491cd470438f1a0c429eb03058c59505bf58b2f4f253d636f7c8a3ad",
+   "duration_ms": 145566,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-09.ogg",
+   "bytes": 475721,
+   "sha256": "88d72994cdbcef20bcd8179f5441ed7b2d42ad995a15267a1f0c9f76a1f33fe0",
+   "duration_ms": 163126,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-10.ogg",
+   "bytes": 398268,
+   "sha256": "841f06903983a11e68b4d53e2c1ca5479631611d42cc15a843db15f513a62a83",
+   "duration_ms": 135646,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-11.ogg",
+   "bytes": 386259,
+   "sha256": "a6123ab9e63bf186482d581552f7bc3a0cdce0a7d74e70095f3308b041b486c4",
+   "duration_ms": 138326,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-12.ogg",
+   "bytes": 385263,
+   "sha256": "a20f87363220c6c6671abe49aa01e524e08ab11592e6ee6edb11a1872d0e78de",
+   "duration_ms": 136846,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-13.ogg",
+   "bytes": 369351,
+   "sha256": "5b529d5bd8704d278ef406a8066a4eafeafd173f1eb0283bef5d610bfbad7452",
+   "duration_ms": 132566,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-14.ogg",
+   "bytes": 394188,
+   "sha256": "e38b969dfcd998a6c8d73c0cc0c8b08e10516744b057f89f56f58704fc461160",
+   "duration_ms": 134846,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-15.ogg",
+   "bytes": 347876,
+   "sha256": "9e3f164c0b6070869f3cc491a434ff01fb84828f6304323adba4feb99f7f49a5",
+   "duration_ms": 118206,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-16.ogg",
+   "bytes": 301062,
+   "sha256": "144f4e8f45bb6aa38baee8d0ecbde07735b40d4539081a4eb5245a8deb0566ec",
+   "duration_ms": 103286,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-17.ogg",
+   "bytes": 394694,
+   "sha256": "aafc53d00f38c78308f8b056b1bb843b8be297750e5c932da6054f22b33419c0",
+   "duration_ms": 135926,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-18.ogg",
+   "bytes": 345734,
+   "sha256": "b09ba08552221391a05ea1950c32227fd1ef2ee533cb333be220afac386f9535",
+   "duration_ms": 121766,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-19.ogg",
+   "bytes": 338581,
+   "sha256": "068d022209e68a2cf3e66097aa4e7bdfa0c6e268075d2dc377db80bfd3df0d37",
+   "duration_ms": 116646,
+   "kind": "story"
+  },
+  {
+   "path": "ar-adam-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-adam-20.ogg",
+   "bytes": 377665,
+   "sha256": "bde3a21c7d1b84e1f838a6cf37f52abf1212664953a2bf766290838ec6721184",
+   "duration_ms": 131166,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-01.ogg",
+   "bytes": 593746,
+   "sha256": "765b626d270f9e1daf1861af840cda47f43e7ce6110bada9ad185ad6fba3ef48",
+   "duration_ms": 200406,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-02.ogg",
+   "bytes": 519493,
+   "sha256": "cfb795218d3d8c15cb78e2bda6029eaf55ceccdfe269d308c278deb85184492e",
+   "duration_ms": 178846,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-03.ogg",
+   "bytes": 465625,
+   "sha256": "adf03b99bcb3c794275195ac8db5cafbd5a90d2655c0b42c34c388c3b2a0897b",
+   "duration_ms": 159766,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-04.ogg",
+   "bytes": 402481,
+   "sha256": "7376f8874a9c4d7af4b582adb5fd87c79c6a4f6fb44d0fb8a408349eb6821692",
+   "duration_ms": 138486,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-05.ogg",
+   "bytes": 561925,
+   "sha256": "ad41bd63cdd5f881b8eb2d27a99b7714952bd7830023bb834c1e4f9f4a7d0b3b",
+   "duration_ms": 197126,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-06.ogg",
+   "bytes": 529717,
+   "sha256": "1c5b6f3170c95d0bd4d619b4abb11027fd3b799634cb86bcd9805755e7e990ff",
+   "duration_ms": 187966,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-07.ogg",
+   "bytes": 431447,
+   "sha256": "b917a1c92a6be2ae63f0a1a66210c5357c69e7697865f54daef75ad3fdc302c1",
+   "duration_ms": 150246,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-08.ogg",
+   "bytes": 445103,
+   "sha256": "3de58a918aef3bc70a66d299bf9c2a5d39523ce96455d9c28b01b7f19bc8db61",
+   "duration_ms": 160886,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-09.ogg",
+   "bytes": 458443,
+   "sha256": "aa675965b46cdc28b0677a2fe809ba4363aa64bd55e063bf203cfee072d741f6",
+   "duration_ms": 158886,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-10.ogg",
+   "bytes": 408393,
+   "sha256": "ac1b1803dd9be7855f9314506a5e06d398e3d261cb066d9c0bbbb081f10eebf7",
+   "duration_ms": 141846,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-11.ogg",
+   "bytes": 366710,
+   "sha256": "0c9cf7009aa87a052d2865bee99747fb89159f5d3b74baecccb5eb67e43fece6",
+   "duration_ms": 125486,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-12.ogg",
+   "bytes": 400228,
+   "sha256": "9d5d97e7a66bdc3ab05b24c6618202c8ebaf5beb0a0d9e5a77732782adbc8ecb",
+   "duration_ms": 139726,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-13.ogg",
+   "bytes": 396803,
+   "sha256": "e021f6a33378867f3157504356662262211d85932c2ed3144166d83de9f283c5",
+   "duration_ms": 135286,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-14.ogg",
+   "bytes": 416919,
+   "sha256": "1dcee7c0b3016d859f523c602990f060104d047f3c66d1258b3b69b3eea40558",
+   "duration_ms": 142526,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-15.ogg",
+   "bytes": 353601,
+   "sha256": "0fd8bcad89f2aca6c0d17574dcdce1147d71c5d81792eb09f6587de9c52ee317",
+   "duration_ms": 125326,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-16.ogg",
+   "bytes": 308326,
+   "sha256": "f112bc1e1d2693647e2ccbd40203a5a71161a68ac0ab926f829e868ad72ed38f",
+   "duration_ms": 107966,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-17.ogg",
+   "bytes": 419346,
+   "sha256": "009aa6851fd898ed70754f20dd2f06e9c369dd35cbb1a8298dd4770d280dfd5e",
+   "duration_ms": 149606,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-18.ogg",
+   "bytes": 369774,
+   "sha256": "f546573b57ab727eaf93ec396efa01fd51f5b1ac93e8f656efc344961bec622d",
+   "duration_ms": 130206,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-19.ogg",
+   "bytes": 335990,
+   "sha256": "37d21f3834cd6a657b14f607b82463ac9d98774a389d18773f5b31766cc20721",
+   "duration_ms": 116206,
+   "kind": "story"
+  },
+  {
+   "path": "en-adam-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-adam-20.ogg",
+   "bytes": 357603,
+   "sha256": "c38dc9999ef99fe4ab9e7d1959abf7fc2219e36acd3ec239c9076a075dc99471",
+   "duration_ms": 125326,
    "kind": "story"
   }
  ],
