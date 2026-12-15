@@ -103,7 +103,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
                         child: Text(
-                          s.downloadFailed,
+                          (_service.error ?? '').contains('no clip')
+                              ? s.voiceNotReady
+                              : s.downloadFailed,
                           style: const TextStyle(color: Palette.textSecondary, fontSize: 13),
                         ),
                       ),
