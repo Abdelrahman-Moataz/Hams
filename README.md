@@ -1,0 +1,36 @@
+# حكايات — Flutter app
+
+## How this tree is built
+
+This is not a full Flutter project; it is the part that matters. The platform scaffolding is generated, not hand-written, because hand-written gradle is how builds break.
+
+```
+flutter create --org com.hekayat --project-name hekayat --platforms android .
+```
+
+Run that in this directory. It fills in `android/`, `ios/` and the generated files, and leaves `lib/`, `assets/` and `pubspec.yaml` alone. Then:
+
+```
+flutter pub get
+flutter build apk --release
+```
+
+## The one edit outside lib/
+
+`just_audio_background` needs the media session wired into Android. After `flutter create`, replace `android/app/src/main/AndroidManifest.xml` with `android/AndroidManifest.patch.xml` from this tree (it is the full file, not a diff), and make sure the activity is `com.ryanheise.audioservice.AudioServiceActivity`, which that file already does.
+
+Without that, audio stops when the screen goes off, which is the one thing this app cannot do.
+
+## Assets
+
+- `assets/data/stories.json`: 40 stories, 20 Arabic in Egyptian colloquial and 20 English, five themes, plus the shared preview paragraph.
+- `assets/data/voices.json`: the six recorded narrators and the device comparison row.
+- `assets/data/manifest.json`: the audio index. Empty until the first clips are hosted; the app degrades to "nothing to download yet" rather than crashing.
+
+Audio is never bundled. It downloads on first play and stays in the app's documents directory.
+
+## What is not here yet
+
+- The repository and the audio hosting.
+- Real audio in the manifest, so first play has nothing to fetch.
+- Anything visual beyond the theme tokens: no icons, no splash art, no fonts bundled (the app falls back to the system serif until `assets/fonts/` is added).
