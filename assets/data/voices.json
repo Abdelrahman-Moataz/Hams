@@ -6,7 +6,9 @@
    "name_en": "Karim",
    "gender": "male",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "full"
   },
   {
    "id": "youssef",
@@ -14,7 +16,11 @@
    "name_en": "Youssef",
    "gender": "male",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "adam",
@@ -22,7 +28,11 @@
    "name_en": "Adam",
    "gender": "male",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "salma",
@@ -30,7 +40,11 @@
    "name_en": "Salma",
    "gender": "female",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "nour",
@@ -38,7 +52,11 @@
    "name_en": "Nour",
    "gender": "female",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "mariam",
@@ -46,7 +64,11 @@
    "name_en": "Mariam",
    "gender": "female",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "device",
@@ -56,8 +78,9 @@
    "source": "device_tts",
    "label_ar": "بيتولد على التليفون، مفيش تحميل",
    "label_en": "Generated on the phone, no download",
-   "preview_only": true
+   "preview_only": true,
+   "kind": "device"
   }
  ],
- "note": "All six recorded voices are downloaded on first play, never bundled. The device entry is a comparison row in the voice sheet only and is never used to narrate."
+ "note": "All six voices are generated from text, not human recordings. Only karim has all forty stories; the other five have preview clips only until their sets are generated."
 }
