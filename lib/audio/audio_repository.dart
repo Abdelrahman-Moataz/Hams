@@ -11,6 +11,16 @@ class AudioRepository {
   static final AudioRepository instance = AudioRepository._();
 
   Directory? _dir;
+  bool _ready = false;
+
+  /// Warm-up called once at startup: makes sure the audio directory exists so
+  /// the first play does not pay for it, and so a read-only filesystem fails
+  /// here rather than mid-story.
+  Future<void> load() async {
+    if (_ready) return;
+    await _audioDir();
+    _ready = true;
+  }
 
   Future<Directory> _audioDir() async {
     if (_dir != null) return _dir!;
