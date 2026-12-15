@@ -1,0 +1,115 @@
+import 'dart:io';
+import 'package:crypto/crypto.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import '../data/content_repository.dart';
+import '../models/story.dart';
+
+/// Downloads a clip on first play, verifies it, and keeps it on the phone.
+class AudioRepository {
+  AudioRepository._();
+  static final AudioRepository instance = AudioRepository._();
+
+  Directory? _dir;
+
+  Future<Directory> _audioDir() async {
+    if (_dir != null) return _dir!;
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}/audio');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    _dir = dir;
+    return dir;
+  }
+
+  String clipFileName(Story story, String voiceId) =>
+      '${story.clipName(voiceId)}.ogg';
+
+  Future<File?> existing(Story story, String voiceId) async {
+    final dir = await _audioDir();
+    final f = File('${dir.path}/${clipFileName(story, voiceId)}');
+    return await f.exists() ? f : null;
+  }
+
+  Future<int> downloadedBytes() async {
+    final dir = await _audioDir();
+    var total = 0;
+    await for (final e in dir.list()) {
+      if (e is File && e.path.endsWith('.ogg')) total += await e.length();
+    }
+    return total;
+  }
+
+  Future<int> downloadedCount() async {
+    final dir = await _audioDir();
+    var n = 0;
+    await for (final e in dir.list()) {
+      if (e is File && e.path.endsWith('.ogg')) n++;
+    }
+    return n;
+  }
+
+  Future<void> clear() async {
+    final dir = await _audioDir();
+    await for (final e in dir.list()) {
+      if (e is File && e.path.endsWith('.ogg')) await e.delete();
+    }
+  }
+
+  Future<File> ensureLocal(
+    Story story,
+    String voiceId, {
+    void Function(double progress)? onProgress,
+  }) =>
+      ensureLocalByName(clipFileName(story, voiceId), onProgress: onProgress);
+
+  Future<File> ensureLocalByName(
+    String name, {
+    void Function(double progress)? onProgress,
+  }) async {
+    final dir = await _audioDir();
+    final file = File('${dir.path}/$name');
+    if (await file.exists()) return file;
+
+    final info = ContentRepository.instance.clipFor(name);
+    if (info == null) {
+      throw AudioUnavailable('no clip for $name');
+    }
+
+    final tmp = File('${dir.path}/$name.part');
+    final client = http.Client();
+    try {
+      final resp = await client.send(http.Request('GET', Uri.parse(info.url)));
+      if (resp.statusCode != 200) {
+        throw AudioUnavailable('http ${resp.statusCode}');
+      }
+      final total = resp.contentLength ?? info.bytes;
+      final sink = tmp.openWrite();
+      var received = 0;
+      await for (final chunk in resp.stream) {
+        received += chunk.length;
+        sink.add(chunk);
+        if (total > 0 && onProgress != null) onProgress(received / total);
+      }
+      await sink.flush();
+      await sink.close();
+
+      if (info.sha256.isNotEmpty) {
+        final digest = sha256.convert(await tmp.readAsBytes()).toString();
+        if (digest != info.sha256) {
+          await tmp.delete();
+          throw AudioUnavailable('checksum mismatch');
+        }
+      }
+      return await tmp.rename(file.path);
+    } finally {
+      client.close();
+    }
+  }
+}
+
+class AudioUnavailable implements Exception {
+  final String message;
+  AudioUnavailable(this.message);
+  @override
+  String toString() => message;
+}
