@@ -1,5 +1,5 @@
 {
- "version": 5,
+ "version": 6,
  "themes": {
   "rain": {
    "ar": "مطر وشتا",
@@ -1153,9 +1153,7 @@
    "source": "recorded",
    "bundle": "download",
    "kind": "generated",
-   "coverage": "preview_only",
-   "label_ar": "معاينة بس",
-   "label_en": "Preview only"
+   "coverage": "full"
   },
   {
    "id": "nour",
@@ -2248,6 +2246,326 @@
    "bytes": 357603,
    "sha256": "c38dc9999ef99fe4ab9e7d1959abf7fc2219e36acd3ec239c9076a075dc99471",
    "duration_ms": 125326,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-01.ogg",
+   "bytes": 541175,
+   "sha256": "d14789294868c0c40fa5ad677754c4a1c02b10ae26c88019a8858d23967e0035",
+   "duration_ms": 184366,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-02.ogg",
+   "bytes": 516568,
+   "sha256": "eeff7948ccda86205763764b447dd11e6fc52881cee9bda1bf58953a9578e926",
+   "duration_ms": 176806,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-03.ogg",
+   "bytes": 471594,
+   "sha256": "0f78994e22df96e0260b0c1da24e9de8da683beb6a4b4e0089acdba0dd60d593",
+   "duration_ms": 163766,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-04.ogg",
+   "bytes": 387972,
+   "sha256": "2e19da3e9739f8370659b031ae01b3932a3f73fc7e44578d685fe6aef5b5ead8",
+   "duration_ms": 139566,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-05.ogg",
+   "bytes": 604391,
+   "sha256": "28f723c180dd59211bb72e0a51bd703ec943f298dafc95603abe76ca971d85b9",
+   "duration_ms": 214406,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-06.ogg",
+   "bytes": 503942,
+   "sha256": "6a4e003126fe39cf8f7fabc270f90873c807bc2132c779e684168ef411815fb7",
+   "duration_ms": 176446,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-07.ogg",
+   "bytes": 494043,
+   "sha256": "260ddf2c891aa5b58fe503d41f3632649d00405425a94ad5863ec385d59df0dd",
+   "duration_ms": 175726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-08.ogg",
+   "bytes": 473870,
+   "sha256": "c0e3549ba7b98e1a183329f4527770c652ae7a91bb5878224b20e29e35328428",
+   "duration_ms": 170046,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-09.ogg",
+   "bytes": 480535,
+   "sha256": "2c9a05b808f27f9ed8470cb431851dff4282c0525571e858976645d3199d707f",
+   "duration_ms": 170126,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-10.ogg",
+   "bytes": 458197,
+   "sha256": "fc45b007f83fed4f7f47ebb87fba8cfa67a0ccfaa7daa1651a092a4eae82bcea",
+   "duration_ms": 164046,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-11.ogg",
+   "bytes": 390667,
+   "sha256": "d68ec71842675ddcac208d9c31ea517074e5481ca0e7f0d14742404c2fabb522",
+   "duration_ms": 138726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-12.ogg",
+   "bytes": 381821,
+   "sha256": "eacf812b22c9c673c2877f833fa4d1cd2321e80bdfc0bc62d2dd630fb1fa30e1",
+   "duration_ms": 138526,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-13.ogg",
+   "bytes": 368654,
+   "sha256": "bff249d2449039694581743e16b043e0652bb6be7aa01e14898082816024f966",
+   "duration_ms": 132966,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-14.ogg",
+   "bytes": 418474,
+   "sha256": "3e9ee0b1070ffd8b597a422f6c1304c7293aa4359ddc410efd3a4a840d84e980",
+   "duration_ms": 144766,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-15.ogg",
+   "bytes": 381096,
+   "sha256": "6290c1ce75ec5d03a04d39c82d0da089e1956057cd0d04186017d1a8ba9ab0cf",
+   "duration_ms": 137966,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-16.ogg",
+   "bytes": 339602,
+   "sha256": "9596d675431dff4b0bf75382b7f1074775b1e405616ebc9df82e5af851be025f",
+   "duration_ms": 117606,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-17.ogg",
+   "bytes": 434818,
+   "sha256": "bce7ae316f08db3bed4e0387a1e3331c833c3c72326ea4fe1381266179086402",
+   "duration_ms": 157926,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-18.ogg",
+   "bytes": 366597,
+   "sha256": "1412331600f6042a5e823945282e9f1b4e2d5f05e64756d3c5fb400987793063",
+   "duration_ms": 130846,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-19.ogg",
+   "bytes": 285909,
+   "sha256": "ebd6a119c7a3535129f5cf698561d8cb4d129844ef1b8e07b53141a5d4bdc8e2",
+   "duration_ms": 100726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-salma-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-salma-20.ogg",
+   "bytes": 408277,
+   "sha256": "390ed70a0ef506c30c88d439e133247542e5d84de821e00aac0c2de7a3ada202",
+   "duration_ms": 142046,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-01.ogg",
+   "bytes": 605882,
+   "sha256": "32c9888cce6ace219a9f66ce9a8905d053c4290bc54875c4e058074f80f5687e",
+   "duration_ms": 206606,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-02.ogg",
+   "bytes": 551475,
+   "sha256": "15a131c47bbebc97b14c8245173d71cb613c4514bc00a14f50b139c969b32a01",
+   "duration_ms": 195126,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-03.ogg",
+   "bytes": 500088,
+   "sha256": "6ced838ae7f07cf2bdd5abcdbf33b21cd27ef2affefd2918f2c51fcbe5c12c5f",
+   "duration_ms": 176406,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-04.ogg",
+   "bytes": 421066,
+   "sha256": "63383cc9213acca5e75497af184d5c0baa65f58ba0747d4d6864c3b2fc9f61ea",
+   "duration_ms": 145126,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-05.ogg",
+   "bytes": 563828,
+   "sha256": "65e391f47d76857820d6d558793fadd9dd772a084087e592fd75baff1c71f1b3",
+   "duration_ms": 194806,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-06.ogg",
+   "bytes": 528075,
+   "sha256": "b426b63d002618e79e55216ccb48000dd42dd478ed30f3b6018ab2064234a122",
+   "duration_ms": 184526,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-07.ogg",
+   "bytes": 468686,
+   "sha256": "c1c5df2994065fdcca316f8ddd26f276af285e6c08eda078d6f261da7a1c0930",
+   "duration_ms": 158086,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-08.ogg",
+   "bytes": 451038,
+   "sha256": "fa4a5a8709ac6328b6d6c973ce3d50a56ca39ad093693be33ba6729b4b7df352",
+   "duration_ms": 162286,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-09.ogg",
+   "bytes": 486611,
+   "sha256": "5231b0ed5ebe20ea38ef1a89e1e271f09a0c05e2dedd5c63c0743a9931ded8e1",
+   "duration_ms": 168886,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-10.ogg",
+   "bytes": 444536,
+   "sha256": "f5a65593c25bd66089ab0d8c8733c66f5dbb383fd61cd9414724c3eff8a67d04",
+   "duration_ms": 150966,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-11.ogg",
+   "bytes": 434656,
+   "sha256": "31f51ea27b7662f7e9a549449ba74d6c2fbe86511ef95e058dbc5da2e82006f1",
+   "duration_ms": 152726,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-12.ogg",
+   "bytes": 414036,
+   "sha256": "2f5c50a9ca271946d24a8b4d59cc5748248e85591cf9cdedd5d98a7e414ea231",
+   "duration_ms": 147886,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-13.ogg",
+   "bytes": 381223,
+   "sha256": "b32c41885e141da3c49ccd64dde3d22a139c419d18920048e04d9fb722559646",
+   "duration_ms": 131406,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-14.ogg",
+   "bytes": 424475,
+   "sha256": "f24c5351059d70f44d3c584c2995b3cfb7366efec73e09f7d64f5c9e03db30f6",
+   "duration_ms": 152446,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-15.ogg",
+   "bytes": 369176,
+   "sha256": "e7340d7ed36d9b6fb0d8e8c4811719e022883c64929ee9b0152b32f9779556ea",
+   "duration_ms": 129406,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-16.ogg",
+   "bytes": 348966,
+   "sha256": "cbb1f5c180a619d5897fb1ea58ffebdc251e0452237e206474daa2497551fffb",
+   "duration_ms": 124326,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-17.ogg",
+   "bytes": 448882,
+   "sha256": "6a014735e3366ca8cd5bf4afa92dafaac5385ae079f71894b247c0e6d0923b75",
+   "duration_ms": 160086,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-18.ogg",
+   "bytes": 384846,
+   "sha256": "eadc5679f6aa910120db8316bf5d3b48d60c40e37287bb818c84fb4b104280b9",
+   "duration_ms": 134446,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-19.ogg",
+   "bytes": 321430,
+   "sha256": "603a9a7820281e761a2467b84efea45f50150ac0678f1e23eeec14e10bf247e1",
+   "duration_ms": 110206,
+   "kind": "story"
+  },
+  {
+   "path": "en-salma-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-salma-20.ogg",
+   "bytes": 352606,
+   "sha256": "d4aacbfa5f317e6232d8b7211e9b0a65ef34059bd4fa0b94fbd0905d788a6ebf",
+   "duration_ms": 122086,
    "kind": "story"
   }
  ],
