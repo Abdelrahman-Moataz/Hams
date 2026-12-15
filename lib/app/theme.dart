@@ -13,6 +13,7 @@ class Palette {
 }
 
 class AppTheme {
+  static const fontFamily = 'HamsSans';
   static ThemeData build() {
     const base = ColorScheme.dark(
       primary: Palette.accent,
@@ -24,6 +25,7 @@ class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       brightness: Brightness.dark,
       colorScheme: base,
       scaffoldBackgroundColor: Palette.bg,
@@ -37,6 +39,7 @@ class AppTheme {
         centerTitle: true,
         foregroundColor: Palette.textPrimary,
         titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: Palette.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w400,
@@ -44,12 +47,23 @@ class AppTheme {
         ),
       ),
       textTheme: const TextTheme(
-        headlineSmall: TextStyle(color: Palette.textPrimary, fontSize: 26, height: 1.5, fontWeight: FontWeight.w400),
-        titleMedium: TextStyle(color: Palette.textPrimary, fontSize: 17, height: 1.6, fontWeight: FontWeight.w400),
-        bodyMedium: TextStyle(color: Palette.textSecondary, fontSize: 15, height: 1.7),
-        bodySmall: TextStyle(color: Palette.textMuted, fontSize: 13, height: 1.4),
-        labelSmall: TextStyle(color: Palette.textMuted, fontSize: 12, letterSpacing: 0.6),
-      ),
+        headlineSmall: TextStyle(
+            color: Palette.textPrimary,
+            fontSize: 26,
+            height: 1.5,
+            fontWeight: FontWeight.w400),
+        titleMedium: TextStyle(
+            color: Palette.textPrimary,
+            fontSize: 17,
+            height: 1.6,
+            fontWeight: FontWeight.w400),
+        bodyMedium:
+            TextStyle(color: Palette.textSecondary, fontSize: 15, height: 1.7),
+        bodySmall:
+            TextStyle(color: Palette.textMuted, fontSize: 13, height: 1.4),
+        labelSmall: TextStyle(
+            color: Palette.textMuted, fontSize: 12, letterSpacing: 0.6),
+      ).apply(fontFamily: fontFamily),
       listTileTheme: const ListTileThemeData(
         iconColor: Palette.textSecondary,
         textColor: Palette.textPrimary,

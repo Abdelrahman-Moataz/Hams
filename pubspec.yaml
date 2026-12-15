@@ -37,3 +37,11 @@ flutter:
     - assets/data/index.json
     - assets/ambience/
     - assets/scenes/
+    - assets/fonts/LICENSE-DejaVu.txt
+  fonts:
+    - family: HamsSans
+      fonts:
+        - asset: assets/fonts/HamsSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/HamsSans-Bold.ttf
+          weight: 700
