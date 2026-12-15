@@ -1,57 +1,111 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_repository.dart';
 import '../../audio/preview_tts.dart';
+import '../../audio/player_service.dart';
 import '../../data/content_repository.dart';
 import '../../main.dart';
 import '../../models/narrator.dart';
+import '../../models/story.dart';
 
-Future<void> showVoicesSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: Palette.surface,
-    isScrollControlled: true,
-    builder: (_) => const _VoicesSheet(),
-  );
+Future<void> showVoicesSheet(BuildContext context,
+    {Story? currentStory}) async {
+  final service = PlayerService.instance;
+  if (currentStory != null && service.loading) return;
+  final settings = AppSettings.instance;
+  AudioPlayer? openedPreview;
+  AudioPlayer openPreview() => openedPreview ??= AudioPlayer();
+  Story? interrupted;
+  Future<void> quietStory() async {
+    if (service.isPlaying) {
+      interrupted = service.story;
+      await service.pauseForPreview();
+    }
+  }
+
+  String? picked;
+  try {
+    picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Palette.surface,
+      isScrollControlled: true,
+      builder: (_) =>
+          _VoicesSheet(openPreview: openPreview, quietStory: quietStory),
+    );
+    if (picked != null) settings.setVoice(picked);
+  } finally {
+    final preview = openedPreview;
+    if (preview != null) {
+      try {
+        if (preview.playing) {
+          await preview.stop().timeout(const Duration(milliseconds: 750));
+        }
+      } catch (_) {
+        // Disposing the sample still frees its player if stop was interrupted.
+      }
+      unawaited(preview.dispose().catchError((Object error) {
+        debugPrint('Could not dispose Hams sample player: $error');
+      }));
+    }
+    await PreviewTts.instance.stop();
+  }
+  final shouldResume =
+      interrupted != null && service.story?.id == interrupted!.id;
+  if (picked != null &&
+      currentStory != null &&
+      (service.voiceId != picked ||
+          service.story?.id != currentStory.id ||
+          service.error != null)) {
+    await service.switchVoice(currentStory, picked,
+        autoplay: shouldResume ? true : null);
+  } else if (shouldResume) {
+    await service.resume();
+  }
 }
 
 class _VoicesSheet extends StatefulWidget {
-  const _VoicesSheet();
+  const _VoicesSheet({required this.openPreview, required this.quietStory});
+  final AudioPlayer Function() openPreview;
+  final Future<void> Function() quietStory;
 
   @override
   State<_VoicesSheet> createState() => _VoicesSheetState();
 }
 
 class _VoicesSheetState extends State<_VoicesSheet> {
-  final AudioPlayer _preview = AudioPlayer();
   String? _playingId;
   bool _arabicEngineMissing = false;
-
-  @override
-  void dispose() {
-    _preview.dispose();
-    PreviewTts.instance.stop();
-    super.dispose();
-  }
+  int _previewRequest = 0;
 
   Future<void> _playRecorded(Narrator n) async {
     final lang = AppSettings.instance.lang;
-    setState(() => _playingId = n.id);
+    final request = ++_previewRequest;
+    final stop = _playingId == n.id;
+    setState(() => _playingId = stop ? null : n.id);
     try {
-      final file = await AudioRepository.instance.ensureLocalByName('preview-${n.id}-$lang.ogg');
-      await _preview.setFilePath(file.path);
-      await _preview.play();
-      await _preview.stop();
+      final preview = widget.openPreview();
+      await preview.stop();
+      await PreviewTts.instance.stop();
+      if (stop || !mounted || request != _previewRequest) return;
+      final file = await AudioRepository.instance.ensureLocalByName(
+          ContentRepository.instance.previewClipName(n, lang));
+      if (!mounted || request != _previewRequest) return;
+      await widget.quietStory();
+      if (!mounted || request != _previewRequest) return;
+      await preview.setFilePath(file.path);
+      if (!mounted || request != _previewRequest) return;
+      await preview.play();
     } catch (_) {
-      if (mounted) {
+      if (mounted && request == _previewRequest) _say(S(lang).previewFailed);
+    } finally {
+      if (mounted && request == _previewRequest) {
         setState(() => _playingId = null);
-        _say(S(lang).previewFailed);
       }
-      return;
     }
-    if (mounted) setState(() => _playingId = null);
   }
 
   void _say(String message) {
@@ -63,17 +117,28 @@ class _VoicesSheetState extends State<_VoicesSheet> {
   Future<void> _playDevice(Narrator n) async {
     final lang = AppSettings.instance.lang;
     final text = ContentRepository.instance.previewFor(lang);
-    final available = lang != 'ar' || await PreviewTts.instance.arabicAvailable();
-    if (!available) {
-      setState(() => _arabicEngineMissing = true);
-      return;
+    final request = ++_previewRequest;
+    final stop = _playingId == n.id;
+    setState(() => _playingId = stop ? null : n.id);
+    try {
+      await widget.openPreview().stop();
+      await PreviewTts.instance.stop();
+      if (stop || !mounted || request != _previewRequest) return;
+      final available =
+          lang != 'ar' || await PreviewTts.instance.arabicAvailable();
+      if (!mounted || request != _previewRequest) return;
+      setState(() => _arabicEngineMissing = !available);
+      if (!available) return;
+      await widget.quietStory();
+      if (!mounted || request != _previewRequest) return;
+      await PreviewTts.instance.speak(text, lang);
+    } catch (_) {
+      if (mounted && request == _previewRequest) _say(S(lang).previewFailed);
+    } finally {
+      if (mounted && request == _previewRequest) {
+        setState(() => _playingId = null);
+      }
     }
-    setState(() {
-      _playingId = n.id;
-      _arabicEngineMissing = false;
-    });
-    await PreviewTts.instance.speak(text, lang);
-    if (mounted) setState(() => _playingId = null);
   }
 
   @override
@@ -84,7 +149,7 @@ class _VoicesSheetState extends State<_VoicesSheet> {
     final narrators = ContentRepository.instance.narrators;
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -104,7 +169,14 @@ class _VoicesSheetState extends State<_VoicesSheet> {
             Text(s.voiceLabel, style: Theme.of(context).textTheme.labelSmall),
             const SizedBox(height: 6),
             Text(s.voicesAreGenerated,
-                style: const TextStyle(color: Palette.textMuted, fontSize: 12, height: 1.5)),
+                style: const TextStyle(
+                    color: Palette.textMuted, fontSize: 12, height: 1.5)),
+            const SizedBox(height: 8),
+            Text(
+                s.t('دوس على اسم الصوت عشان تختاره، أو على علامة التشغيل عشان تسمع عيّنة.',
+                    'Tap a voice name to choose it, or tap play to hear a sample.'),
+                style: const TextStyle(
+                    color: Palette.textSecondary, fontSize: 12, height: 1.4)),
             const SizedBox(height: 10),
             for (final n in narrators)
               _VoiceRow(
@@ -122,15 +194,16 @@ class _VoicesSheetState extends State<_VoicesSheet> {
                     _say(s.previewOnlyWhy);
                     return;
                   }
-                  settings.setVoice(n.id);
-                  Navigator.of(context).pop();
+                  _previewRequest++;
+                  Navigator.of(context).pop(n.id);
                 },
               ),
             if (_arabicEngineMissing)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(s.noArabicEngine,
-                    style: const TextStyle(color: Palette.textSecondary, fontSize: 13)),
+                    style: const TextStyle(
+                        color: Palette.textSecondary, fontSize: 13)),
               ),
           ],
         ),
@@ -162,7 +235,9 @@ class _VoiceRow extends StatelessWidget {
     final subtitle = narrator.isDevice
         ? (narrator.label(lang) ?? '')
         : narrator.hasFullSet
-            ? (narrator.gender == 'female' ? s.t('امرأة', 'Woman') : s.t('رجل', 'Man'))
+            ? (narrator.gender == 'female'
+                ? s.t('امرأة', 'Woman')
+                : s.t('رجل', 'Man'))
             : '${narrator.gender == 'female' ? s.t('امرأة', 'Woman') : s.t('رجل', 'Man')} · ${s.previewOnly}';
     return InkWell(
       onTap: onSelect,
@@ -172,8 +247,11 @@ class _VoiceRow extends StatelessWidget {
           children: [
             IconButton(
               onPressed: onPlay,
+              tooltip: playing ? s.pause : s.playPreview,
               icon: Icon(
-                playing ? Icons.stop_circle_outlined : Icons.play_circle_outline,
+                playing
+                    ? Icons.stop_circle_outlined
+                    : Icons.play_circle_outline,
                 color: Palette.textSecondary,
                 size: 24,
               ),
@@ -191,7 +269,9 @@ class _VoiceRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(color: Palette.textMuted, fontSize: 12)),
+                  Text(subtitle,
+                      style: const TextStyle(
+                          color: Palette.textMuted, fontSize: 12)),
                 ],
               ),
             ),

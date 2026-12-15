@@ -30,6 +30,11 @@ class PreviewTts {
   }
 
   Future<void> stop() async {
-    await _tts.stop();
+    if (!_configured) return;
+    try {
+      await _tts.stop().timeout(const Duration(milliseconds: 750));
+    } catch (_) {
+      // Device-sample cleanup must not block selecting a story voice.
+    }
   }
 }

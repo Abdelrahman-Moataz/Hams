@@ -121,7 +121,7 @@ class AudioRepository {
   }
 }
 
-enum AudioFailure { noClip, network, http, checksum }
+enum AudioFailure { noClip, network, http, checksum, playback }
 
 class AudioUnavailable implements Exception {
   final String message;

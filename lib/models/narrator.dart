@@ -29,13 +29,18 @@ class Narrator {
   String name(String lang) => lang == 'ar' ? nameAr : nameEn;
   String? label(String lang) => lang == 'ar' ? labelAr : labelEn;
 
+  /// The existing Youssef previews have a legacy one-s asset name.
+  String previewClipName(String lang, {bool legacy = false}) =>
+      'preview-${legacy && id == 'youssef' ? 'yousef' : id}-$lang.ogg';
+
   factory Narrator.fromJson(Map<String, dynamic> j) => Narrator(
         id: j['id'] as String,
         nameAr: (j['name_ar'] as String?) ?? j['id'] as String,
         nameEn: (j['name_en'] as String?) ?? j['id'] as String,
         gender: (j['gender'] as String?) ?? '',
         source: (j['source'] as String?) ?? 'recorded',
-        kind: (j['kind'] as String?) ?? ((j['source'] == 'device_tts') ? 'device' : 'generated'),
+        kind: (j['kind'] as String?) ??
+            ((j['source'] == 'device_tts') ? 'device' : 'generated'),
         coverage: (j['coverage'] as String?) ?? 'full',
         previewOnly: (j['preview_only'] as bool?) ?? false,
         labelAr: j['label_ar'] as String?,

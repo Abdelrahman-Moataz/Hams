@@ -44,7 +44,8 @@ class ContentRepository {
   bool get remoteApplied => _remoteApplied;
   List<StoryTheme> get themes => _themes;
   List<Narrator> get narrators => _narrators;
-  List<Narrator> get recordedNarrators => _narrators.where((n) => !n.isDevice).toList();
+  List<Narrator> get recordedNarrators =>
+      _narrators.where((n) => !n.isDevice).toList();
   List<Story> storiesFor(String lang) => _stories[lang] ?? const [];
   List<Story> storiesIn(String lang, String theme) =>
       storiesFor(lang).where((s) => s.theme == theme).toList();
@@ -59,6 +60,13 @@ class ContentRepository {
   }
 
   ClipInfo? clipFor(String name) => _clips[name];
+
+  String previewClipName(Narrator voice, String language) {
+    final current = voice.previewClipName(language);
+    return _clips.containsKey(current)
+        ? current
+        : voice.previewClipName(language, legacy: true);
+  }
 
   String previewFor(String lang) => _preview[lang] ?? '';
 
@@ -102,17 +110,16 @@ class ContentRepository {
   }
 
   /// Pulls the remote index when it is newer than what is in memory.
-  Future<void> refreshRemote({Duration timeout = const Duration(seconds: 6)}) async {
+  Future<void> refreshRemote(
+      {Duration timeout = const Duration(seconds: 6)}) async {
     try {
       final cached = await _cachedIndexFile();
       Map<String, dynamic>? index;
       try {
-        final resp = await http
-            .get(Uri.parse(remoteIndexUrl))
-            .timeout(timeout);
+        final resp = await http.get(Uri.parse(remoteIndexUrl)).timeout(timeout);
         if (resp.statusCode == 200) {
-          index = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-          await cached.writeAsString(jsonEncode(index));
+          index =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
         }
       } catch (_) {
         index = null;
@@ -122,9 +129,13 @@ class ContentRepository {
       }
       if (index == null) return;
       final v = (index['version'] as num?)?.toInt() ?? 0;
-      if (v <= _version) return;
+      if (v <= _version ||
+          !preservesClipCoverage(_clips.keys, index['clips'])) {
+        return;
+      }
       _apply(index, index, index);
       _remoteApplied = true;
+      await cached.writeAsString(jsonEncode(index));
     } catch (_) {
       // Offline is normal. The bundled copy stands.
     }
@@ -135,7 +146,8 @@ class ContentRepository {
     return File('${docs.path}/index.json');
   }
 
-  void _apply(Map<String, dynamic> stories, Map<String, dynamic> voices, Map<String, dynamic> clips) {
+  void _apply(Map<String, dynamic> stories, Map<String, dynamic> voices,
+      Map<String, dynamic> clips) {
     final langs = stories['languages'] as Map<String, dynamic>?;
     if (langs != null) {
       _stories = langs.map((key, value) => MapEntry(
@@ -182,4 +194,25 @@ class ContentRepository {
     final v = (stories['version'] as num?)?.toInt();
     if (v != null) _version = v;
   }
+}
+
+/// A remote update can add coverage but cannot erase known downloadable rows.
+bool preservesClipCoverage(Iterable<String> current, Object? incoming) {
+  if (incoming is! List || incoming.isEmpty) return false;
+  final paths = <String>{};
+  for (final row in incoming) {
+    if (row is! Map ||
+        row['path'] is! String ||
+        row['url'] is! String ||
+        row['bytes'] is! num ||
+        row['sha256'] is! String ||
+        (row['path'] as String).isEmpty ||
+        (row['url'] as String).isEmpty ||
+        (row['bytes'] as num) <= 0 ||
+        (row['sha256'] as String).length != 64) {
+      return false;
+    }
+    if (!paths.add(row['path'] as String)) return false;
+  }
+  return paths.containsAll(current);
 }

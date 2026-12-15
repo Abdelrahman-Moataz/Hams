@@ -1,7 +1,7 @@
 name: hekayat
 description: Bedtime stories. Pick a voice, pick a story, fall asleep.
 publish_to: none
-version: 1.0.2+2005
+version: 1.0.2+2006
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -14,7 +14,7 @@ dependencies:
   intl: any
   characters: ^1.4.0
   just_audio: ^0.9.40
-  just_audio_background: ^0.0.1-beta.11
+  audio_service: ^0.18.19
   path_provider: ^2.1.4
   http: ^1.2.2
   crypto: ^3.0.5

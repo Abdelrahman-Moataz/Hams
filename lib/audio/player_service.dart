@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
+import 'package:audio_service/audio_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/content_repository.dart';
 import '../models/story.dart';
@@ -48,11 +48,18 @@ class PlayerService extends ChangeNotifier {
     });
   }
 
-  bool get isPlaying => player.playing;
+  bool get isPlaying =>
+      player.playing && player.processingState != ProcessingState.completed;
   bool get isNarrating =>
       player.playing && player.processingState == ProcessingState.ready;
 
-  Future<void> playStory(Story s, String voice) async {
+  Future<void> playStory(
+    Story s,
+    String voice, {
+    double? resumeFraction,
+    bool autoplay = true,
+  }) async {
+    if (loading) return;
     loading = true;
     downloading = false;
     downloadProgress = 0;
@@ -61,6 +68,7 @@ class PlayerService extends ChangeNotifier {
     notifyListeners();
 
     try {
+      if (player.playing) await player.pause();
       await ContentRepository.instance.ensureIndex();
       final cached = await AudioRepository.instance.existing(s, voice);
       late final dynamic file;
@@ -97,25 +105,63 @@ class PlayerService extends ChangeNotifier {
       );
 
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getInt('pos:${s.clipName(voice)}') ?? 0;
-      if (saved > 0 && saved < (player.duration?.inMilliseconds ?? 0) - 5000) {
+      final total = player.duration?.inMilliseconds ?? 0;
+      final saved = resumeFraction == null
+          ? prefs.getInt('pos:${s.clipName(voice)}') ?? 0
+          : (resumeFraction * total).round();
+      if (saved > 0 && saved < total - (resumeFraction == null ? 5000 : 0)) {
         await player.seek(Duration(milliseconds: saved));
       }
-
-      await player.setVolume(0);
-      unawaited(player.play());
-      _fadeIn();
+      if (autoplay) await resume();
     } on AudioUnavailable catch (e) {
       error = e.message;
       failure = e.kind;
     } catch (e) {
       error = e.toString();
-      failure = AudioFailure.network;
+      failure = AudioFailure.playback;
     } finally {
       loading = false;
       downloading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> switchVoice(Story s, String voice, {bool? autoplay}) async {
+    if (loading) return;
+    final sameStory = story?.id == s.id;
+    if (sameStory && voiceId == voice && error == null) return;
+    final progress = sameStory
+        ? relativeVoicePosition(player.position, player.duration,
+            atEnd: player.processingState == ProcessingState.completed)
+        : null;
+    final shouldPlay = autoplay ??
+        (!sameStory ||
+            player.playing ||
+            player.processingState == ProcessingState.completed);
+    await playStory(s, voice, resumeFraction: progress, autoplay: shouldPlay);
+  }
+
+  Future<void> resume() async {
+    if (player.audioSource == null || loading && story == null) return;
+    if (player.processingState == ProcessingState.completed) {
+      await player.pause();
+      await player.seek(Duration.zero);
+    } else if (player.playing) {
+      return;
+    }
+    await player.setVolume(0);
+    unawaited(player.play().catchError((Object e) {
+      error = e.toString();
+      failure = AudioFailure.playback;
+      notifyListeners();
+    }));
+    unawaited(_fadeIn());
+  }
+
+  Future<void> pauseForPreview() async {
+    if (!player.playing) return;
+    await player.pause();
+    await _savePosition();
   }
 
   Future<void> _fadeIn() async {
@@ -137,12 +183,15 @@ class PlayerService extends ChangeNotifier {
   }
 
   Future<void> toggle() async {
-    if (player.playing) {
+    if (loading || error != null) return;
+    if (player.playing && player.processingState != ProcessingState.completed) {
       await pause();
     } else {
-      await player.setVolume(0);
-      unawaited(player.play());
-      _fadeIn();
+      if (player.processingState == ProcessingState.completed &&
+          player.playing) {
+        await player.pause();
+      }
+      await resume();
     }
   }
 
@@ -183,4 +232,11 @@ class PlayerService extends ChangeNotifier {
     sleep.cancel(player);
     notifyListeners();
   }
+}
+
+/// Preserve the approximate place across different readings, not the timestamp.
+double relativeVoicePosition(Duration position, Duration? duration,
+    {bool atEnd = false}) {
+  if (atEnd || duration == null || duration <= Duration.zero) return 0;
+  return (position.inMicroseconds / duration.inMicroseconds).clamp(0.0, .999);
 }

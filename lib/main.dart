@@ -2,21 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:just_audio_background/just_audio_background.dart';
+import 'package:audio_service/audio_service.dart';
 import 'app/strings.dart';
 import 'app/theme.dart';
 import 'audio/audio_repository.dart';
+import 'audio/hams_audio_handler.dart';
 import 'audio/player_service.dart';
 import 'data/content_repository.dart';
 import 'features/home/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await JustAudioBackground.init(
-    androidNotificationChannelId: 'com.hekayat.audio',
-    androidNotificationChannelName: 'همس',
-    androidNotificationOngoing: true,
-    androidNotificationIcon: 'mipmap/ic_launcher',
+  await AudioService.init(
+    builder: () => HamsAudioHandler(PlayerService.instance),
+    config: const AudioServiceConfig(
+      androidNotificationChannelId: 'com.hekayat.audio',
+      androidNotificationChannelName: 'همس',
+      androidNotificationOngoing: true,
+      androidNotificationIcon: 'mipmap/ic_launcher',
+    ),
   );
   PlayerService.instance.init();
   await ContentRepository.instance.load();

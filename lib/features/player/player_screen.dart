@@ -248,7 +248,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         _RoundButton(
                           icon: Icons.graphic_eq,
                           label: voice,
-                          onTap: () => showVoicesSheet(context),
+                          onTap: () => showVoicesSheet(context,
+                              currentStory: widget.story),
                         ),
                       ],
                     ),
@@ -272,7 +273,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   String _failureText(S s) {
     switch (_service.failure) {
       case AudioFailure.noClip:
-        return s.noIndex;
+        return ContentRepository.instance.hasClips
+            ? s.voiceNotReady
+            : s.noIndex;
+      case AudioFailure.playback:
+        return s.playbackFailed;
       case AudioFailure.http:
         return s.httpFailed;
       case AudioFailure.checksum:
