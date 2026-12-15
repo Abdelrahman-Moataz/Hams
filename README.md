@@ -26,7 +26,7 @@ Without that, audio stops when the screen goes off, which is the one thing this 
 - `assets/data/stories.json`: 40 stories, 20 Arabic in Egyptian colloquial and 20 English, five themes, plus the shared preview paragraph.
 - `assets/data/voices.json`: six generated narrators and the device comparison row.
 
-The voices are synthetic, generated from text by a speech model. They are not human recordings, and the app never implies they are: the voice sheet says so in one line above the list. Only `karim` has all forty stories; the other five have preview clips only, are labelled "preview only", and cannot be selected as the narrator until their sets exist.
+The voices are synthetic, generated from text by a speech model. They are not human recordings, and the app never implies they are: the voice sheet says so in one line above the list. All six voices now carry all forty stories, and the app reads each voice's coverage from the index, so a voice added later with only a preview is labelled "preview only" and cannot be selected until its set exists.
 - `assets/data/manifest.json`: the audio index. Empty until the first clips are hosted; the app degrades to "nothing to download yet" rather than crashing.
 
 Audio is never bundled. It downloads on first play and stays in the app's documents directory.
