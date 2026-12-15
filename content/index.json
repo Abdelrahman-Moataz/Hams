@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "themes": {
   "rain": {
    "ar": "مطر وشتا",
@@ -1133,9 +1133,7 @@
    "source": "recorded",
    "bundle": "download",
    "kind": "generated",
-   "coverage": "preview_only",
-   "label_ar": "معاينة بس",
-   "label_en": "Preview only"
+   "coverage": "full"
   },
   {
    "id": "adam",
@@ -1613,6 +1611,326 @@
    "sha256": "cecbac7d9adffb745abb68097e45cacc1349872f362c4387814cb94926bc70fa",
    "duration_ms": 25526,
    "kind": "preview"
+  },
+  {
+   "path": "ar-youssef-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-01.ogg",
+   "bytes": 592833,
+   "sha256": "154bc033b7d4442ece4d8fe6c122ed234d8e094881825b640d66e8e68832eb7e",
+   "duration_ms": 203166,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-02.ogg",
+   "bytes": 592791,
+   "sha256": "1010b86de1ceca4235f89f0cc6155ed213e157d815fbde782235f794cacf8396",
+   "duration_ms": 199806,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-03.ogg",
+   "bytes": 497228,
+   "sha256": "1c43c935cda61188658069c88eb80f31f1303ef2600eb752043e47febdec4ca2",
+   "duration_ms": 167846,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-04.ogg",
+   "bytes": 422020,
+   "sha256": "199f752c15dd8ef8f3c0cff831bbfbdfc63306d37442dc2a5b9de3492127254b",
+   "duration_ms": 143086,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-05.ogg",
+   "bytes": 640744,
+   "sha256": "a5514382100f65a4f370bc87a6530f60c455923fffd750329cab37049d734b60",
+   "duration_ms": 217926,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-06.ogg",
+   "bytes": 602719,
+   "sha256": "d6fa3fb685a27ea41633aa31f6961b92c8f7ff82792b8374d0d9b05f2786e9b7",
+   "duration_ms": 206806,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-07.ogg",
+   "bytes": 510322,
+   "sha256": "34bcabc2a621c218b546d272b2366756d14d3504b715717d5cfb44a654c44949",
+   "duration_ms": 176846,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-08.ogg",
+   "bytes": 460383,
+   "sha256": "cfd02f0e63042342b57df1eb32ed249c8ce90b74ff8e2c8eaf98cc14b7a9b5b9",
+   "duration_ms": 157726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-09.ogg",
+   "bytes": 539907,
+   "sha256": "92ee06a2c0e23ab4373abe37a401babccc40a6fa9d229533999d41c2bc626eb5",
+   "duration_ms": 194686,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-10.ogg",
+   "bytes": 433440,
+   "sha256": "77eea33bf2f23b2a4fbeaa283f60916b5d6a20f3e16977fd7aae574243957eee",
+   "duration_ms": 153606,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-11.ogg",
+   "bytes": 392199,
+   "sha256": "2badbd1ff70da9f3ac7aec473d0c45bc8d4ea08011a1841a55955801fbd47890",
+   "duration_ms": 137526,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-12.ogg",
+   "bytes": 407800,
+   "sha256": "8f8531737952ad9e7e3ab4406ca681a5db35421a7d32eeeead2761f26f12e9f9",
+   "duration_ms": 141126,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-13.ogg",
+   "bytes": 438145,
+   "sha256": "2f36c7c894ce36f45c84b2ea14e6fb29b65e3bad9e18820e0968f715e043a6b0",
+   "duration_ms": 154006,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-14.ogg",
+   "bytes": 448716,
+   "sha256": "1dbcaee4cb622a6644da8e8e4b93d3482b343b93f08e3a1972a1ed35424d82db",
+   "duration_ms": 155326,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-15.ogg",
+   "bytes": 416569,
+   "sha256": "a51eed7a4c1182a74454e496c1a88e273bc69989d4f2777a5fb545bfea6c25ae",
+   "duration_ms": 145966,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-16.ogg",
+   "bytes": 323244,
+   "sha256": "bb044bb44aee95d2be1bad33f70c226a21972a2106e214cc219ab15322049aa3",
+   "duration_ms": 112606,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-17.ogg",
+   "bytes": 474238,
+   "sha256": "15192ef7659282bcaf0cfc7c6e6f81cfa2ad113242987603a9b14515542497b8",
+   "duration_ms": 163046,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-18.ogg",
+   "bytes": 381670,
+   "sha256": "f3e928dd3a2f8be66de01d06464962a34e9359c62b367e06b0d44325f6f1d23f",
+   "duration_ms": 134686,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-19.ogg",
+   "bytes": 348051,
+   "sha256": "934f936f57c97bd116ac3e148111722595e546833042026a1517bc05da012cb2",
+   "duration_ms": 120566,
+   "kind": "story"
+  },
+  {
+   "path": "ar-youssef-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-youssef-20.ogg",
+   "bytes": 403821,
+   "sha256": "cf0c09dfd959bed480ee47f0ff297b7f6c431b483fe3850ed91dfe1ecb9a5ad5",
+   "duration_ms": 142326,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-01.ogg",
+   "bytes": 699273,
+   "sha256": "200c8e7bc2d5ad971e3f2b543a9c411c5cddde2b10376313db03b965f2313712",
+   "duration_ms": 236926,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-02.ogg",
+   "bytes": 623796,
+   "sha256": "7e544cce2749d56463bb41b132e385654a4120cbc7a84b217ed93f1c304e6e75",
+   "duration_ms": 210486,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-03.ogg",
+   "bytes": 522463,
+   "sha256": "2ea11c59efe7268359f1d4bbd6913f02ecc0aca89cec0898c7346b62e5f4a56b",
+   "duration_ms": 176126,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-04.ogg",
+   "bytes": 482643,
+   "sha256": "4dc48b00dcbc42225a8e41ea1b5b7267a7c12496133f5297a624e96f4d27b9a9",
+   "duration_ms": 165886,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-05.ogg",
+   "bytes": 616712,
+   "sha256": "645af48a7dbc50d4288f2e50d7afeab0676ff40e48c313c275c06f8a00dc827f",
+   "duration_ms": 216046,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-06.ogg",
+   "bytes": 598958,
+   "sha256": "f48919d32695b25abc81acf37c7d4bdf85daf2ad01a44e01dd85229e3b5b18e2",
+   "duration_ms": 206926,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-07.ogg",
+   "bytes": 502541,
+   "sha256": "f0ad643f1253bef84db76dac9d511a14c797e33a15eb595d8a95ea49ceb1b32f",
+   "duration_ms": 171886,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-08.ogg",
+   "bytes": 481496,
+   "sha256": "062203323c5ddfec821e5cb57b7dc059c9226a882f59ea57ad59d7dc4877d18a",
+   "duration_ms": 163966,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-09.ogg",
+   "bytes": 498037,
+   "sha256": "16123dc9d959a6ccb0bf84890d69f3892aa745b7e385249a091435f8a398de30",
+   "duration_ms": 166966,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-10.ogg",
+   "bytes": 481247,
+   "sha256": "680572697b4b9f055f1cf7525545d72369680e06ff9e52cc18259a5de9793b3f",
+   "duration_ms": 168766,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-11.ogg",
+   "bytes": 430507,
+   "sha256": "697a870f946bbc935de816af0abf40f32bce3165dfddaa40943d2fa38bd438ba",
+   "duration_ms": 148686,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-12.ogg",
+   "bytes": 477808,
+   "sha256": "cbb8c7cc2a56dd185f0eeedd022fa86aecfc6d5b19223aa8a318198be0341eca",
+   "duration_ms": 168166,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-13.ogg",
+   "bytes": 434596,
+   "sha256": "bcb7abc5481d4b48ac55a78ab1b47d10d2dcdc8f1f75f3595c5d4aac96c3833c",
+   "duration_ms": 146526,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-14.ogg",
+   "bytes": 455768,
+   "sha256": "6830daa6d79ace315949667bf5631a63e54c68fe6311ae525305024f1150c404",
+   "duration_ms": 159446,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-15.ogg",
+   "bytes": 406526,
+   "sha256": "7ea60f6b3c781a4acd7ec0e978b90807569676f5c8a12ffafa3ed1c71ecbf210",
+   "duration_ms": 138766,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-16.ogg",
+   "bytes": 408232,
+   "sha256": "5530aa52b48fe5c29ba0bd7b84a9bc9efaaeb7847361c96ff5691cfedcf3aa5f",
+   "duration_ms": 141086,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-17.ogg",
+   "bytes": 484482,
+   "sha256": "ee49a309ceaf3a7af7de3955a7cede5cd00dbea07255d90a557649ddbcc64c24",
+   "duration_ms": 169366,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-18.ogg",
+   "bytes": 406909,
+   "sha256": "b048357bea2ecb20a03f105e714b1ff48e282e66ee36165931418b318d9040cd",
+   "duration_ms": 138326,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-19.ogg",
+   "bytes": 362406,
+   "sha256": "a88d213a7ca72484254ec42fa5184919fc7fb87701911b4345f8ec72e3224c19",
+   "duration_ms": 123046,
+   "kind": "story"
+  },
+  {
+   "path": "en-youssef-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-youssef-20.ogg",
+   "bytes": 411660,
+   "sha256": "f739fbba3ddef560139ea56040228636c23a0a7c22676dc2a0456ae35b8971a4",
+   "duration_ms": 147246,
+   "kind": "story"
   }
  ],
  "voices_note": "Generated voices, not human recordings. karim is the only voice with the full forty stories; the rest are previews."
