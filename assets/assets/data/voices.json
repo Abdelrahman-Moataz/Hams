@@ -1,0 +1,76 @@
+{
+ "voices": [
+  {
+   "id": "karim",
+   "name_ar": "كريم",
+   "name_en": "Karim",
+   "gender": "male",
+   "source": "recorded",
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "full"
+  },
+  {
+   "id": "youssef",
+   "name_ar": "يوسف",
+   "name_en": "Youssef",
+   "gender": "male",
+   "source": "recorded",
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "full"
+  },
+  {
+   "id": "adam",
+   "name_ar": "آدم",
+   "name_en": "Adam",
+   "gender": "male",
+   "source": "recorded",
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "full"
+  },
+  {
+   "id": "salma",
+   "name_ar": "سلمى",
+   "name_en": "Salma",
+   "gender": "female",
+   "source": "recorded",
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "full"
+  },
+  {
+   "id": "nour",
+   "name_ar": "نور",
+   "name_en": "Nour",
+   "gender": "female",
+   "source": "recorded",
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "full"
+  },
+  {
+   "id": "mariam",
+   "name_ar": "مريم",
+   "name_en": "Mariam",
+   "gender": "female",
+   "source": "recorded",
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "full"
+  },
+  {
+   "id": "device",
+   "name_ar": "صوت الموبايل",
+   "name_en": "Device voice",
+   "gender": "engine",
+   "source": "device_tts",
+   "label_ar": "بيتولد على التليفون، مفيش تحميل",
+   "label_en": "Generated on the phone, no download",
+   "preview_only": true,
+   "kind": "device"
+  }
+ ],
+ "note": "Generated voices, not human recordings. karim is the only voice with the full forty stories; the rest are previews."
+}

@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "tag": "audio-v1",
+ "base_url": "https://github.com/OWNER/REPO/releases/download/audio-v1",
+ "clips": [],
+ "note": "Rebuilt by tools/build_audio.py once clips exist. Until then the app has nothing to download and the voice sheet shows only the device row."
+}
