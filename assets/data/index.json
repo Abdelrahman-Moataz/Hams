@@ -1,5 +1,5 @@
 {
- "version": 8,
+ "version": 9,
  "themes": {
   "rain": {
    "ar": "مطر وشتا",
@@ -1349,6 +1349,38 @@
    "kind": "story"
   },
   {
+   "path": "ar-karim-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-karim-21.ogg",
+   "bytes": 318582,
+   "sha256": "a19533da43fdb77fa85840b02e34e34a898d4848c07dfe511cd15a60046d65a1",
+   "duration_ms": 108806,
+   "kind": "story"
+  },
+  {
+   "path": "ar-karim-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-karim-22.ogg",
+   "bytes": 220009,
+   "sha256": "0a73c94f3d67c629634717b0477e4ed656724b08b41f744a83da7cc5acd05444",
+   "duration_ms": 77726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-karim-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-karim-23.ogg",
+   "bytes": 216244,
+   "sha256": "5b26d106bdd7a8559ac7693fb50f11dfda3ac69a013e7b0eeb544743174739a6",
+   "duration_ms": 73686,
+   "kind": "story"
+  },
+  {
+   "path": "ar-karim-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-karim-24.ogg",
+   "bytes": 216006,
+   "sha256": "a0c431ce63b514d2ea595aec7b895c28015b0d7c235e43769be4a69aa3c77cb6",
+   "duration_ms": 72046,
+   "kind": "story"
+  },
+  {
    "path": "en-karim-01.ogg",
    "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-karim-01.ogg",
    "bytes": 635947,
@@ -1506,6 +1538,38 @@
    "bytes": 355092,
    "sha256": "9e29024ffe1af3144faf50532728fe08ba17b69dea0b9dc291cd6619bd26c58e",
    "duration_ms": 122006,
+   "kind": "story"
+  },
+  {
+   "path": "en-karim-21.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-karim-21.ogg",
+   "bytes": 340633,
+   "sha256": "d674589dc59268d8a0c578f6c00c49d6a5535ab8951c750f1304fc203d2015ce",
+   "duration_ms": 114686,
+   "kind": "story"
+  },
+  {
+   "path": "en-karim-22.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-karim-22.ogg",
+   "bytes": 249808,
+   "sha256": "1a1fe2b4a25cdb91f209daeffb34d2c465b429a9b7d5eb3e6895efa1757cd501",
+   "duration_ms": 85926,
+   "kind": "story"
+  },
+  {
+   "path": "en-karim-23.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-karim-23.ogg",
+   "bytes": 255847,
+   "sha256": "db5bfc9805bd2752704e0416bfd1e1c082b5296ce1a15382c632ca90b728006b",
+   "duration_ms": 86246,
+   "kind": "story"
+  },
+  {
+   "path": "en-karim-24.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-karim-24.ogg",
+   "bytes": 255323,
+   "sha256": "43bd2307c483d6b35edf52c3d3246026e0ef12b55782a48cc207c232318dd035",
+   "duration_ms": 86846,
    "kind": "story"
   },
   {
