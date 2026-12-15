@@ -82,7 +82,7 @@ class AudioRepository {
 
     final info = ContentRepository.instance.clipFor(name);
     if (info == null) {
-      throw AudioUnavailable('no clip for $name');
+      throw AudioUnavailable('no clip for $name', AudioFailure.noClip);
     }
 
     final tmp = File('${dir.path}/$name.part');
@@ -90,7 +90,7 @@ class AudioRepository {
     try {
       final resp = await client.send(http.Request('GET', Uri.parse(info.url)));
       if (resp.statusCode != 200) {
-        throw AudioUnavailable('http ${resp.statusCode}');
+        throw AudioUnavailable('http ${resp.statusCode}', AudioFailure.http);
       }
       final total = resp.contentLength ?? info.bytes;
       final sink = tmp.openWrite();
@@ -107,19 +107,26 @@ class AudioRepository {
         final digest = sha256.convert(await tmp.readAsBytes()).toString();
         if (digest != info.sha256) {
           await tmp.delete();
-          throw AudioUnavailable('checksum mismatch');
+          throw AudioUnavailable('checksum mismatch', AudioFailure.checksum);
         }
       }
       return await tmp.rename(file.path);
+    } on AudioUnavailable {
+      rethrow;
+    } catch (e) {
+      throw AudioUnavailable('$e', AudioFailure.network);
     } finally {
       client.close();
     }
   }
 }
 
+enum AudioFailure { noClip, network, http, checksum }
+
 class AudioUnavailable implements Exception {
   final String message;
-  AudioUnavailable(this.message);
+  final AudioFailure kind;
+  AudioUnavailable(this.message, [this.kind = AudioFailure.noClip]);
   @override
   String toString() => message;
 }

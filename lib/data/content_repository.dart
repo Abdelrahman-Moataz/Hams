@@ -49,6 +49,14 @@ class ContentRepository {
   List<Story> storiesIn(String lang, String theme) =>
       storiesFor(lang).where((s) => s.theme == theme).toList();
   Map<String, ClipInfo> get clips => _clips;
+  bool get hasClips => _clips.isNotEmpty;
+
+  /// Makes sure the clip index is present before a play attempt.
+  /// The bundled copy normally covers it; the remote one is the fallback.
+  Future<void> ensureIndex() async {
+    if (_clips.isNotEmpty) return;
+    await refreshRemote();
+  }
 
   ClipInfo? clipFor(String name) => _clips[name];
 
@@ -72,6 +80,17 @@ class ContentRepository {
 
   Future<void> load() async {
     if (_loaded) return;
+    // The bundled index is the offline floor: stories, themes, voices and the
+    // clip rows, so a first launch with no network still knows what to fetch.
+    try {
+      final idx = await rootBundle.loadString('assets/data/index.json');
+      final data = jsonDecode(idx) as Map<String, dynamic>;
+      _apply(data, data, data);
+      _loaded = true;
+      return;
+    } catch (_) {
+      // Fall through to the older split assets if the index is missing.
+    }
     final raw = await rootBundle.loadString('assets/data/stories.json');
     final data = jsonDecode(raw) as Map<String, dynamic>;
     final vraw = await rootBundle.loadString('assets/data/voices.json');

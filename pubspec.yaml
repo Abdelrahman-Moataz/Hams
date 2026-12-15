@@ -1,7 +1,7 @@
 name: hekayat
 description: Bedtime stories. Pick a voice, pick a story, fall asleep.
 publish_to: none
-version: 1.0.0+1
+version: 1.0.1+2002
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -23,6 +23,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
@@ -30,3 +31,4 @@ flutter:
     - assets/data/stories.json
     - assets/data/voices.json
     - assets/data/manifest.json
+    - assets/data/index.json

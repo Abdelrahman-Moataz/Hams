@@ -24,6 +24,12 @@ class S {
   String get downloaded => t('محمّل', 'Downloaded');
   String get firstPlayDownload => t('يتحمّل أول مرة', 'Downloads on first play');
   String get downloadFailed => t('مش قادر ينزّل الحكاية. جرب تاني.', 'Could not download the story. Try again.');
+  String get noIndex => t('التطبيق مش لاقي قايمة الحكايات. اتأكد من النت وجرب تاني.', 'The app cannot find its story list. Check your connection and try again.');
+  String get httpFailed => t('السيرفر رفض التحميل. جرب تاني بعد شوية.', 'The server refused the download. Try again in a moment.');
+  String get checksumFailed => t('الملف نزل ناقص. جرب تاني.', 'The file arrived incomplete. Try again.');
+  String get networkFailed => t('النت قطع أثناء التحميل. جرب تاني.', 'The connection dropped during the download. Try again.');
+  String get previewFailed => t('مش قادر يشغّل المعاينة دلوقتي.', 'Could not play the preview right now.');
+  String get retryDownload => t('نزّل تاني', 'Download again');
   String get retry => t('جرب تاني', 'Try again');
   String get readText => t('اقرا الكلام', 'Read the text');
   String get play => t('شغّل', 'Play');

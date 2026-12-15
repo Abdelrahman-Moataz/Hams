@@ -45,7 +45,10 @@ class _VoicesSheetState extends State<_VoicesSheet> {
       await _preview.play();
       await _preview.stop();
     } catch (_) {
-      if (mounted) setState(() => _playingId = null);
+      if (mounted) {
+        setState(() => _playingId = null);
+        _say(S(lang).previewFailed);
+      }
       return;
     }
     if (mounted) setState(() => _playingId = null);

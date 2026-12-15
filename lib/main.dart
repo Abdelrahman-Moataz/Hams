@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -19,6 +21,9 @@ Future<void> main() async {
   PlayerService.instance.init();
   await ContentRepository.instance.load();
   await AudioRepository.instance.load();
+  // Refresh in the background: the bundled index already works offline, and a
+  // slow network must never hold up the first screen.
+  unawaited(ContentRepository.instance.refreshRemote());
   runApp(const HamsApp());
 }
 

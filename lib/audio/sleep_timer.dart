@@ -5,7 +5,6 @@ import 'package:just_audio/just_audio.dart';
 class SleepTimer {
   Timer? _ticker;
   Duration? _remaining;
-  Duration _total = Duration.zero;
   bool _fading = false;
 
   Duration? get remaining => _remaining;
@@ -14,7 +13,6 @@ class SleepTimer {
 
   void start(Duration total, AudioPlayer player, {void Function()? onFinished}) {
     cancel(player, restoreVolume: false);
-    _total = total;
     _remaining = total;
     _fading = false;
     _ticker = Timer.periodic(const Duration(seconds: 1), (t) async {

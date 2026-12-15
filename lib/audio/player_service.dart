@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../data/content_repository.dart';
 import '../models/story.dart';
 import 'audio_repository.dart';
 import 'sleep_timer.dart';
@@ -20,6 +21,7 @@ class PlayerService extends ChangeNotifier {
   bool downloading = false;
   double downloadProgress = 0;
   String? error;
+  AudioFailure? failure;
 
   StreamSubscription<PlayerState>? _stateSub;
   StreamSubscription<Duration>? _posSub;
@@ -48,9 +50,11 @@ class PlayerService extends ChangeNotifier {
     downloading = false;
     downloadProgress = 0;
     error = null;
+    failure = null;
     notifyListeners();
 
     try {
+      await ContentRepository.instance.ensureIndex();
       final cached = await AudioRepository.instance.existing(s, voice);
       late final dynamic file;
       if (cached != null) {
@@ -94,8 +98,10 @@ class PlayerService extends ChangeNotifier {
       _fadeIn();
     } on AudioUnavailable catch (e) {
       error = e.message;
+      failure = e.kind;
     } catch (e) {
       error = e.toString();
+      failure = AudioFailure.network;
     } finally {
       loading = false;
       downloading = false;
@@ -149,6 +155,14 @@ class PlayerService extends ChangeNotifier {
   Future<(String?, String?)> lastPlayed() async {
     final prefs = await SharedPreferences.getInstance();
     return (prefs.getString('last:story'), prefs.getString('last:voice'));
+  }
+
+  @override
+  void dispose() {
+    _stateSub?.cancel();
+    _posSub?.cancel();
+    player.dispose();
+    super.dispose();
   }
 
   void startSleepTimer(Duration d) {
