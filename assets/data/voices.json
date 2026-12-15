@@ -48,9 +48,7 @@
    "source": "recorded",
    "bundle": "download",
    "kind": "generated",
-   "coverage": "preview_only",
-   "label_ar": "معاينة بس",
-   "label_en": "Preview only"
+   "coverage": "full"
   },
   {
    "id": "mariam",
