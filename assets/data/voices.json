@@ -1,0 +1,63 @@
+{
+ "voices": [
+  {
+   "id": "karim",
+   "name_ar": "كريم",
+   "name_en": "Karim",
+   "gender": "male",
+   "source": "recorded",
+   "bundle": "download"
+  },
+  {
+   "id": "youssef",
+   "name_ar": "يوسف",
+   "name_en": "Youssef",
+   "gender": "male",
+   "source": "recorded",
+   "bundle": "download"
+  },
+  {
+   "id": "adam",
+   "name_ar": "آدم",
+   "name_en": "Adam",
+   "gender": "male",
+   "source": "recorded",
+   "bundle": "download"
+  },
+  {
+   "id": "salma",
+   "name_ar": "سلمى",
+   "name_en": "Salma",
+   "gender": "female",
+   "source": "recorded",
+   "bundle": "download"
+  },
+  {
+   "id": "nour",
+   "name_ar": "نور",
+   "name_en": "Nour",
+   "gender": "female",
+   "source": "recorded",
+   "bundle": "download"
+  },
+  {
+   "id": "mariam",
+   "name_ar": "مريم",
+   "name_en": "Mariam",
+   "gender": "female",
+   "source": "recorded",
+   "bundle": "download"
+  },
+  {
+   "id": "device",
+   "name_ar": "صوت الموبايل",
+   "name_en": "Device voice",
+   "gender": "engine",
+   "source": "device_tts",
+   "label_ar": "بيتولد على التليفون، مفيش تحميل",
+   "label_en": "Generated on the phone, no download",
+   "preview_only": true
+  }
+ ],
+ "note": "All six recorded voices are downloaded on first play, never bundled. The device entry is a comparison row in the voice sheet only and is never used to narrate."
+}
