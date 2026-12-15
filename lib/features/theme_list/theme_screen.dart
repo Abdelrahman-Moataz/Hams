@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import '../../app/web_routes.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_repository.dart';
@@ -66,22 +68,28 @@ class _StoryRowState extends State<_StoryRow> {
   Widget build(BuildContext context) {
     final story = widget.story;
     return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => PlayerScreen(story: story)),
-      ),
-      onLongPress: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ReaderScreen(story: story)),
-      ),
+      onTap: () => kIsWeb
+          ? Navigator.of(context).pushNamed(HamsWebRoutes.storyPath(story))
+          : Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => PlayerScreen(story: story)),
+            ),
+      onLongPress: () => kIsWeb
+          ? Navigator.of(context).pushNamed(HamsWebRoutes.readerPath(story))
+          : Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => ReaderScreen(story: story)),
+            ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 18),
         child: Row(
           children: [
             Expanded(
-              child: Text(story.title, style: Theme.of(context).textTheme.titleMedium),
+              child: Text(story.title,
+                  style: Theme.of(context).textTheme.titleMedium),
             ),
             const SizedBox(width: 12),
             if (_downloaded)
-              const Icon(Icons.download_done, size: 14, color: Palette.textMuted)
+              const Icon(Icons.download_done,
+                  size: 14, color: Palette.textMuted)
             else
               Text('${story.minutes} ${widget.s.minutes}',
                   style: Theme.of(context).textTheme.bodySmall),

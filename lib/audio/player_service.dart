@@ -9,12 +9,13 @@ import '../models/story.dart';
 import 'audio_repository.dart';
 import 'ambient_mixer.dart';
 import 'sleep_timer.dart';
+import 'playback_backend.dart';
 
 class PlayerService extends ChangeNotifier {
   PlayerService._();
   static final PlayerService instance = PlayerService._();
 
-  final AudioPlayer player = AudioPlayer();
+  final AudioPlayer player = createVoicePlayer();
   final SleepTimer sleep = SleepTimer();
   final AmbientMixer ambience = AmbientMixer();
   StreamSubscription<double>? _gainSub;
@@ -41,7 +42,7 @@ class PlayerService extends ChangeNotifier {
     addListener(_syncAmbience);
     ambience.addListener(notifyListeners);
     _gainSub = player.volumeStream.listen((_) => _syncAmbience());
-    unawaited(_watchInterruptions());
+    if (!kIsWeb) unawaited(_watchInterruptions());
     _stateSub = player.playerStateStream.listen((_) => notifyListeners());
     _posSub = player
         .createPositionStream(
@@ -89,6 +90,10 @@ class PlayerService extends ChangeNotifier {
     double? resumeFraction,
     bool autoplay = true,
   }) async {
+    if (kIsWeb) {
+      await prepareWebStory(s, voice);
+      return;
+    }
     if (loading) return;
     loading = true;
     downloading = false;
@@ -156,6 +161,46 @@ class PlayerService extends ChangeNotifier {
     }
   }
 
+  Future<void> prepareWebStory(Story s, String voice) async {
+    error = null;
+    failure = null;
+    story = s;
+    voiceId = voice;
+    position = Duration.zero;
+    duration = Duration.zero;
+    final clip = ContentRepository.instance.clipFor('${s.clipName(voice)}.ogg');
+    if (clip == null || !browserSupportsClips) {
+      await player.pause();
+      failure = clip == null ? AudioFailure.noClip : AudioFailure.unsupported;
+      error = 'No playable browser audio for ${s.clipName(voice)}';
+    } else {
+      await player.setAudioSource(AudioSource.uri(Uri.parse(clip.url)),
+          preload: false);
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final from = prefs.getInt('pos:${s.clipName(voice)}') ?? 0;
+        if (story?.id == s.id &&
+            voiceId == voice &&
+            from > 0 &&
+            !player.playing) {
+          await player.seek(Duration(milliseconds: from));
+        }
+      } catch (_) {/* Playback is still available without browser storage. */}
+    }
+    notifyListeners();
+  }
+
+  Future<void> startWebVoice() {
+    if (player.audioSource == null || error != null) return Future.value();
+    unlockAmbienceFromTap();
+    unawaited(player.setVolume(1));
+    return player.play().catchError((Object e) {
+      error = e.toString();
+      failure = AudioFailure.playback;
+      notifyListeners();
+    });
+  }
+
   Future<void> switchVoice(Story s, String voice, {bool? autoplay}) async {
     if (loading) return;
     final sameStory = story?.id == s.id;
@@ -172,6 +217,10 @@ class PlayerService extends ChangeNotifier {
   }
 
   Future<void> resume() async {
+    if (kIsWeb) {
+      await startWebVoice();
+      return;
+    }
     if (player.audioSource == null || loading && story == null) return;
     if (player.processingState == ProcessingState.completed) {
       await player.pause();
@@ -214,6 +263,15 @@ class PlayerService extends ChangeNotifier {
 
   Future<void> toggle() async {
     if (loading || error != null) return;
+    if (kIsWeb) {
+      if (isPlaying) {
+        await player.pause();
+        await _savePosition();
+      } else {
+        await startWebVoice();
+      }
+      return;
+    }
     if (player.playing && player.processingState != ProcessingState.completed) {
       await pause();
     } else {

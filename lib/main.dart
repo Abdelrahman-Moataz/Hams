@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:audio_service/audio_service.dart';
 import 'app/strings.dart';
 import 'app/theme.dart';
+import 'app/web_routes.dart';
 import 'audio/audio_repository.dart';
 import 'audio/hams_audio_handler.dart';
 import 'audio/player_service.dart';
@@ -13,15 +15,17 @@ import 'features/home/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AudioService.init(
-    builder: () => HamsAudioHandler(PlayerService.instance),
-    config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.hekayat.audio',
-      androidNotificationChannelName: 'همس',
-      androidNotificationOngoing: true,
-      androidNotificationIcon: 'drawable/hams_notification',
-    ),
-  );
+  if (!kIsWeb) {
+    await AudioService.init(
+      builder: () => HamsAudioHandler(PlayerService.instance),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'com.hekayat.audio',
+        androidNotificationChannelName: 'همس',
+        androidNotificationOngoing: true,
+        androidNotificationIcon: 'drawable/hams_notification',
+      ),
+    );
+  }
   PlayerService.instance.init();
   await PlayerService.instance.ambience.restore();
   await ContentRepository.instance.load();
@@ -76,7 +80,9 @@ class HamsApp extends StatelessWidget {
             textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
             child: child ?? const SizedBox.shrink(),
           ),
-          home: const HomeScreen(),
+          onGenerateRoute: kIsWeb ? HamsWebRoutes.generate : null,
+          onGenerateInitialRoutes: kIsWeb ? HamsWebRoutes.initial : null,
+          home: kIsWeb ? null : const HomeScreen(),
         );
       },
     );

@@ -36,3 +36,9 @@ Audio is never bundled. It downloads on first play and stays in the app's docume
 - The repository and the audio hosting.
 
 - Anything visual beyond the theme tokens: no icons, no splash art, no fonts bundled (the app falls back to the system serif until `assets/fonts/` is added).
+
+## Browser build
+
+`tool/build_web.sh` builds the same Flutter app for GitHub Pages. It uses `/Hams/` as the base path and hash routes, for example `/Hams/#/story/ar-01`. Narration streams from the GitHub `audio-v1` release on a play tap, and the browser fetches the ambient beds separately. No audio files are bundled in the Pages output. The existing Ogg Opus clips require iOS/iPadOS 18.4 or later in Safari. The publish branch is `gh-pages`, with GitHub Pages configured to serve its root.
+
+The deployment also generates 40 static story pages from the bundled index (20 Arabic and 20 English), plus a story directory and sitemap. The static pages provide full text, a 30-second playback sample, and a share URL carrying the selected narrator. No sound plays until the visitor taps play.

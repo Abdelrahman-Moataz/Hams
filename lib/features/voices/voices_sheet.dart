@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_repository.dart';
 import '../../audio/preview_tts.dart';
 import '../../audio/player_service.dart';
+import '../../audio/playback_backend.dart';
 import '../../data/content_repository.dart';
 import '../../main.dart';
 import '../../models/narrator.dart';
@@ -18,7 +20,7 @@ Future<void> showVoicesSheet(BuildContext context,
   if (currentStory != null && service.loading) return;
   final settings = AppSettings.instance;
   AudioPlayer? openedPreview;
-  AudioPlayer openPreview() => openedPreview ??= AudioPlayer();
+  AudioPlayer openPreview() => openedPreview ??= createVoicePlayer();
   Story? interrupted;
   Future<void> quietStory() async {
     if (service.isPlaying) {
@@ -62,7 +64,7 @@ Future<void> showVoicesSheet(BuildContext context,
           service.error != null)) {
     await service.switchVoice(currentStory, picked,
         autoplay: shouldResume ? true : null);
-  } else if (shouldResume) {
+  } else if (shouldResume && !kIsWeb) {
     await service.resume();
   }
 }
@@ -83,6 +85,10 @@ class _VoicesSheetState extends State<_VoicesSheet> {
 
   Future<void> _playRecorded(Narrator n) async {
     final lang = AppSettings.instance.lang;
+    if (kIsWeb) {
+      await _playBrowserSample(n, lang);
+      return;
+    }
     final request = ++_previewRequest;
     final stop = _playingId == n.id;
     setState(() => _playingId = stop ? null : n.id);
@@ -105,6 +111,35 @@ class _VoicesSheetState extends State<_VoicesSheet> {
       if (mounted && request == _previewRequest) {
         setState(() => _playingId = null);
       }
+    }
+  }
+
+  Future<void> _playBrowserSample(Narrator voice, String lang) async {
+    final request = ++_previewRequest;
+    final preview = widget.openPreview();
+    if (_playingId == voice.id) {
+      unawaited(preview.pause());
+      setState(() => _playingId = null);
+      return;
+    }
+    final content = ContentRepository.instance;
+    final clip = content.clipFor(content.previewClipName(voice, lang));
+    if (clip == null || !browserSupportsClips) {
+      _say(S(lang).previewFailed);
+      return;
+    }
+    unawaited(widget.quietStory());
+    setState(() => _playingId = voice.id);
+    // No awaits before the call to the browser's play() on this tap.
+    unawaited(preview.setAudioSource(AudioSource.uri(Uri.parse(clip.url)),
+        preload: false));
+    try {
+      await preview.play();
+    } catch (_) {
+      if (mounted && request == _previewRequest) _say(S(lang).previewFailed);
+    } finally {
+      if (mounted && request == _previewRequest)
+        setState(() => _playingId = null);
     }
   }
 
@@ -146,7 +181,9 @@ class _VoicesSheetState extends State<_VoicesSheet> {
     final settings = AppSettings.instance;
     final lang = settings.lang;
     final s = S(lang);
-    final narrators = ContentRepository.instance.narrators;
+    final narrators = kIsWeb
+        ? ContentRepository.instance.recordedNarrators
+        : ContentRepository.instance.narrators;
 
     return SafeArea(
       child: SingleChildScrollView(

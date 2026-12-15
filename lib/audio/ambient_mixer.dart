@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'playback_backend.dart';
+
 const ambientThemes = {'rain', 'sea', 'desert', 'home', 'travel'};
 
 /// The loops are mastered to about -19 LUFS. A gain of .06 keeps them near
@@ -15,12 +17,7 @@ double ambienceGain(double narrationGain) =>
 /// One audio session is controlled by the narrator. This secondary player
 /// follows the narrator and never asks for independent audio focus.
 class AmbientMixer extends ChangeNotifier {
-  AmbientMixer({AudioPlayer? player})
-      : _bed = player ??
-            AudioPlayer(
-              handleInterruptions: false,
-              handleAudioSessionActivation: false,
-            );
+  AmbientMixer({AudioPlayer? player}) : _bed = player ?? createAmbiencePlayer();
 
   final AudioPlayer _bed;
   static const _setting = 'hams:scene_sounds';
@@ -110,7 +107,14 @@ class AmbientMixer extends ChangeNotifier {
         if (_loadedTheme != theme) {
           if (_bed.playing) await _bed.stop();
           await _gain(0);
-          await _bed.setAsset('assets/ambience/$theme.ogg');
+          if (kIsWeb) {
+            await _bed.setAudioSource(AudioSource.uri(Uri.parse(
+              'https://raw.githubusercontent.com/Abdelrahman-Moataz/Hams/'
+              '4d0e2236a60799547d7d13251a5ef4209511efe2/assets/ambience/$theme.ogg',
+            )));
+          } else {
+            await _bed.setAsset('assets/ambience/$theme.ogg');
+          }
           await _bed.setLoopMode(LoopMode.one);
           _loadedTheme = theme;
         }

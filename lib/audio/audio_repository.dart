@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import '../data/content_repository.dart';
@@ -17,7 +18,7 @@ class AudioRepository {
   /// the first play does not pay for it, and so a read-only filesystem fails
   /// here rather than mid-story.
   Future<void> load() async {
-    if (_ready) return;
+    if (_ready || kIsWeb) return;
     await _audioDir();
     _ready = true;
   }
@@ -35,12 +36,14 @@ class AudioRepository {
       '${story.clipName(voiceId)}.ogg';
 
   Future<File?> existing(Story story, String voiceId) async {
+    if (kIsWeb) return null;
     final dir = await _audioDir();
     final f = File('${dir.path}/${clipFileName(story, voiceId)}');
     return await f.exists() ? f : null;
   }
 
   Future<int> downloadedBytes() async {
+    if (kIsWeb) return 0;
     final dir = await _audioDir();
     var total = 0;
     await for (final e in dir.list()) {
@@ -50,6 +53,7 @@ class AudioRepository {
   }
 
   Future<int> downloadedCount() async {
+    if (kIsWeb) return 0;
     final dir = await _audioDir();
     var n = 0;
     await for (final e in dir.list()) {
@@ -59,6 +63,7 @@ class AudioRepository {
   }
 
   Future<void> clear() async {
+    if (kIsWeb) return;
     final dir = await _audioDir();
     await for (final e in dir.list()) {
       if (e is File && e.path.endsWith('.ogg')) await e.delete();
@@ -121,7 +126,7 @@ class AudioRepository {
   }
 }
 
-enum AudioFailure { noClip, network, http, checksum, playback }
+enum AudioFailure { noClip, network, http, checksum, playback, unsupported }
 
 class AudioUnavailable implements Exception {
   final String message;

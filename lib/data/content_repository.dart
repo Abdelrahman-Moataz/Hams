@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -113,7 +114,7 @@ class ContentRepository {
   Future<void> refreshRemote(
       {Duration timeout = const Duration(seconds: 6)}) async {
     try {
-      final cached = await _cachedIndexFile();
+      final cached = kIsWeb ? null : await _cachedIndexFile();
       Map<String, dynamic>? index;
       try {
         final resp = await http.get(Uri.parse(remoteIndexUrl)).timeout(timeout);
@@ -124,7 +125,7 @@ class ContentRepository {
       } catch (_) {
         index = null;
       }
-      if (index == null && await cached.exists()) {
+      if (index == null && cached != null && await cached.exists()) {
         index = jsonDecode(await cached.readAsString()) as Map<String, dynamic>;
       }
       if (index == null) return;
@@ -135,7 +136,7 @@ class ContentRepository {
       }
       _apply(index, index, index);
       _remoteApplied = true;
-      await cached.writeAsString(jsonEncode(index));
+      await cached?.writeAsString(jsonEncode(index));
     } catch (_) {
       // Offline is normal. The bundled copy stands.
     }

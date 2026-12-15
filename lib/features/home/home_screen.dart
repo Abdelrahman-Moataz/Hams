@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import '../../app/web_routes.dart';
+import '../../audio/playback_backend.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../audio/player_service.dart';
@@ -38,7 +41,8 @@ class _HomeScreenState extends State<HomeScreen> {
         final settings = AppSettings.instance;
         final s = S(settings.lang);
         final content = ContentRepository.instance;
-        final lastStory = _lastStoryId == null ? null : content.storyById(_lastStoryId!);
+        final lastStory =
+            _lastStoryId == null ? null : content.storyById(_lastStoryId!);
         final narrator = content.narratorById(settings.voiceId);
 
         return Scaffold(
@@ -49,28 +53,49 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(s.appName, style: Theme.of(context).textTheme.headlineSmall),
+                      child: Text(s.appName,
+                          style: Theme.of(context).textTheme.headlineSmall),
                     ),
                     IconButton(
-                      onPressed: () => Navigator.of(context).push(
-                        PageRouteBuilder(
-                          transitionDuration: AppTheme.fade,
-                          pageBuilder: (_, __, ___) => const SettingsScreen(),
-                          transitionsBuilder: (_, anim, __, child) =>
-                              FadeTransition(opacity: anim, child: child),
-                        ),
-                      ),
-                      icon: const Icon(Icons.tune, color: Palette.textSecondary, size: 20),
+                      onPressed: () => kIsWeb
+                          ? Navigator.of(context).pushNamed('/settings')
+                          : Navigator.of(context).push(
+                              PageRouteBuilder(
+                                transitionDuration: AppTheme.fade,
+                                pageBuilder: (_, __, ___) =>
+                                    const SettingsScreen(),
+                                transitionsBuilder: (_, anim, __, child) =>
+                                    FadeTransition(opacity: anim, child: child),
+                              ),
+                            ),
+                      icon: const Icon(Icons.tune,
+                          color: Palette.textSecondary, size: 20),
                     ),
                   ],
                 ),
+                if (kIsWeb) ...[
+                  Text(
+                      s.t('مجاني، من غير إعلانات ومن غير تسجيل.',
+                          'Free. No ads. No signup.'),
+                      style: Theme.of(context).textTheme.bodySmall),
+                  Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                          onPressed: () => openWebPath('stories/'),
+                          child: Text(s.t('صفحات الحكايات والمشاركة',
+                              'Story pages and sharing')))),
+                ],
                 const SizedBox(height: 24),
                 if (lastStory != null) ...[
                   _ContinueRow(
                     title: lastStory.title,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => PlayerScreen(story: lastStory)),
-                    ),
+                    onTap: () => kIsWeb
+                        ? Navigator.of(context)
+                            .pushNamed(HamsWebRoutes.storyPath(lastStory))
+                        : Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => PlayerScreen(story: lastStory)),
+                          ),
                   ),
                   const SizedBox(height: 28),
                 ],
@@ -78,9 +103,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   _ThemeRow(
                     name: theme.name(settings.lang),
                     count: content.storiesIn(settings.lang, theme.key).length,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => ThemeScreen(theme: theme)),
-                    ),
+                    onTap: () => kIsWeb
+                        ? Navigator.of(context)
+                            .pushNamed(HamsWebRoutes.themePath(theme))
+                        : Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => ThemeScreen(theme: theme)),
+                          ),
                   ),
                   const SizedBox(height: 2),
                 ],
@@ -91,13 +120,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     child: Row(
                       children: [
-                        Text('${s.voiceLabel}: ', style: Theme.of(context).textTheme.bodySmall),
+                        Text('${s.voiceLabel}: ',
+                            style: Theme.of(context).textTheme.bodySmall),
                         Text(
                           narrator?.name(settings.lang) ?? settings.voiceId,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const Spacer(),
-                        const Icon(Icons.chevron_left, size: 18, color: Palette.textMuted),
+                        const Icon(Icons.chevron_left,
+                            size: 18, color: Palette.textMuted),
                       ],
                     ),
                   ),
@@ -128,7 +159,8 @@ class _ContinueRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.play_arrow_rounded, color: Palette.accent, size: 28),
+            const Icon(Icons.play_arrow_rounded,
+                color: Palette.accent, size: 28),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -149,7 +181,8 @@ class _ContinueRow extends StatelessWidget {
 }
 
 class _ThemeRow extends StatelessWidget {
-  const _ThemeRow({required this.name, required this.count, required this.onTap});
+  const _ThemeRow(
+      {required this.name, required this.count, required this.onTap});
   final String name;
   final int count;
   final VoidCallback onTap;
@@ -169,7 +202,8 @@ class _ThemeRow extends StatelessWidget {
             Expanded(
               child: Text(name, style: Theme.of(context).textTheme.titleMedium),
             ),
-            Text('$count ${s.storiesCount}', style: Theme.of(context).textTheme.bodySmall),
+            Text('$count ${s.storiesCount}',
+                style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(width: 8),
             const Icon(Icons.chevron_left, size: 18, color: Palette.textMuted),
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_repository.dart';
@@ -40,7 +41,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context, _) {
         final settings = AppSettings.instance;
         final s = S(settings.lang);
-        final narrators = ContentRepository.instance.recordedNarrators.where((n) => n.hasFullSet).toList();
+        final narrators = ContentRepository.instance.recordedNarrators
+            .where((n) => n.hasFullSet)
+            .toList();
         return Scaffold(
           appBar: AppBar(title: Text(s.settings)),
           body: ListView(
@@ -72,25 +75,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     if (v != null) settings.setVoice(v);
                   },
                   title: Text(n.name(settings.lang),
-                      style: const TextStyle(color: Palette.textPrimary, fontSize: 16)),
+                      style: const TextStyle(
+                          color: Palette.textPrimary, fontSize: 16)),
                   activeColor: Palette.accent,
                   contentPadding: EdgeInsets.zero,
                 ),
-              const SizedBox(height: 20),
-              _SectionTitle(s.downloadSize),
-              Text(
-                '$_count · ${(_bytes / 1048576).toStringAsFixed(1)} MB',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 10),
-              TextButton(
-                onPressed: () async {
-                  await AudioRepository.instance.clear();
-                  await _refresh();
-                },
-                child: Text(s.clearDownloads,
-                    style: const TextStyle(color: Palette.accent)),
-              ),
+              if (!kIsWeb) ...[
+                const SizedBox(height: 20),
+                _SectionTitle(s.downloadSize),
+                Text(
+                  '$_count · ${(_bytes / 1048576).toStringAsFixed(1)} MB',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: () async {
+                    await AudioRepository.instance.clear();
+                    await _refresh();
+                  },
+                  child: Text(s.clearDownloads,
+                      style: const TextStyle(color: Palette.accent)),
+                ),
+              ],
             ],
           ),
         );
@@ -113,7 +119,8 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.selected, required this.onTap});
+  const _Choice(
+      {required this.label, required this.selected, required this.onTap});
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -131,7 +138,9 @@ class _Choice extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(color: selected ? Palette.accent : Palette.textSecondary, fontSize: 14),
+          style: TextStyle(
+              color: selected ? Palette.accent : Palette.textSecondary,
+              fontSize: 14),
         ),
       ),
     );

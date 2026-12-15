@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import '../../app/web_routes.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_repository.dart';
@@ -14,9 +17,13 @@ import 'story_scene.dart';
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen(
-      {super.key, required this.story, this.startPlayback = true});
+      {super.key,
+      required this.story,
+      this.startPlayback = true,
+      this.initialVoice});
   final Story story;
   final bool startPlayback;
+  final String? initialVoice;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -33,6 +40,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (!widget.startPlayback) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (kIsWeb && widget.initialVoice != null) {
+        AppSettings.instance.setVoice(widget.initialVoice!);
+      }
       _service.playStory(widget.story, AppSettings.instance.voiceId);
     });
   }
@@ -123,14 +133,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           ),
                         ),
                         IconButton(
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                                builder: (_) =>
-                                    ReaderScreen(story: widget.story)),
-                          ),
+                          onPressed: () => kIsWeb
+                              ? Navigator.of(context).pushNamed(
+                                  HamsWebRoutes.readerPath(widget.story))
+                              : Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                      builder: (_) =>
+                                          ReaderScreen(story: widget.story)),
+                                ),
                           icon: const Icon(Icons.menu_book_outlined,
                               color: Palette.textSecondary, size: 20),
                         ),
+                        if (kIsWeb)
+                          IconButton(
+                            tooltip:
+                                s.t('انسخ لينك الحكاية', 'Copy story link'),
+                            icon: const Icon(Icons.link,
+                                size: 20, color: Palette.textSecondary),
+                            onPressed: () => _copyWebStory(s),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -280,23 +301,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
                               : s.sleepTimer,
                           onTap: () => _pickSleepTimer(context, s),
                         ),
-                        GestureDetector(
-                          onTap: _service.toggle,
-                          child: Container(
-                            width: 68,
-                            height: 68,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border:
-                                  Border.all(color: Palette.accent, width: 1.2),
-                            ),
-                            child: Icon(
-                              _service.isPlaying
-                                  ? Icons.pause
-                                  : Icons.play_arrow_rounded,
-                              color: Palette.accent,
-                              size: 32,
-                            ),
+                        Container(
+                          width: 68,
+                          height: 68,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border:
+                                Border.all(color: Palette.accent, width: 1.2),
+                          ),
+                          child: IconButton(
+                            tooltip: _service.isPlaying ? s.pause : s.play,
+                            onPressed: _service.toggle,
+                            icon: Icon(
+                                _service.isPlaying
+                                    ? Icons.pause
+                                    : Icons.play_arrow_rounded,
+                                color: Palette.accent,
+                                size: 32),
                           ),
                         ),
                         _RoundButton(
@@ -317,6 +338,28 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 
+  Future<void> _copyWebStory(S s) async {
+    final url = Uri.base
+        .resolve('stories/${widget.story.id}/')
+        .replace(queryParameters: {
+      'voice': AppSettings.instance.voiceId,
+    }).toString();
+    try {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(s.t('اللينك اتنسخ', 'Link copied'))));
+    } catch (_) {
+      if (!mounted) return;
+      await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+                title: Text(s.t('لينك الحكاية', 'Story link')),
+                content: SelectableText(url, textDirection: TextDirection.ltr),
+              ));
+    }
+  }
+
   String _themeName(String key, bool ar) {
     for (final t in ContentRepository.instance.themes) {
       if (t.key == key) return ar ? t.nameAr : t.nameEn;
@@ -330,6 +373,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
         return ContentRepository.instance.hasClips
             ? s.voiceNotReady
             : s.noIndex;
+      case AudioFailure.unsupported:
+        return s.t(
+            'المتصفح ده مش بيدعم الصوت. على آيفون محتاج iOS 18.4 أو أحدث.',
+            'This browser cannot play these clips. On iPhone, use iOS 18.4 or later.');
       case AudioFailure.playback:
         return s.playbackFailed;
       case AudioFailure.http:
