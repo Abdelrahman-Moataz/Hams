@@ -19,10 +19,11 @@ Future<void> main() async {
       androidNotificationChannelId: 'com.hekayat.audio',
       androidNotificationChannelName: 'همس',
       androidNotificationOngoing: true,
-      androidNotificationIcon: 'mipmap/ic_launcher',
+      androidNotificationIcon: 'drawable/hams_notification',
     ),
   );
   PlayerService.instance.init();
+  await PlayerService.instance.ambience.restore();
   await ContentRepository.instance.load();
   await AudioRepository.instance.load();
   // Refresh in the background: the bundled index already works offline, and a

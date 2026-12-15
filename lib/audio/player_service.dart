@@ -2,10 +2,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_service/audio_service.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/content_repository.dart';
 import '../models/story.dart';
 import 'audio_repository.dart';
+import 'ambient_mixer.dart';
 import 'sleep_timer.dart';
 
 class PlayerService extends ChangeNotifier {
@@ -14,6 +16,10 @@ class PlayerService extends ChangeNotifier {
 
   final AudioPlayer player = AudioPlayer();
   final SleepTimer sleep = SleepTimer();
+  final AmbientMixer ambience = AmbientMixer();
+  StreamSubscription<double>? _gainSub;
+  StreamSubscription<AudioInterruptionEvent>? _interruptions;
+  bool _interrupted = false;
 
   Story? story;
   String? voiceId;
@@ -32,6 +38,10 @@ class PlayerService extends ChangeNotifier {
   void init() {
     if (_restored) return;
     _restored = true;
+    addListener(_syncAmbience);
+    ambience.addListener(notifyListeners);
+    _gainSub = player.volumeStream.listen((_) => _syncAmbience());
+    unawaited(_watchInterruptions());
     _stateSub = player.playerStateStream.listen((_) => notifyListeners());
     _posSub = player
         .createPositionStream(
@@ -46,6 +56,26 @@ class PlayerService extends ChangeNotifier {
       duration = d ?? Duration.zero;
       notifyListeners();
     });
+  }
+
+  Future<void> _watchInterruptions() async {
+    try {
+      final session = await AudioSession.instance;
+      _interruptions = session.interruptionEventStream.listen((event) {
+        _interrupted = event.begin;
+        _syncAmbience();
+      });
+    } catch (e) {
+      debugPrint('Hams could not watch audio interruptions: $e');
+    }
+  }
+
+  void _syncAmbience() {
+    ambience.update(
+      theme: story?.theme,
+      narrating: isNarrating && !loading && !_interrupted && error == null,
+      narrationGain: player.volume,
+    );
   }
 
   bool get isPlaying =>
@@ -219,6 +249,11 @@ class PlayerService extends ChangeNotifier {
   void dispose() {
     _stateSub?.cancel();
     _posSub?.cancel();
+    _gainSub?.cancel();
+    _interruptions?.cancel();
+    ambience.removeListener(notifyListeners);
+    removeListener(_syncAmbience);
+    ambience.dispose();
     player.dispose();
     super.dispose();
   }

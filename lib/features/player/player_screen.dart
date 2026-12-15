@@ -10,10 +10,13 @@ import '../reader/reader_screen.dart';
 import '../voices/voices_sheet.dart';
 import 'narration_timeline.dart';
 import 'storyteller.dart';
+import 'story_scene.dart';
 
 class PlayerScreen extends StatefulWidget {
-  const PlayerScreen({super.key, required this.story});
+  const PlayerScreen(
+      {super.key, required this.story, this.startPlayback = true});
   final Story story;
+  final bool startPlayback;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -27,7 +30,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void initState() {
     super.initState();
+    if (!widget.startPlayback) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _service.playStory(widget.story, AppSettings.instance.voiceId);
     });
   }
@@ -78,6 +83,34 @@ class _PlayerScreenState extends State<PlayerScreen> {
                               color: Palette.textSecondary),
                         ),
                         const Spacer(),
+                        Tooltip(
+                          message: s.t('أصوات المشهد', 'Scene sounds'),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const ExcludeSemantics(
+                                  child: Icon(Icons.waves_rounded,
+                                      size: 17, color: Palette.textSecondary)),
+                              if (MediaQuery.sizeOf(context).width >= 390)
+                                ExcludeSemantics(
+                                    child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                      start: 4),
+                                  child: Text(s.t('صوت المشهد', 'Ambience'),
+                                      style: const TextStyle(
+                                          fontSize: 11,
+                                          color: Palette.textSecondary)),
+                                )),
+                              Semantics(
+                                label: s.t('أصوات المشهد', 'Scene sounds'),
+                                child: Switch(
+                                  value: _service.ambience.enabled,
+                                  onChanged: _service.ambience.setEnabled,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                         IconButton(
                           onPressed: () =>
                               setState(() => _showText = !_showText),
@@ -101,10 +134,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Storyteller(
-                      talking: current && _service.isNarrating,
-                      frame: frame,
-                      size: 104,
+                    StoryScene(
+                      theme: widget.story.theme,
+                      child: Storyteller(
+                        talking: current && _service.isNarrating,
+                        frame: frame,
+                        size: 104,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -126,10 +162,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 10),
+                    if (_service.ambience.enabled &&
+                        _service.ambience.unavailable)
+                      Text(
+                          s.t('صوت المشهد مش متاح دلوقتي',
+                              'Scene sound is unavailable'),
+                          style: const TextStyle(
+                              color: Palette.textSecondary, fontSize: 11)),
                     if (_showText)
                       Text(
-                        s.t('توقيت تلوين الكلام تقريبي',
-                            'Word timing is approximate'),
+                        widget.story.lang == 'ar'
+                            ? 'توقيت تلوين الكلام تقريبي'
+                            : 'Word timing is approximate',
+                        textDirection: widget.story.lang == 'ar'
+                            ? TextDirection.rtl
+                            : TextDirection.ltr,
                         style: const TextStyle(
                             color: Palette.textSecondary, fontSize: 11),
                       ),
@@ -137,6 +184,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       child: _showText
                           ? AnimatedSwitcher(
                               duration: const Duration(milliseconds: 420),
+                              layoutBuilder: (current, previous) => Stack(
+                                alignment: Alignment.topCenter,
+                                children: [
+                                  ...previous,
+                                  if (current != null) current
+                                ],
+                              ),
                               child: SingleChildScrollView(
                                 key: ValueKey(index),
                                 padding: const EdgeInsets.symmetric(
