@@ -24,7 +24,9 @@ Without that, audio stops when the screen goes off, which is the one thing this 
 ## Assets
 
 - `assets/data/stories.json`: 40 stories, 20 Arabic in Egyptian colloquial and 20 English, five themes, plus the shared preview paragraph.
-- `assets/data/voices.json`: the six recorded narrators and the device comparison row.
+- `assets/data/voices.json`: six generated narrators and the device comparison row.
+
+The voices are synthetic, generated from text by a speech model. They are not human recordings, and the app never implies they are: the voice sheet says so in one line above the list. Only `karim` has all forty stories; the other five have preview clips only, are labelled "preview only", and cannot be selected as the narrator until their sets exist.
 - `assets/data/manifest.json`: the audio index. Empty until the first clips are hosted; the app degrades to "nothing to download yet" rather than crashing.
 
 Audio is never bundled. It downloads on first play and stays in the app's documents directory.
@@ -32,5 +34,5 @@ Audio is never bundled. It downloads on first play and stays in the app's docume
 ## What is not here yet
 
 - The repository and the audio hosting.
-- Real audio in the manifest, so first play has nothing to fetch.
+
 - Anything visual beyond the theme tokens: no icons, no splash art, no fonts bundled (the app falls back to the system serif until `assets/fonts/` is added).
