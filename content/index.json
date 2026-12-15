@@ -1,5 +1,5 @@
 {
- "version": 6,
+ "version": 7,
  "themes": {
   "rain": {
    "ar": "مطر وشتا",
@@ -1163,9 +1163,7 @@
    "source": "recorded",
    "bundle": "download",
    "kind": "generated",
-   "coverage": "preview_only",
-   "label_ar": "معاينة بس",
-   "label_en": "Preview only"
+   "coverage": "full"
   },
   {
    "id": "mariam",
@@ -2566,6 +2564,326 @@
    "bytes": 352606,
    "sha256": "d4aacbfa5f317e6232d8b7211e9b0a65ef34059bd4fa0b94fbd0905d788a6ebf",
    "duration_ms": 122086,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-01.ogg",
+   "bytes": 546673,
+   "sha256": "c571b1042fbcdae95f71340b977f783339b546c3e38bb824a60ae5efed1b12f8",
+   "duration_ms": 182526,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-02.ogg",
+   "bytes": 507922,
+   "sha256": "a7e6be32a8ed56f4aad6d71a4594d8e1f3e605f4c6949797fcfbe5a33d51f796",
+   "duration_ms": 168126,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-03.ogg",
+   "bytes": 445230,
+   "sha256": "f6b72a194d04ae3f21e60bd5f9f51342f0c0f39ce013e7c7c529eb9aba9bb5a2",
+   "duration_ms": 147006,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-04.ogg",
+   "bytes": 363426,
+   "sha256": "d690f0222e15b7e7a7b414e38cedfa062e084dfd0918533451dad84371bdf239",
+   "duration_ms": 122526,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-05.ogg",
+   "bytes": 574381,
+   "sha256": "4c2ec248ffe4b78483411d0297c5201b6e3c7fd579104dae9fea1c86daf34919",
+   "duration_ms": 193046,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-06.ogg",
+   "bytes": 524582,
+   "sha256": "b64a838cf24b3060a64f9c5f77489357b5417d237863b383e293ad78a4073f14",
+   "duration_ms": 178086,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-07.ogg",
+   "bytes": 449309,
+   "sha256": "ef83e11a19aa8afc28d66583a9637c0b48fa600d616b29174d9e476014d1daca",
+   "duration_ms": 150246,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-08.ogg",
+   "bytes": 426292,
+   "sha256": "ef7bc966052f19f9e421d41efb1d0b7860096567f6fdeb761de043fafc3565ee",
+   "duration_ms": 141326,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-09.ogg",
+   "bytes": 445206,
+   "sha256": "5e5494304b953cec5b9abe242943bc6160b316b559613a4e6a1638a3d9197f3a",
+   "duration_ms": 148766,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-10.ogg",
+   "bytes": 407089,
+   "sha256": "92cce574d3d67b9d577e4890b4d4fd81414b4bb1e33440620f3bb0d61f322a37",
+   "duration_ms": 135366,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-11.ogg",
+   "bytes": 351250,
+   "sha256": "d3e43add4ef223a367b67a2500ccbac882f24a7e909203545d4a5538fd60ff29",
+   "duration_ms": 116726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-12.ogg",
+   "bytes": 355289,
+   "sha256": "ac1159c1262b3a73e962eae72f22ef22f7c67317a6c46807462ba46ac7dc566d",
+   "duration_ms": 120846,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-13.ogg",
+   "bytes": 349192,
+   "sha256": "94300d473005f75c22c827abc4a439783fb016fbc68b4943e5b44f5d3526e65e",
+   "duration_ms": 117526,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-14.ogg",
+   "bytes": 389427,
+   "sha256": "2c32bd1ece46a037a45f637dc31603b2c6637951680f65c3bbe75c7c0d7bf399",
+   "duration_ms": 130887,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-15.ogg",
+   "bytes": 342355,
+   "sha256": "31ccc1af65b1cad797166f5c6e587eb334f583fbfe0c78e19844f42c67734c0a",
+   "duration_ms": 113966,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-16.ogg",
+   "bytes": 330113,
+   "sha256": "1cf2d812c431451e4a9cbc2245fc45eb3baee3ff9856b915036910dc2f3a0b98",
+   "duration_ms": 111686,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-17.ogg",
+   "bytes": 382374,
+   "sha256": "612af11599404578343951407d1c37545fd430678cb2c7328a551c99295e7cfe",
+   "duration_ms": 126566,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-18.ogg",
+   "bytes": 324882,
+   "sha256": "e9c6c73b42dd3ae3dfeeaa429b1c05f3185c5373f93474071bad77a74d553b1d",
+   "duration_ms": 109726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-19.ogg",
+   "bytes": 307308,
+   "sha256": "223eff28b5a92e1d30146dcfea14a3e7fb880921ccc228676eec407af6380e89",
+   "duration_ms": 100566,
+   "kind": "story"
+  },
+  {
+   "path": "ar-nour-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-nour-20.ogg",
+   "bytes": 363323,
+   "sha256": "8d512605b098c5272f30154902f3023fc5dece228b44fcbc720b55d8a1dfeb65",
+   "duration_ms": 123326,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-01.ogg",
+   "bytes": 604908,
+   "sha256": "043a341ea5b15d03d55e4044641f5e508f17596cf2eb00ce5e20ed2f7474fc74",
+   "duration_ms": 199366,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-02.ogg",
+   "bytes": 527873,
+   "sha256": "19aa42becd41e35a7556b04d78ed3bb429760f80163fc54163717d23b5b7af59",
+   "duration_ms": 176286,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-03.ogg",
+   "bytes": 461049,
+   "sha256": "769842feea7d0f3644552adc46384a2d1de6f25a4bc1e89ac273e6f29dcd4c59",
+   "duration_ms": 150686,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-04.ogg",
+   "bytes": 411363,
+   "sha256": "91b63d44d3dab39e8d60b265a2673e211e1682e27af7d7ea5a5fb662ccdceebe",
+   "duration_ms": 137326,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-05.ogg",
+   "bytes": 575354,
+   "sha256": "df9a0ceb66f915ef08562e6f367fa419f80890f9ee522de971719ce576cc527d",
+   "duration_ms": 192246,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-06.ogg",
+   "bytes": 522352,
+   "sha256": "5dbd5642e2fb643b96acdf5e5fc5d4669cc614e78d0c6fbe1e613c2a7735dd50",
+   "duration_ms": 174486,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-07.ogg",
+   "bytes": 474097,
+   "sha256": "67adcd1e376aab910a57d155a351041d04c9ce2b8e69bbfae54ead9846e37bbc",
+   "duration_ms": 160166,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-08.ogg",
+   "bytes": 459159,
+   "sha256": "8ee614f4af94a7cf25287ac119f28c7111ac69fb127aedef09d144f5376f265b",
+   "duration_ms": 159126,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-09.ogg",
+   "bytes": 455098,
+   "sha256": "0b8bdc9785bccf5a46e7fb13164d7c31e1b4de00b3195a7fd779b3eedbc37cf3",
+   "duration_ms": 151206,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-10.ogg",
+   "bytes": 415594,
+   "sha256": "f4cfbb1aaf82923f86ec2b8ca8c80e750768626f57d0c435457d5f604e4ba791",
+   "duration_ms": 137566,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-11.ogg",
+   "bytes": 395476,
+   "sha256": "061e20b12f634565cd58b7c70d7a0bfd84addefc998158d9338658d1375d51c2",
+   "duration_ms": 131726,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-12.ogg",
+   "bytes": 379179,
+   "sha256": "bf3361155c6e651cdff084dae45ff67d1ff237fc5be01488e929654b2305bc90",
+   "duration_ms": 129446,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-13.ogg",
+   "bytes": 376533,
+   "sha256": "88ed01bf4db6f899be4547d5737694fa056728bd817aa13395c684f634056dca",
+   "duration_ms": 124686,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-14.ogg",
+   "bytes": 364816,
+   "sha256": "fec9663390d2ae69ecd7b39cd78e332f085b828909d12ab30fb6a89aabf45440",
+   "duration_ms": 120966,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-15.ogg",
+   "bytes": 336408,
+   "sha256": "0ea9f4909b98b6bdf1a96c2d5c462a688ba6879833154865a62343b4c3f1758b",
+   "duration_ms": 111246,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-16.ogg",
+   "bytes": 320586,
+   "sha256": "2031caf8d62d796c09a04bf914ba43e229ff5230f0319134d2575994fe2a91cb",
+   "duration_ms": 106126,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-17.ogg",
+   "bytes": 385494,
+   "sha256": "c134452c5c78398e620b1b81816d8f167586a51975d6c757e3ea286bd0620a7e",
+   "duration_ms": 127366,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-18.ogg",
+   "bytes": 350674,
+   "sha256": "7aa3834f8f58bc7b73810d61785a2c898c7a9cf2ccb6801bdf57929aa0902d7e",
+   "duration_ms": 116646,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-19.ogg",
+   "bytes": 309757,
+   "sha256": "25afb4145fc2251da6e8f13eeb89998a9917f2345d609839c63b2176f95d712f",
+   "duration_ms": 101086,
+   "kind": "story"
+  },
+  {
+   "path": "en-nour-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-nour-20.ogg",
+   "bytes": 364429,
+   "sha256": "b85918550a7214938eafd1efa89c9579b533536e72a9142a20f0a5e98524edfd",
+   "duration_ms": 122886,
    "kind": "story"
   }
  ],
