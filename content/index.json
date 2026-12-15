@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "themes": {
   "rain": {
    "ar": "مطر وشتا",
@@ -1121,7 +1121,9 @@
    "name_en": "Karim",
    "gender": "male",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "full"
   },
   {
    "id": "youssef",
@@ -1129,7 +1131,11 @@
    "name_en": "Youssef",
    "gender": "male",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "adam",
@@ -1137,7 +1143,11 @@
    "name_en": "Adam",
    "gender": "male",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "salma",
@@ -1145,7 +1155,11 @@
    "name_en": "Salma",
    "gender": "female",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "nour",
@@ -1153,7 +1167,11 @@
    "name_en": "Nour",
    "gender": "female",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "mariam",
@@ -1161,7 +1179,11 @@
    "name_en": "Mariam",
    "gender": "female",
    "source": "recorded",
-   "bundle": "download"
+   "bundle": "download",
+   "kind": "generated",
+   "coverage": "preview_only",
+   "label_ar": "معاينة بس",
+   "label_en": "Preview only"
   },
   {
    "id": "device",
@@ -1171,7 +1193,8 @@
    "source": "device_tts",
    "label_ar": "بيتولد على التليفون، مفيش تحميل",
    "label_en": "Generated on the phone, no download",
-   "preview_only": true
+   "preview_only": true,
+   "kind": "device"
   }
  ],
  "clips": [
@@ -1591,5 +1614,6 @@
    "duration_ms": 25526,
    "kind": "preview"
   }
- ]
+ ],
+ "voices_note": "Generated voices, not human recordings. karim is the only voice with the full forty stories; the rest are previews."
 }
