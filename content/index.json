@@ -1,5 +1,5 @@
 {
- "version": 7,
+ "version": 8,
  "themes": {
   "rain": {
    "ar": "مطر وشتا",
@@ -1173,9 +1173,7 @@
    "source": "recorded",
    "bundle": "download",
    "kind": "generated",
-   "coverage": "preview_only",
-   "label_ar": "معاينة بس",
-   "label_en": "Preview only"
+   "coverage": "full"
   },
   {
    "id": "device",
@@ -2884,6 +2882,326 @@
    "bytes": 364429,
    "sha256": "b85918550a7214938eafd1efa89c9579b533536e72a9142a20f0a5e98524edfd",
    "duration_ms": 122886,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-01.ogg",
+   "bytes": 537887,
+   "sha256": "af88f9629b0ff20a0e5558d7c901a4381a8170136ad8035c800b3294b43ca4e8",
+   "duration_ms": 179286,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-02.ogg",
+   "bytes": 522233,
+   "sha256": "ce3910e86d926d465e041e18ecf25c10e10a4f0e633e9c5917130631b42a875f",
+   "duration_ms": 173406,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-03.ogg",
+   "bytes": 503097,
+   "sha256": "9ef8807b7b34e66088ff3249d1c25f36aadcf8b772316393c942091d92748154",
+   "duration_ms": 161766,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-04.ogg",
+   "bytes": 415202,
+   "sha256": "942f56149db648e6ea953dfe4047f51f9c36cd10cfa2f01346bf70fadecf78f2",
+   "duration_ms": 140526,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-05.ogg",
+   "bytes": 602877,
+   "sha256": "6bd4a1c150b9e83ed723b1e3b3def6b9b0d72fce6a89b660d2c58decf6b9acb8",
+   "duration_ms": 204686,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-06.ogg",
+   "bytes": 567573,
+   "sha256": "a050b957de7315dee4974798439bfa644d101ec66b5e12d86135a3487897f1c7",
+   "duration_ms": 193326,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-07.ogg",
+   "bytes": 452006,
+   "sha256": "88d1afcd9e7dbd66028a2bc5243f98a7a89b73795ffe42517f09ef5936774061",
+   "duration_ms": 153886,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-08.ogg",
+   "bytes": 458766,
+   "sha256": "8644669c292c9a7a977d3602606aac6db66c9e7c39741255b48deace8b0567e1",
+   "duration_ms": 158766,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-09.ogg",
+   "bytes": 482004,
+   "sha256": "cb4eaf0b2e6b62c698770c4c18b9f8f52f443490be90d05c662fe3abb9f6c2bd",
+   "duration_ms": 164126,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-10.ogg",
+   "bytes": 409002,
+   "sha256": "821ff2b010a362fa244b7da17a54a04bb0aba03bb79d19449337d4ccd12177ac",
+   "duration_ms": 137846,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-11.ogg",
+   "bytes": 437801,
+   "sha256": "d2125ceb9bf1fc0e1fdf918f0bd98e51bbfa2feeb5391e17974a59eca8d5b122",
+   "duration_ms": 149646,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-12.ogg",
+   "bytes": 388845,
+   "sha256": "129115dd1abef0865cceb42e54e3eefca3e3f08c02137117366e3ffa4952b0fa",
+   "duration_ms": 134006,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-13.ogg",
+   "bytes": 352882,
+   "sha256": "81c5308dbf4d2e35e2ccc08948a2693c4b4651e2c633c4141a92edb46a91d4de",
+   "duration_ms": 117326,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-14.ogg",
+   "bytes": 393199,
+   "sha256": "fc638bb099f3a27a7eccd38d8cf9993d686bde0770f4c08ff60000b74ba434db",
+   "duration_ms": 133286,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-15.ogg",
+   "bytes": 411699,
+   "sha256": "387dafdecf856d3cff16f3673d5c2089abd5f7b2e3f8d9aab32fa3cad2215bf9",
+   "duration_ms": 137126,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-16.ogg",
+   "bytes": 350794,
+   "sha256": "e8aba3dc37f04346fe3bcff1d3441e6e1ae1726f23f11f853b6f573da7759613",
+   "duration_ms": 123406,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-17.ogg",
+   "bytes": 420243,
+   "sha256": "4e4fedd5fc422fa259b507e23389d90f545c91824463940e0b28ce775e2495e2",
+   "duration_ms": 145006,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-18.ogg",
+   "bytes": 338451,
+   "sha256": "095d428012a7a37a0bbd7ae56ba2f19e0ad383c64b641b99f7da9e16ef55b167",
+   "duration_ms": 117606,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-19.ogg",
+   "bytes": 329972,
+   "sha256": "e13aebc255d03d25ab3628693798bb99d0eb3ec528f389bc66d67eba6aab0eb5",
+   "duration_ms": 110726,
+   "kind": "story"
+  },
+  {
+   "path": "ar-mariam-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/ar-mariam-20.ogg",
+   "bytes": 389141,
+   "sha256": "9c0a95ac531ae2cf00ebd80e8d95d0fdd02587a8b1fd434e2c36e114f4a8ddec",
+   "duration_ms": 131726,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-01.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-01.ogg",
+   "bytes": 648268,
+   "sha256": "3f6dde4c5c60ed261438e53e1410232b508f12e71beba0f0386e95c5c538d489",
+   "duration_ms": 213966,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-02.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-02.ogg",
+   "bytes": 609936,
+   "sha256": "6d6e1b6bea11e9213971b939611859394ad4dd5257a6ce5d5f42f751783a184b",
+   "duration_ms": 207006,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-03.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-03.ogg",
+   "bytes": 501896,
+   "sha256": "2f66f4cb16d18b142c5ce2bbd5d201a017e19dc7f0438473d2114f6b1a931109",
+   "duration_ms": 165326,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-04.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-04.ogg",
+   "bytes": 447516,
+   "sha256": "ac25ac9a4cef8fa73cb549059461809467d801c23a18b4aad9aed37c884d7530",
+   "duration_ms": 152166,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-05.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-05.ogg",
+   "bytes": 606707,
+   "sha256": "331a9138dccbfa547c8f7ce7ee4ccb0099fe70fb7c6039e1e0b554f229d6f13e",
+   "duration_ms": 204966,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-06.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-06.ogg",
+   "bytes": 591688,
+   "sha256": "92349b40feb9b772be676aca3402791eeb5e822c04f5eebf3424d4fe905bbe62",
+   "duration_ms": 203486,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-07.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-07.ogg",
+   "bytes": 522461,
+   "sha256": "eb98b44987fb026b200df72edc290b68bebe001262a0f02fbff565e7ffc167ad",
+   "duration_ms": 179246,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-08.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-08.ogg",
+   "bytes": 463352,
+   "sha256": "c3d192421908da94da25908fbd755ebfae863adf4eb4bd016561d1a14dbe2106",
+   "duration_ms": 156526,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-09.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-09.ogg",
+   "bytes": 508235,
+   "sha256": "aa12dc9e833b2dbc6dddd21f470b9400c1fed542bf4d435b1997ca43920d4854",
+   "duration_ms": 173286,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-10.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-10.ogg",
+   "bytes": 483918,
+   "sha256": "911ddf5289f9966eefb82030c90439b83e35a5ba94e033b90ea8b92a596c0282",
+   "duration_ms": 165046,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-11.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-11.ogg",
+   "bytes": 414417,
+   "sha256": "cc54fc11121f8045dd4ed4658bef3f9c588b9532da40e4f06ffb20242709f71b",
+   "duration_ms": 142326,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-12.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-12.ogg",
+   "bytes": 441881,
+   "sha256": "462e7b83d086bee659f058e73e4dc0276e4cfa7d15e55d84206adccf48e990bc",
+   "duration_ms": 152126,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-13.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-13.ogg",
+   "bytes": 386845,
+   "sha256": "c768e4c4156c7c96f6544cdc14c55d5d92dc41ff9d20e16d4c507a3469a984c2",
+   "duration_ms": 128887,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-14.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-14.ogg",
+   "bytes": 418046,
+   "sha256": "7894ff32856125f4dd1f2755827bb0a9d255780fedbac3950b3dd01546f75d09",
+   "duration_ms": 141046,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-15.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-15.ogg",
+   "bytes": 396559,
+   "sha256": "2ad45f7dc3e471d269f109ff413f5b88e9d7ac0bf9a065d3711f863b4678b393",
+   "duration_ms": 132846,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-16.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-16.ogg",
+   "bytes": 359281,
+   "sha256": "594ac9e476a411fca2cb51681accb54b2882765bd9b9aa5972861ad696c2380b",
+   "duration_ms": 120406,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-17.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-17.ogg",
+   "bytes": 455200,
+   "sha256": "e2b3a11708aea2bc1fceabd80bc114dbfb86598ca429cf7ff7e1394d4895e26d",
+   "duration_ms": 159206,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-18.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-18.ogg",
+   "bytes": 395593,
+   "sha256": "5e89d3d7bec04ed61694ef8029115bbaa72a8e1a9ca6219161999e71efeb4555",
+   "duration_ms": 132926,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-19.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-19.ogg",
+   "bytes": 322048,
+   "sha256": "109b872b047d50bdf969ebd862025bcae58807a77756fdbcf0240dbe940b0bb2",
+   "duration_ms": 107686,
+   "kind": "story"
+  },
+  {
+   "path": "en-mariam-20.ogg",
+   "url": "https://github.com/Abdelrahman-Moataz/Hams/releases/download/audio-v1/en-mariam-20.ogg",
+   "bytes": 368048,
+   "sha256": "fd4f6c90c4fdf36bb98ccd8eac0d682da2015363230a71b456c0a7c436751cd2",
+   "duration_ms": 124806,
    "kind": "story"
   }
  ],
