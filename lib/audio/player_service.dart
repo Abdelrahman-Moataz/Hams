@@ -33,17 +33,24 @@ class PlayerService extends ChangeNotifier {
     if (_restored) return;
     _restored = true;
     _stateSub = player.playerStateStream.listen((_) => notifyListeners());
-    _posSub = player.positionStream.listen((p) {
+    _posSub = player
+        .createPositionStream(
+      minPeriod: const Duration(milliseconds: 24),
+      maxPeriod: const Duration(milliseconds: 48),
+    )
+        .listen((p) {
       position = p;
       notifyListeners();
     });
     player.durationStream.listen((d) {
-      if (d != null) duration = d;
+      duration = d ?? Duration.zero;
       notifyListeners();
     });
   }
 
   bool get isPlaying => player.playing;
+  bool get isNarrating =>
+      player.playing && player.processingState == ProcessingState.ready;
 
   Future<void> playStory(Story s, String voice) async {
     loading = true;
@@ -75,6 +82,8 @@ class PlayerService extends ChangeNotifier {
 
       story = s;
       voiceId = voice;
+      position = Duration.zero;
+      duration = Duration.zero;
 
       await player.setAudioSource(
         AudioSource.file(

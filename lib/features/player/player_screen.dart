@@ -8,6 +8,7 @@ import '../../main.dart';
 import '../../models/story.dart';
 import '../reader/reader_screen.dart';
 import '../voices/voices_sheet.dart';
+import 'narration_timeline.dart';
 import 'storyteller.dart';
 
 class PlayerScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class PlayerScreen extends StatefulWidget {
 class _PlayerScreenState extends State<PlayerScreen> {
   final _service = PlayerService.instance;
   bool _showText = true;
+  late final _timeline = NarrationTimeline(widget.story.paragraphs);
 
   @override
   void initState() {
@@ -28,22 +30,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _service.playStory(widget.story, AppSettings.instance.voiceId);
     });
-  }
-
-  int _activeParagraph(Duration position, Duration total) {
-    final paras = widget.story.paragraphs;
-    if (paras.isEmpty) return 0;
-    if (total.inMilliseconds <= 0) return 0;
-    final frac = (position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
-    final weights = paras.map((p) => p.length).toList();
-    final sum = weights.fold<int>(0, (a, b) => a + b);
-    if (sum == 0) return 0;
-    var acc = 0.0;
-    for (var i = 0; i < weights.length; i++) {
-      acc += weights[i] / sum;
-      if (frac <= acc) return i;
-    }
-    return paras.length - 1;
   }
 
   @override
@@ -54,12 +40,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
         final lang = AppSettings.instance.lang;
         final s = S(lang);
         final voice = AppSettings.instance.voiceId;
-        final duration = _service.duration.inMilliseconds == 0
-            ? Duration(minutes: widget.story.minutes)
-            : _service.duration;
-        final position = _service.position > duration ? duration : _service.position;
-        final index = _activeParagraph(position, duration);
-        final paras = widget.story.paragraphs;
+        final current = _service.story?.id == widget.story.id &&
+            !_service.loading &&
+            _service.error == null;
+        final actualDuration = current ? _service.duration : Duration.zero;
+        final duration = actualDuration > Duration.zero
+            ? actualDuration
+            : Duration(minutes: widget.story.minutes);
+        final rawPosition = current ? _service.position : Duration.zero;
+        final position = rawPosition > duration ? duration : rawPosition;
+        final frame = _timeline.at(position, actualDuration);
+        final index =
+            frame?.paragraph ?? _timeline.fallbackParagraph(position, duration);
+        final parts = _timeline.paragraphs.isEmpty
+            ? const <NarrationPart>[]
+            : _timeline.paragraphs[index];
 
         return Scaffold(
           body: Container(
@@ -79,34 +74,48 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       children: [
                         IconButton(
                           onPressed: () => Navigator.of(context).maybePop(),
-                          icon: const Icon(Icons.expand_more, color: Palette.textSecondary),
+                          icon: const Icon(Icons.expand_more,
+                              color: Palette.textSecondary),
                         ),
                         const Spacer(),
                         IconButton(
-                          onPressed: () => setState(() => _showText = !_showText),
+                          onPressed: () =>
+                              setState(() => _showText = !_showText),
                           icon: Icon(
                             _showText ? Icons.notes : Icons.notes_outlined,
-                            color: _showText ? Palette.accent : Palette.textSecondary,
+                            color: _showText
+                                ? Palette.accent
+                                : Palette.textSecondary,
                             size: 20,
                           ),
                         ),
                         IconButton(
                           onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => ReaderScreen(story: widget.story)),
+                            MaterialPageRoute(
+                                builder: (_) =>
+                                    ReaderScreen(story: widget.story)),
                           ),
-                          icon: const Icon(Icons.menu_book_outlined, color: Palette.textSecondary, size: 20),
+                          icon: const Icon(Icons.menu_book_outlined,
+                              color: Palette.textSecondary, size: 20),
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Storyteller(talking: _service.isPlaying, size: 104),
+                    Storyteller(
+                      talking: current && _service.isNarrating,
+                      frame: frame,
+                      size: 104,
+                    ),
                     const SizedBox(height: 10),
                     Text(
                       widget.story.title,
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22),
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(fontSize: 22),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -117,21 +126,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 10),
+                    if (_showText)
+                      Text(
+                        s.t('توقيت تلوين الكلام تقريبي',
+                            'Word timing is approximate'),
+                        style: const TextStyle(
+                            color: Palette.textSecondary, fontSize: 11),
+                      ),
                     Expanded(
                       child: _showText
                           ? AnimatedSwitcher(
                               duration: const Duration(milliseconds: 420),
                               child: SingleChildScrollView(
                                 key: ValueKey(index),
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                                child: Text(
-                                  paras.isEmpty ? '' : paras[index],
-                                  textAlign: lang == 'ar' ? TextAlign.right : TextAlign.left,
-                                  style: TextStyle(
-                                    color: Palette.textSecondary,
-                                    fontSize: 16.5,
-                                    height: lang == 'ar' ? 1.95 : 1.8,
-                                  ),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4, vertical: 6),
+                                child: NarrationText(
+                                  parts: parts,
+                                  frame: frame,
+                                  arabic: widget.story.lang == 'ar',
                                 ),
                               ),
                             )
@@ -144,7 +157,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           value: _service.downloadProgress,
                           minHeight: 2,
                           backgroundColor: Palette.line,
-                          valueColor: const AlwaysStoppedAnimation(Palette.accent),
+                          valueColor:
+                              const AlwaysStoppedAnimation(Palette.accent),
                         ),
                       ),
                     if (_service.error != null)
@@ -155,12 +169,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             Text(
                               _failureText(s),
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: Palette.textSecondary, fontSize: 13, height: 1.6),
+                              style: const TextStyle(
+                                  color: Palette.textSecondary,
+                                  fontSize: 13,
+                                  height: 1.6),
                             ),
                             TextButton(
-                              onPressed: () => _service.playStory(widget.story, AppSettings.instance.voiceId),
+                              onPressed: () => _service.playStory(
+                                  widget.story, AppSettings.instance.voiceId),
                               child: Text(s.retryDownload,
-                                  style: const TextStyle(color: Palette.accent, fontSize: 13)),
+                                  style: const TextStyle(
+                                      color: Palette.accent, fontSize: 13)),
                             ),
                           ],
                         ),
@@ -168,8 +187,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         trackHeight: 2,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 4),
-                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                        thumbShape:
+                            const RoundSliderThumbShape(enabledThumbRadius: 4),
+                        overlayShape:
+                            const RoundSliderOverlayShape(overlayRadius: 14),
                         activeTrackColor: Palette.accent,
                         inactiveTrackColor: Palette.accentDim,
                         thumbColor: Palette.accent,
@@ -178,14 +199,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         value: position.inMilliseconds
                             .clamp(0, duration.inMilliseconds)
                             .toDouble(),
-                        max: duration.inMilliseconds.toDouble().clamp(1, double.infinity),
-                        onChanged: (v) => _service.seekTo(Duration(milliseconds: v.round())),
+                        max: duration.inMilliseconds
+                            .toDouble()
+                            .clamp(1, double.infinity),
+                        onChanged: (v) =>
+                            _service.seekTo(Duration(milliseconds: v.round())),
                       ),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(_fmt(position), style: Theme.of(context).textTheme.bodySmall),
+                        Text(_fmt(position),
+                            style: Theme.of(context).textTheme.bodySmall),
                         Text(_fmt(duration - position),
                             style: Theme.of(context).textTheme.bodySmall),
                       ],
@@ -196,7 +221,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       children: [
                         _RoundButton(
                           icon: Icons.bedtime_outlined,
-                          label: _service.sleep.isActive ? _service.sleep.label(lang == 'ar') : s.sleepTimer,
+                          label: _service.sleep.isActive
+                              ? _service.sleep.label(lang == 'ar')
+                              : s.sleepTimer,
                           onTap: () => _pickSleepTimer(context, s),
                         ),
                         GestureDetector(
@@ -206,10 +233,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             height: 68,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: Palette.accent, width: 1.2),
+                              border:
+                                  Border.all(color: Palette.accent, width: 1.2),
                             ),
                             child: Icon(
-                              _service.isPlaying ? Icons.pause : Icons.play_arrow_rounded,
+                              _service.isPlaying
+                                  ? Icons.pause
+                                  : Icons.play_arrow_rounded,
                               color: Palette.accent,
                               size: 32,
                             ),
@@ -269,7 +299,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text(s.off, style: const TextStyle(color: Palette.textPrimary)),
+              title: Text(s.off,
+                  style: const TextStyle(color: Palette.textPrimary)),
               onTap: () {
                 _service.cancelSleepTimer();
                 Navigator.pop(context);
@@ -277,7 +308,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ),
             for (final minutes in [15, 30, 45, 60])
               ListTile(
-                title: Text('$minutes', style: const TextStyle(color: Palette.textPrimary)),
+                title: Text('$minutes',
+                    style: const TextStyle(color: Palette.textPrimary)),
                 onTap: () {
                   _service.startSleepTimer(Duration(minutes: minutes));
                   Navigator.pop(context);
@@ -290,8 +322,47 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 }
 
+/// A single rich paragraph keeps line wrapping and bidi order stable as colors change.
+class NarrationText extends StatelessWidget {
+  const NarrationText(
+      {super.key,
+      required this.parts,
+      required this.frame,
+      required this.arabic});
+
+  final List<NarrationPart> parts;
+  final NarrationFrame? frame;
+  final bool arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final sample = frame;
+    return Text.rich(
+      TextSpan(children: [
+        for (var i = 0; i < parts.length; i++)
+          TextSpan(
+            text: parts[i].text,
+            style: sample == null || i != sample.part
+                ? null
+                : TextStyle(
+                    color: Color.lerp(Palette.textSecondary, Palette.accent,
+                        sample.highlight),
+                  ),
+          ),
+      ]),
+      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+      textAlign: TextAlign.start,
+      style: TextStyle(
+          color: Palette.textSecondary,
+          fontSize: 16.5,
+          height: arabic ? 1.95 : 1.8),
+    );
+  }
+}
+
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.label, required this.onTap});
+  const _RoundButton(
+      {required this.icon, required this.label, required this.onTap});
   final IconData icon;
   final String label;
   final VoidCallback onTap;

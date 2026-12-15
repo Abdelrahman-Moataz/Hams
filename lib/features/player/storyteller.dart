@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'narration_timeline.dart';
+
 /// Which drawing of the storyteller to show.
 ///
 /// [warm] is the illustrated one: skin, hair, a garment. [minimal] is the
@@ -22,12 +24,14 @@ class Storyteller extends StatefulWidget {
   const Storyteller({
     super.key,
     required this.talking,
+    this.frame,
     this.size = 104,
     this.variant = kStorytellerVariant,
   });
 
   /// True while the narration is playing.
   final bool talking;
+  final NarrationFrame? frame;
 
   /// Width and height of the square drawing area.
   final double size;
@@ -41,8 +45,6 @@ class Storyteller extends StatefulWidget {
 class _StorytellerState extends State<Storyteller>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  double _open = 0; // 0 = resting, 1 = fully speaking
-
   @override
   void initState() {
     super.initState();
@@ -50,15 +52,6 @@ class _StorytellerState extends State<Storyteller>
       vsync: this,
       duration: const Duration(seconds: 9),
     )..repeat();
-    _open = widget.talking ? 1 : 0;
-  }
-
-  @override
-  void didUpdateWidget(Storyteller old) {
-    super.didUpdateWidget(old);
-    if (old.talking != widget.talking) {
-      setState(() => _open = widget.talking ? 1 : 0);
-    }
   }
 
   @override
@@ -80,7 +73,7 @@ class _StorytellerState extends State<Storyteller>
             painter: _FigurePainter(
               t: t,
               talking: widget.talking,
-              open: _open,
+              frame: widget.talking ? widget.frame : null,
               variant: widget.variant,
             ),
           );
@@ -122,13 +115,15 @@ class _FigurePainter extends CustomPainter {
   _FigurePainter({
     required this.t,
     required this.talking,
-    required this.open,
+    required this.frame,
     required this.variant,
   });
 
   final double t;
   final bool talking;
-  final double open;
+  final NarrationFrame? frame;
+  double get open => !talking ? 0 : frame?.eyeOpen ?? 1;
+  double get browLift => frame?.browLift ?? 0;
   final StorytellerVariant variant;
 
   @override
@@ -254,9 +249,13 @@ class _FigurePainter extends CustomPainter {
       Paint()..color = _Palette.hairLight.withValues(alpha: 0.45),
     );
 
-    _face(canvas, feature: _Palette.feature, brow: _Palette.brow,
-        nose: _Palette.nose, mouth: _Palette.mouth,
-        mouthOpen: _Palette.mouthOpen, mouthLight: _Palette.mouthOpenLight,
+    _face(canvas,
+        feature: _Palette.feature,
+        brow: _Palette.brow,
+        nose: _Palette.nose,
+        mouth: _Palette.mouth,
+        mouthOpen: _Palette.mouthOpen,
+        mouthLight: _Palette.mouthOpenLight,
         browY: 88);
   }
 
@@ -298,16 +297,22 @@ class _FigurePainter extends CustomPainter {
         ).createShader(const Rect.fromLTWH(72, 56, 96, 96)),
     );
 
-    _face(canvas, feature: _Palette.featureMin, brow: _Palette.brow,
-        nose: _Palette.nose, mouth: _Palette.mouthMin,
-        mouthOpen: _Palette.mouthMinOpen, mouthLight: _Palette.mouthMinOpen,
-        browY: 88, showBrows: false, eyeY: 103, mouthY: 133);
+    _face(canvas,
+        feature: _Palette.featureMin,
+        brow: _Palette.brow,
+        nose: _Palette.nose,
+        mouth: _Palette.mouthMin,
+        mouthOpen: _Palette.mouthMinOpen,
+        mouthLight: _Palette.mouthMinOpen,
+        browY: 88,
+        showBrows: false,
+        eyeY: 103,
+        mouthY: 133);
   }
 
   // -------------------------------------------------------------- shared ----
 
-  /// Eyes, nose and mouth. [open] drives both the eyes and the mouth, so the
-  /// face always changes as one piece.
+  /// The sampled cue shapes the face; without timing use the original motion.
   void _face(
     Canvas canvas, {
     required Color feature,
@@ -328,6 +333,7 @@ class _FigurePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     if (showBrows) {
+      browY -= browLift * 5.0;
       final browPaint = Paint()
         ..color = brow.withValues(alpha: 0.35 + 0.06 * open)
         ..style = PaintingStyle.stroke
@@ -355,7 +361,8 @@ class _FigurePainter extends CustomPainter {
       canvas.drawPath(
         Path()
           ..moveTo(cx - 7, eyeY + (open > 0.5 ? 2 : 0))
-          ..quadraticBezierTo(cx, eyeY + dip, cx + 7, eyeY + (open > 0.5 ? 2 : 0)),
+          ..quadraticBezierTo(
+              cx, eyeY + dip, cx + 7, eyeY + (open > 0.5 ? 2 : 0)),
         eyePaint,
       );
     }
@@ -387,13 +394,13 @@ class _FigurePainter extends CustomPainter {
       return;
     }
 
-    // speaking: a soft oval that opens and closes with three slow layers.
-    // No teeth, nothing wide.
-    final wave = 0.55 * math.sin(t * 2.3) +
-        0.30 * math.sin(t * 1.15 + 1.1) +
-        0.15 * math.sin(t * 3.7 + 0.4);
-    final ry = 5.0 + 3.6 * wave;
-    final rx = 7.6 + 0.7 * wave;
+    // The oscillator is only a fallback when the player has no duration.
+    final shape = frame;
+    final wave = shape == null
+        ? .65 * math.sin(t * 3) + .35 * math.sin(t * 5 + .4)
+        : 0.0;
+    final ry = shape == null ? 5.0 + 3.6 * wave : .65 + 8.0 * shape.mouthOpen;
+    final rx = shape == null ? 7.6 + .7 * wave : 4.0 + 6.0 * shape.mouthWidth;
     final center = Offset(120, mouthY + 2);
     canvas.drawOval(
       Rect.fromCenter(center: center, width: rx * 2, height: ry * 2),
@@ -427,5 +434,8 @@ class _FigurePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FigurePainter old) =>
-      old.t != t || old.talking != talking || old.variant != variant;
+      old.t != t ||
+      old.talking != talking ||
+      old.variant != variant ||
+      old.frame != frame;
 }
