@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../../app/web_routes.dart';
@@ -122,6 +123,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           ),
                         ),
                         IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                              width: 40, height: 40),
+                          visualDensity: VisualDensity.compact,
                           onPressed: () =>
                               setState(() => _showText = !_showText),
                           icon: Icon(
@@ -133,6 +138,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           ),
                         ),
                         IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                              width: 40, height: 40),
+                          visualDensity: VisualDensity.compact,
                           onPressed: () => kIsWeb
                               ? Navigator.of(context).pushNamed(
                                   HamsWebRoutes.readerPath(widget.story))
@@ -144,14 +153,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           icon: const Icon(Icons.menu_book_outlined,
                               color: Palette.textSecondary, size: 20),
                         ),
-                        if (kIsWeb)
-                          IconButton(
-                            tooltip:
-                                s.t('انسخ لينك الحكاية', 'Copy story link'),
-                            icon: const Icon(Icons.link,
-                                size: 20, color: Palette.textSecondary),
-                            onPressed: () => _copyWebStory(s),
-                          ),
+                        IconButton(
+                          tooltip: s.t('شارك الحكاية', 'Share this story'),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                              width: 40, height: 40),
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.share_outlined,
+                              size: 19, color: Palette.textSecondary),
+                          onPressed: () => _shareStory(s),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -338,12 +349,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 
-  Future<void> _copyWebStory(S s) async {
-    final url = Uri.base
-        .resolve('stories/${widget.story.id}/')
-        .replace(queryParameters: {
+  Future<void> _shareStory(S s) async {
+    final path = 'stories/${widget.story.id}/';
+    final base = kIsWeb
+        ? Uri.base.resolve(path)
+        : Uri.parse('https://abdelrahman-moataz.github.io/Hams/$path');
+    final url = base.replace(queryParameters: {
       'voice': AppSettings.instance.voiceId,
     }).toString();
+
+    if (!kIsWeb) {
+      try {
+        final box = context.findRenderObject() as RenderBox?;
+        final result = await SharePlus.instance.share(ShareParams(
+          text: url,
+          subject: widget.story.title,
+          sharePositionOrigin:
+              box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+        ));
+        if (result.status != ShareResultStatus.unavailable) return;
+      } catch (_) {
+        // fall through to the copy path below
+      }
+    }
+
     try {
       await Clipboard.setData(ClipboardData(text: url));
       if (!mounted) return;

@@ -73,18 +73,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
-                if (kIsWeb) ...[
-                  Text(
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
                       s.t('مجاني، من غير إعلانات ومن غير تسجيل.',
                           'Free. No ads. No signup.'),
-                      style: Theme.of(context).textTheme.bodySmall),
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: Palette.textSecondary)),
+                ),
+                if (kIsWeb)
                   Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: TextButton(
                           onPressed: () => openWebPath('stories/'),
                           child: Text(s.t('صفحات الحكايات والمشاركة',
                               'Story pages and sharing')))),
-                ],
                 const SizedBox(height: 24),
                 if (lastStory != null) ...[
                   _ContinueRow(
