@@ -14,7 +14,11 @@ class S {
   String get minutes => t('دقائق', 'min');
   String get storiesCount => t('حكايات', 'stories');
   String get deviceVoice => t('صوت الموبايل', 'Device voice');
-  String get deviceOnlyComparison => t('ده للمقارنة بس. الحكايات بتتقرا بالأصوات المسجّلة.', 'For comparison only. Stories play in the recorded voices.');
+  String get deviceOnlyComparison => t('ده للمقارنة بس. الحكايات بتتقرا بالأصوات المولّدة.', 'For comparison only. Stories play in the generated voices.');
+  String get voicesAreGenerated => t('كل الأصوات دي مولّدة من نص، مش تسجيلات لبني آدم.', 'Every voice here is generated from text, not a human recording.');
+  String get previewOnly => t('معاينة بس', 'Preview only');
+  String get previewOnlyWhy => t('الصوت ده عنده معاينة بس. الأربعين حكاية كاملة بصوت كريم لحد ما نضيف الباقي.', 'This voice has a preview only. All forty stories are complete in Karim until the rest are added.');
+  String get voiceNotReady => t('الصوت ده مفيهوش الحكاية دي. جرب صوت كريم.', 'This voice does not have this story yet. Try Karim.');
   String get noArabicEngine => t('الموبايل ده مفيهوش صوت عربي', 'No Arabic voice on this phone');
   String get download => t('تحميل', 'Download');
   String get downloaded => t('محمّل', 'Downloaded');
