@@ -4,6 +4,8 @@ class Narrator {
   final String nameEn;
   final String gender;
   final String source;
+  final String kind;
+  final String coverage;
   final bool previewOnly;
   final String? labelAr;
   final String? labelEn;
@@ -14,12 +16,16 @@ class Narrator {
     required this.nameEn,
     required this.gender,
     required this.source,
+    this.kind = 'generated',
+    this.coverage = 'full',
     this.previewOnly = false,
     this.labelAr,
     this.labelEn,
   });
 
   bool get isDevice => source == 'device_tts';
+  bool get isGenerated => kind == 'generated';
+  bool get hasFullSet => !isDevice && coverage == 'full';
   String name(String lang) => lang == 'ar' ? nameAr : nameEn;
   String? label(String lang) => lang == 'ar' ? labelAr : labelEn;
 
@@ -29,6 +35,8 @@ class Narrator {
         nameEn: (j['name_en'] as String?) ?? j['id'] as String,
         gender: (j['gender'] as String?) ?? '',
         source: (j['source'] as String?) ?? 'recorded',
+        kind: (j['kind'] as String?) ?? ((j['source'] == 'device_tts') ? 'device' : 'generated'),
+        coverage: (j['coverage'] as String?) ?? 'full',
         previewOnly: (j['preview_only'] as bool?) ?? false,
         labelAr: j['label_ar'] as String?,
         labelEn: j['label_en'] as String?,
