@@ -1,0 +1,68 @@
+name: Release APK
+
+# Builds the signed release APK on a runner with enough memory, and publishes
+# it to the apk-<version>-<build> release. The upload key comes from Actions
+# secrets; nothing about it is committed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+
+      - name: Write the upload key from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p android/keystore
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/keystore/hams-release.jks
+          {
+            echo "storeFile=../keystore/hams-release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=hams"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - run: flutter pub get
+
+      - run: flutter build apk --release --split-per-abi
+
+      - name: Release notes
+        run: |
+          {
+            echo "- Hams 1.1.1+2010."
+            echo "- The same app as 1.1.0 (2009). This build is signed with Hams own release key instead of the Android debug certificate, so every build after this one can update it properly."
+            echo "- The signing key changed, so Android will not install this over 1.1.0 (2009). Uninstall the old app once, then install this."
+            echo "- arm64 build for the phone. Android 10 or later is required."
+          } > /tmp/notes.md
+
+      - name: Publish the arm64 APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk hams-1.1.1-2010.apk
+          if gh release view apk-1.1.1-2010 >/dev/null 2>&1; then
+            gh release upload apk-1.1.1-2010 hams-1.1.1-2010.apk --clobber
+          else
+            gh release create apk-1.1.1-2010 hams-1.1.1-2010.apk --title "Hams 1.1.1 (2010)" --notes-file /tmp/notes.md
+          fi
