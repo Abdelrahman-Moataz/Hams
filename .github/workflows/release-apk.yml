@@ -44,7 +44,9 @@ jobs:
 
       - run: flutter pub get
 
-      - run: flutter build apk --release --split-per-abi
+      # arm64 only: that is the build that goes on the link, and it is a third
+      # of the work of splitting all three ABIs.
+      - run: flutter build apk --release --target-platform android-arm64
 
       - name: Release notes
         run: |
@@ -60,7 +62,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk hams-1.1.1-2010.apk
+          cp build/app/outputs/flutter-apk/app-release.apk hams-1.1.1-2010.apk
           if gh release view apk-1.1.1-2010 >/dev/null 2>&1; then
             gh release upload apk-1.1.1-2010 hams-1.1.1-2010.apk --clobber
           else
