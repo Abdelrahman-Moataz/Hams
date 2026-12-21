@@ -58,6 +58,11 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
+            // R8 on this app takes far longer than a release build should and
+            // brings nothing here: the APK is not published on a store that
+            // needs it. Shrinking stays off so the build finishes.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
