@@ -13,6 +13,13 @@ sed -i.bak '/^    - assets\/ambience\/$/d' pubspec.yaml
 rm -rf assets/ambience pubspec.yaml.bak
 flutter pub get
 flutter build web --release --base-href /Hams/ --pwa-strategy=none --no-pub
+# The story clips are served next to the site, not bundled: the app streams
+# them from /audio/. Build any that are missing, then copy them in.
+if [ -n "${HAMS_AUDIO_DIR:-}" ]; then
+  python3 tool/audio_web.py "$HAMS_AUDIO_DIR"
+  mkdir -p build/web/audio
+  cp "$HAMS_AUDIO_DIR"/*.m4a build/web/audio/
+fi
 if find build/web -type f \( -iname '*.ogg' -o -iname '*.mp3' -o -iname '*.wav' -o -iname '*.m4a' \) | grep -q .; then
   echo 'Unexpected bundled web audio' >&2; exit 1
 fi
