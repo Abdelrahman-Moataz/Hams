@@ -55,6 +55,24 @@ void main() {
     expect(preservesClipCoverage(names, []), isFalse);
   });
 
+  test('a narrator change starts the new clip at the same point in the story',
+      () {
+    // Halfway through a 4 minute clip is 2 minutes into the new one.
+    expect(clipStart(.5, 240000), const Duration(minutes: 2));
+    expect(clipStart(.25, 240000), const Duration(minutes: 1));
+    // The very end means the top, not a seek past the last second.
+    expect(clipStart(1, 240000), const Duration(milliseconds: 239760));
+    // No fraction: this clip's own saved position, and a finished clip starts over.
+    expect(clipStart(null, 240000, savedMs: 42000),
+        const Duration(seconds: 42));
+    expect(clipStart(null, 240000, savedMs: 0), isNull);
+    expect(clipStart(null, 240000, savedMs: 239000), isNull);
+    expect(clipStart(.4, 240000, savedMs: 42000), const Duration(seconds: 96));
+    // A clip whose length is not known yet cannot be seeked into; the caller
+    // waits for the length instead of starting over.
+    expect(clipStart(.5, 0), isNull);
+  });
+
   test(
       'switch keeps relative story position rather than the old clip timestamp',
       () {

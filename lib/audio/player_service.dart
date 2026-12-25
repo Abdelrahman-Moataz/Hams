@@ -91,7 +91,7 @@ class PlayerService extends ChangeNotifier {
     bool autoplay = true,
   }) async {
     if (kIsWeb) {
-      await prepareWebStory(s, voice);
+      await prepareWebStory(s, voice, resumeFraction: resumeFraction);
       return;
     }
     if (loading) return;
@@ -128,7 +128,7 @@ class PlayerService extends ChangeNotifier {
       position = Duration.zero;
       duration = Duration.zero;
 
-      await player.setAudioSource(
+      final loaded = await player.setAudioSource(
         AudioSource.file(
           file.path,
           tag: MediaItem(
@@ -140,13 +140,13 @@ class PlayerService extends ChangeNotifier {
       );
 
       final prefs = await SharedPreferences.getInstance();
-      final total = player.duration?.inMilliseconds ?? 0;
-      final saved = resumeFraction == null
-          ? prefs.getInt('pos:${s.clipName(voice)}') ?? 0
-          : (resumeFraction * total).round();
-      if (saved > 0 && saved < total - (resumeFraction == null ? 5000 : 0)) {
-        await player.seek(Duration(milliseconds: saved));
-      }
+      final total = await _clipLength(loaded);
+      final start = clipStart(
+        resumeFraction,
+        total,
+        savedMs: prefs.getInt('pos:${s.clipName(voice)}') ?? 0,
+      );
+      if (start != null) await player.seek(start);
       if (autoplay) await resume();
     } on AudioUnavailable catch (e) {
       error = e.message;
@@ -161,7 +161,8 @@ class PlayerService extends ChangeNotifier {
     }
   }
 
-  Future<void> prepareWebStory(Story s, String voice) async {
+  Future<void> prepareWebStory(Story s, String voice,
+      {double? resumeFraction}) async {
     error = null;
     failure = null;
     story = s;
@@ -174,20 +175,39 @@ class PlayerService extends ChangeNotifier {
       failure = clip == null ? AudioFailure.noClip : AudioFailure.unsupported;
       error = 'No playable browser audio for ${s.clipName(voice)}';
     } else {
-      await player.setAudioSource(AudioSource.uri(Uri.parse(clip.url)),
-          preload: false);
+      final loaded = await player.setAudioSource(
+          AudioSource.uri(Uri.parse(clip.url)),
+          preload: true);
       try {
         final prefs = await SharedPreferences.getInstance();
-        final from = prefs.getInt('pos:${s.clipName(voice)}') ?? 0;
-        if (story?.id == s.id &&
-            voiceId == voice &&
-            from > 0 &&
-            !player.playing) {
-          await player.seek(Duration(milliseconds: from));
-        }
+        final total = await _clipLength(loaded);
+        final start = clipStart(
+          resumeFraction,
+          total,
+          savedMs: prefs.getInt('pos:${s.clipName(voice)}') ?? 0,
+        );
+        if (start != null) await player.seek(start);
       } catch (_) {/* Playback is still available without browser storage. */}
     }
     notifyListeners();
+  }
+
+  /// How long the clip that was just loaded is, in milliseconds.
+  ///
+  /// setAudioSource returns the length, but not every platform fills it in by
+  /// then. A length of zero used to mean "no seek", which is how changing the
+  /// narrator restarted the story from the top.
+  Future<int> _clipLength(Duration? loaded) async {
+    final known = loaded?.inMilliseconds ?? player.duration?.inMilliseconds ?? 0;
+    if (known > 0) return known;
+    try {
+      final d = await player.durationStream
+          .firstWhere((d) => (d?.inMilliseconds ?? 0) > 0)
+          .timeout(const Duration(seconds: 2));
+      return d?.inMilliseconds ?? 0;
+    } catch (_) {
+      return player.duration?.inMilliseconds ?? 0;
+    }
   }
 
   Future<void> startWebVoice() {
@@ -205,10 +225,15 @@ class PlayerService extends ChangeNotifier {
     if (loading) return;
     final sameStory = story?.id == s.id;
     if (sameStory && voiceId == voice && error == null) return;
-    final progress = sameStory
-        ? relativeVoicePosition(player.position, player.duration,
-            atEnd: player.processingState == ProcessingState.completed)
-        : null;
+    // The player is the source of truth, but its position and length can be
+    // empty for a moment after a pause; the values the streams last reported
+    // are the fallback, so a switch is never treated as "at the start".
+    final atEnd = player.processingState == ProcessingState.completed;
+    final at = player.position > Duration.zero ? player.position : position;
+    final length = player.duration ??
+        (duration > Duration.zero ? duration : null);
+    final progress =
+        sameStory ? relativeVoicePosition(at, length, atEnd: atEnd) : null;
     final shouldPlay = autoplay ??
         (!sameStory ||
             player.playing ||
@@ -328,6 +353,21 @@ class PlayerService extends ChangeNotifier {
 }
 
 /// Preserve the approximate place across different readings, not the timestamp.
+/// Where the clip that is about to play should start.
+///
+/// [fraction] is how far into the story the listener already was, when the
+/// narrator changed; [savedMs] is the position this clip itself was left at.
+/// Null means: start from the beginning.
+Duration? clipStart(double? fraction, int totalMs, {int savedMs = 0}) {
+  if (totalMs <= 0) return null;
+  if (fraction != null) {
+    final target = (fraction.clamp(0.0, .999) * totalMs).round();
+    return target > 0 ? Duration(milliseconds: target) : null;
+  }
+  if (savedMs <= 0 || savedMs >= totalMs - 5000) return null;
+  return Duration(milliseconds: savedMs);
+}
+
 double relativeVoicePosition(Duration position, Duration? duration,
     {bool atEnd = false}) {
   if (atEnd || duration == null || duration <= Duration.zero) return 0;
