@@ -171,7 +171,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       child: Storyteller(
                         talking: current && _service.isNarrating,
                         frame: frame,
-                        size: 104,
                       ),
                     ),
                     const SizedBox(height: 10),

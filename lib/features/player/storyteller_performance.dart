@@ -1,0 +1,202 @@
+import 'dart:math' as math;
+
+import 'narration_timeline.dart';
+
+/// What the storyteller's body is doing at one instant.
+///
+/// Every field is already eased and small: the drawing multiplies each one by
+/// a distance in its own units. Nothing here knows about pixels, so the
+/// performance can be tested on its own.
+class StorytellerPose {
+  const StorytellerPose({
+    this.breathe = .5,
+    this.sway = 0,
+    this.lean = 0,
+    this.headTilt = 0,
+    this.headTurn = 0,
+    this.nod = 0,
+    this.eyes = 0,
+    this.browLift = 0,
+    this.mouthOpen = 0,
+    this.mouthWidth = 0,
+    this.gesture = 0,
+    this.gestureSide = 1,
+  });
+
+  /// Chest rise, 0 empty to 1 full.
+  final double breathe;
+
+  /// Weight from one side to the other, -1 to 1.
+  final double sway;
+
+  /// Forward (+) or back (-), -1 to 1.
+  final double lean;
+
+  /// Ear toward the shoulder, -1 to 1.
+  final double headTilt;
+
+  /// Head turned toward the listener, -1 to 1.
+  final double headTurn;
+
+  /// Chin down, -1 to 1.
+  final double nod;
+
+  /// 0 closed, 1 open.
+  final double eyes;
+
+  /// 0 to 1.
+  final double browLift;
+
+  /// 0 closed, 1 wide.
+  final double mouthOpen;
+
+  /// 0 round, 1 wide.
+  final double mouthWidth;
+
+  /// How far into a gesture the figure is, 0 to 1.
+  final double gesture;
+
+  /// Which shoulder leads the gesture: -1 left, +1 right.
+  final double gestureSide;
+
+  @override
+  String toString() => 'StorytellerPose(breathe: $breathe, sway: $sway, '
+      'lean: $lean, headTilt: $headTilt, headTurn: $headTurn, nod: $nod, '
+      'eyes: $eyes, browLift: $browLift, mouthOpen: $mouthOpen, '
+      'mouthWidth: $mouthWidth, gesture: $gesture, '
+      'gestureSide: $gestureSide)';
+}
+
+/// Turns the narration into movement: a slow breath that never stops, a nod
+/// that rides on the words, and one gesture per phrase so the telling has
+/// shape without becoming a performance.
+///
+/// Pure and deterministic: the same clock and frame always give the same
+/// pose, which is what makes it testable and repeatable on a rewatch.
+class StorytellerPerformance {
+  const StorytellerPerformance();
+
+  /// Seconds of a paragraph between one gesture and the next.
+  static const double phrase = 6.6;
+
+  /// Blinks per second while speaking, and how long each one lasts.
+  static const double _blinkPeriod = 4.3;
+
+  static StorytellerPose pose({
+    required double clock,
+    required bool talking,
+    NarrationFrame? frame,
+    required int paragraph,
+    required double sinceParagraph,
+  }) {
+    final breathePeriod = talking ? 4.6 : 6.4;
+    final breathe = .5 + .5 * math.sin(_turn(clock, breathePeriod));
+    final sway = math.sin(_turn(clock, 13.5)) * (talking ? 1.0 : .5);
+    final energy = talking ? (frame?.mouthOpen ?? .45) : 0.0;
+    final question = talking ? (frame?.browLift ?? 0) : 0.0;
+
+    var lean = 0.0;
+    var headTilt = 0.0;
+    var headTurn = 0.0;
+    var nod = 0.0;
+    var gesture = 0.0;
+    var gestureSide = 1.0;
+
+    if (talking) {
+      // Words carry the chin; the head drifts a little on its own.
+      nod = .30 * energy + .05 * math.sin(_turn(clock, 3.1));
+      headTurn = .10 * math.sin(_turn(clock, 17.0));
+      headTilt = .06 * math.sin(_turn(clock, 11.0));
+
+      // A question lifts the brows and turns the head up and aside.
+      nod -= .28 * question;
+      headTilt -= .50 * question;
+      headTurn += .22 * question;
+
+      final index = (sinceParagraph / phrase).floor();
+      final local = sinceParagraph - index * phrase;
+      final seed = _seed(paragraph * 13 + index);
+      final rise = .50 + .35 * seed;
+      final hold = .65 + .75 * seed;
+      final envelope = _envelope(local, .55, rise, hold, .95);
+      if (envelope > 0) {
+        gesture = envelope * (.70 + .30 * seed);
+        gestureSide = (paragraph + index).isOdd ? -1.0 : 1.0;
+        lean += .55 * envelope;
+        headTurn += gestureSide * .55 * envelope;
+        headTilt += .22 * envelope;
+      }
+    } else {
+      // Resting: the chin settles, the head drifts, nothing is asked of it.
+      nod = .30 + .05 * math.sin(_turn(clock, 7.4));
+      headTilt = .10 * math.sin(_turn(clock, 9.1));
+    }
+
+    final eyes = talking
+        ? (frame?.eyeOpen ?? 1) * (1 - _blink(clock))
+        : 0.0;
+
+    var mouthOpen = 0.0;
+    var mouthWidth = 0.0;
+    if (talking) {
+      if (frame != null) {
+        mouthOpen = frame.mouthOpen;
+        mouthWidth = frame.mouthWidth;
+      } else {
+        // No timing from the player: keep the old free-running mouth.
+        final wave = .65 * math.sin(clock * 3) + .35 * math.sin(clock * 5 + .4);
+        mouthOpen = (.55 + .35 * wave).clamp(0.0, 1.0);
+        mouthWidth = (.55 + .20 * wave).clamp(0.0, 1.0);
+      }
+    }
+
+    return StorytellerPose(
+      breathe: breathe,
+      sway: sway,
+      lean: lean,
+      headTilt: headTilt,
+      headTurn: headTurn,
+      nod: nod,
+      eyes: eyes.clamp(0.0, 1.0),
+      browLift: question,
+      mouthOpen: mouthOpen.clamp(0.0, 1.0),
+      mouthWidth: mouthWidth.clamp(0.0, 1.0),
+      gesture: gesture,
+      gestureSide: gestureSide,
+    );
+  }
+
+  static double _turn(double clock, double period) =>
+      2 * math.pi * clock / period;
+
+  /// One blink, then a long open-eyed stretch.
+  static double _blink(double clock) {
+    final local = clock % _blinkPeriod;
+    return _envelope(local, 0, .055, .015, .10);
+  }
+
+  /// 0 before [start], eased up over [rise], held, eased down over [fall].
+  static double _envelope(double t, double start, double rise, double hold,
+      double fall) {
+    if (t < start) return 0;
+    final local = t - start;
+    if (local < rise) return _ease(local / rise);
+    if (local < rise + hold) return 1;
+    if (local < rise + hold + fall) {
+      return 1 - _ease((local - rise - hold) / fall);
+    }
+    return 0;
+  }
+
+  static double _ease(double t) {
+    final x = t.clamp(0.0, 1.0);
+    return x * x * (3 - 2 * x);
+  }
+
+  /// A stable 0..1 from an integer: varied between phrases, identical on
+  /// every run.
+  static double _seed(int n) {
+    final x = math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return x - x.floorToDouble();
+  }
+}

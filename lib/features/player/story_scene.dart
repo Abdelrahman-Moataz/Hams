@@ -40,7 +40,12 @@ class StoryScene extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [Color(0x000D1017), Color(0x440D1017)],
             ))),
-            Align(alignment: const Alignment(0, .70), child: child),
+            // The figure is drawn to the height of the painting and sits on
+            // the table, so its hands land on the surface rather than in air.
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox.square(dimension: height, child: child),
+            ),
           ]),
         ),
       );
