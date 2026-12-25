@@ -92942,9 +92942,9 @@ o.w=b
 o.ch=o.ay=B.u
 j=$.jk()
 i=a.AV(b)
-h=j.e.i(0,i+".ogg")
+h=j.e.i(0,i+".m4a")
 j=h==null
-i=j||J.bW(A.aFm().canPlayType('audio/ogg; codecs="opus"'))===0
+i=j||J.bW(A.aFm().canPlayType('audio/mp4; codecs="mp4a.40.2"'))===0
 g=o.a
 s=i?2:4
 break
@@ -94277,7 +94277,7 @@ break}l=$.jk()
 k=a.ayW(b)
 j=l.e.aq(k)?k:a.a13(b,!0)
 i=l.e.i(0,j)
-if(i==null||J.bW(A.aFm().canPlayType('audio/ogg; codecs="opus"'))===0){m.vq(b==="ar"?"\u0645\u0634 \u0642\u0627\u062f\u0631 \u064a\u0634\u063a\u0651\u0644 \u0627\u0644\u0645\u0639\u0627\u064a\u0646\u0629 \u062f\u0644\u0648\u0642\u062a\u064a.":"Could not play the preview right now.")
+if(i==null||J.bW(A.aFm().canPlayType('audio/mp4; codecs="mp4a.40.2"'))===0){m.vq(b==="ar"?"\u0645\u0634 \u0642\u0627\u062f\u0631 \u064a\u0634\u063a\u0651\u0644 \u0627\u0644\u0645\u0639\u0627\u064a\u0646\u0629 \u062f\u0644\u0648\u0642\u062a\u064a.":"Could not play the preview right now.")
 s=1
 break}m.a.a1e()
 m.ap(new A.aBw(m,a))
@@ -94428,7 +94428,7 @@ $2(a,b){var s=this.a?B.W:B.i
 return A.a9u(b==null?B.aT:b,s)},
 $S:575}
 A.lf.prototype={
-a13(a,b){return"preview-"+(b&&this.a==="youssef"?"yousef":this.a)+"-"+a+".ogg"},
+a13(a,b){return"preview-"+(b&&this.a==="youssef"?"yousef":this.a)+"-"+a+".m4a"},
 ayW(a){return this.a13(a,!1)}}
 A.hC.prototype={
 AV(a){var s=A.uO(B.c.gal(this.a.split("-")),null)
