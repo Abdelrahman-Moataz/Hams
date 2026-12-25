@@ -42,7 +42,7 @@ for lang,stories in index['languages'].items():
     desc=' '.join(text[0].split()); desc=desc if len(desc)<=145 else desc[:145].rsplit(' ',1)[0]+'…'
     canonical=f'{origin}/stories/{sid}/'; rel=f'{base}/stories/{sid}/'
     page_title=f'{title} | {t("حكايات همس قبل النوم", "Hams Bedtime Stories")}'
-    urls={v['id']:clips[f'{lang}-{v["id"]}-{number:02}.ogg'] for v in voices}
+    urls={v['id']:clips[f'{lang}-{v["id"]}-{number:02}.m4a'] for v in voices}
     options=''.join(f'<option value="{h(v["id"])}">{h(v[t("name_ar","name_en")])}</option>' for v in voices)
     paragraphs='\n'.join('<p>'+h(p)+'</p>' for p in text)
     links[lang].append(f'<li><a href="{rel}">{h(title)}</a></li>')

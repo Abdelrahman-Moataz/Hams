@@ -169,7 +169,7 @@ class PlayerService extends ChangeNotifier {
     voiceId = voice;
     position = Duration.zero;
     duration = Duration.zero;
-    final clip = ContentRepository.instance.clipFor('${s.clipName(voice)}.ogg');
+    final clip = ContentRepository.instance.clipFor('${s.clipName(voice)}.m4a');
     if (clip == null || !browserSupportsClips) {
       await player.pause();
       failure = clip == null ? AudioFailure.noClip : AudioFailure.unsupported;

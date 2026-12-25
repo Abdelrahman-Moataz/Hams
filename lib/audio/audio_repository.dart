@@ -33,7 +33,7 @@ class AudioRepository {
   }
 
   String clipFileName(Story story, String voiceId) =>
-      '${story.clipName(voiceId)}.ogg';
+      '${story.clipName(voiceId)}.m4a';
 
   Future<File?> existing(Story story, String voiceId) async {
     if (kIsWeb) return null;
@@ -47,7 +47,7 @@ class AudioRepository {
     final dir = await _audioDir();
     var total = 0;
     await for (final e in dir.list()) {
-      if (e is File && e.path.endsWith('.ogg')) total += await e.length();
+      if (e is File && e.path.endsWith('.m4a')) total += await e.length();
     }
     return total;
   }
@@ -57,7 +57,7 @@ class AudioRepository {
     final dir = await _audioDir();
     var n = 0;
     await for (final e in dir.list()) {
-      if (e is File && e.path.endsWith('.ogg')) n++;
+      if (e is File && e.path.endsWith('.m4a')) n++;
     }
     return n;
   }
@@ -66,7 +66,7 @@ class AudioRepository {
     if (kIsWeb) return;
     final dir = await _audioDir();
     await for (final e in dir.list()) {
-      if (e is File && e.path.endsWith('.ogg')) await e.delete();
+      if (e is File && e.path.endsWith('.m4a')) await e.delete();
     }
   }
 

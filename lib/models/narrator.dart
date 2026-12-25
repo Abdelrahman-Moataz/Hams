@@ -31,7 +31,7 @@ class Narrator {
 
   /// The existing Youssef previews have a legacy one-s asset name.
   String previewClipName(String lang, {bool legacy = false}) =>
-      'preview-${legacy && id == 'youssef' ? 'yousef' : id}-$lang.ogg';
+      'preview-${legacy && id == 'youssef' ? 'yousef' : id}-$lang.m4a';
 
   factory Narrator.fromJson(Map<String, dynamic> j) => Narrator(
         id: j['id'] as String,

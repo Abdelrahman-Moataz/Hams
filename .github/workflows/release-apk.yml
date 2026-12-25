@@ -51,10 +51,11 @@ jobs:
       - name: Release notes
         run: |
           {
-            echo "- Hams 1.1.3+2012."
-            echo "- Changing the narrator now carries on from where the story is, instead of starting it again. The new voice picks up at the same point, measured as a share of the story so the different clip lengths do not matter."
-            echo "- The player also waits for the new clip to report its length before it seeks, which is what made the old build start over on the phone."
-            echo "- Everything else is the same app as 1.1.2 (2011). arm64 build for the phone. Android 10 or later is required."
+            echo "- Hams 1.2.0+2013."
+            echo "- The stories are now AAC in an m4a container instead of Opus, the format every phone plays, including iPhone and the browsers inside apps like Telegram. The old files were served as generic downloads, which Safari refuses to play at all."
+            echo "- Same length per story as before: 24 kbps mono, so the download size is unchanged."
+            echo "- Changing the narrator still carries on from where the story is."
+            echo "- arm64 build for the phone. Android 10 or later is required."
           } > /tmp/notes.md
 
       - name: Publish the arm64 APK
@@ -62,9 +63,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          cp build/app/outputs/flutter-apk/app-release.apk hams-1.1.3-2012.apk
-          if gh release view apk-1.1.3-2012 >/dev/null 2>&1; then
-            gh release upload apk-1.1.3-2012 hams-1.1.3-2012.apk --clobber
+          cp build/app/outputs/flutter-apk/app-release.apk hams-1.2.0-2013.apk
+          if gh release view apk-1.2.0-2013 >/dev/null 2>&1; then
+            gh release upload apk-1.2.0-2013 hams-1.2.0-2013.apk --clobber
           else
-            gh release create apk-1.1.3-2012 hams-1.1.3-2012.apk --title "Hams 1.1.3 (2012)" --notes-file /tmp/notes.md
+            gh release create apk-1.2.0-2013 hams-1.2.0-2013.apk --title "Hams 1.2.0 (2013)" --notes-file /tmp/notes.md
           fi

@@ -32,7 +32,7 @@ void main() {
         final entries = (data['languages'] as Map)[lang] as List;
         for (final entry in entries) {
           final story = Story.fromJson(entry as Map<String, dynamic>);
-          expect(resolved.add('${story.clipName(voice.id)}.ogg'), isTrue);
+          expect(resolved.add('${story.clipName(voice.id)}.m4a'), isTrue);
         }
       }
     }

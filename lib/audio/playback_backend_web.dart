@@ -26,7 +26,7 @@ void unlockAmbienceFromTap() {
 }
 
 bool get browserSupportsClips =>
-    web.HTMLAudioElement().canPlayType('audio/ogg; codecs="opus"').isNotEmpty;
+    web.HTMLAudioElement().canPlayType('audio/mp4; codecs="mp4a.40.2"').isNotEmpty;
 
 /// Direct media element playback preserves Safari's user gesture. Do not set a
 /// CORS mode here: GitHub Release redirects allow media playback, not JS reads.
