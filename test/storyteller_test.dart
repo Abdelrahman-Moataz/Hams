@@ -70,13 +70,26 @@ void main() {
       expect(first.gestureSide, isNot(second.gestureSide));
     });
 
-    test('the hand rises with the phrase and rests when it ends', () {
+    test('the arm rises joint by joint: shoulder, then elbow, then hand', () {
       expect(poseAt(1.0, talking: false).handLift, 0);
-      final telling = poseAt(1.0, sinceParagraph: 1.6);
-      expect(telling.handLift, greaterThan(.3));
-      expect(telling.handLift, telling.gesture);
-      expect(telling.handSide, telling.gestureSide);
+      expect(poseAt(1.0, talking: false).elbowLift, 0);
+
+      // A moment into the rise the elbow is further along than the hand:
+      // the arm folds first and the hand arrives last.
+      final rising = poseAt(1.0, sinceParagraph: 1.0);
+      expect(rising.gesture, greaterThan(.5));
+      expect(rising.elbowLift, greaterThan(rising.handLift));
+      expect(rising.handLift, greaterThan(0));
+
+      // Held: all three are up.
+      final held = poseAt(1.0, sinceParagraph: 1.6);
+      expect(held.gesture, greaterThan(.3));
+      expect(held.elbowLift, greaterThan(.3));
+      expect(held.handLift, greaterThan(.3));
+
+      // Between phrases the arm is down again.
       expect(poseAt(1.0, sinceParagraph: 5.2).handLift, lessThan(.05));
+      expect(poseAt(1.0, sinceParagraph: 5.2).elbowLift, lessThan(.05));
     });
 
     test('the wrist only turns while the hand is up', () {
@@ -118,6 +131,7 @@ void main() {
           expect(pose.headTurn.abs(), lessThanOrEqualTo(1));
           expect(pose.nod.abs(), lessThanOrEqualTo(1));
           expect(pose.handLift, inInclusiveRange(0, 1));
+          expect(pose.elbowLift, inInclusiveRange(0, 1));
           expect(pose.handSide.abs(), 1);
           expect(pose.wrist.abs(), lessThanOrEqualTo(.5));
           expect(pose.restHand, inInclusiveRange(0, 1));

@@ -22,6 +22,7 @@ class StorytellerPose {
     this.gesture = 0,
     this.gestureSide = 1,
     this.handLift = 0,
+    this.elbowLift = 0,
     this.handSide = 1,
     this.wrist = 0,
     this.restHand = .5,
@@ -66,6 +67,11 @@ class StorytellerPose {
   /// How far the telling hand is raised above the table, 0 to 1.
   final double handLift;
 
+  /// How far the elbow has come up. It leads the hand: the arm folds at the
+  /// elbow first and the hand arrives a moment later, the way a real arm
+  /// moves rather than a shape on a string.
+  final double elbowLift;
+
   /// Which hand tells: -1 left, +1 right. Follows [gestureSide].
   final double handSide;
 
@@ -80,7 +86,8 @@ class StorytellerPose {
       'lean: $lean, headTilt: $headTilt, headTurn: $headTurn, nod: $nod, '
       'eyes: $eyes, browLift: $browLift, mouthOpen: $mouthOpen, '
       'mouthWidth: $mouthWidth, gesture: $gesture, '
-      'gestureSide: $gestureSide, handLift: $handLift, handSide: $handSide, '
+      'gestureSide: $gestureSide, handLift: $handLift, '
+      'elbowLift: $elbowLift, handSide: $handSide, '
       'wrist: $wrist, restHand: $restHand)';
 }
 
@@ -118,6 +125,8 @@ class StorytellerPerformance {
     var nod = 0.0;
     var gesture = 0.0;
     var gestureSide = 1.0;
+    var elbow = 0.0;
+    var hand = 0.0;
 
     if (talking) {
       // Words carry the chin; the head drifts a little on its own.
@@ -136,6 +145,10 @@ class StorytellerPerformance {
       final rise = .50 + .35 * seed;
       final hold = .65 + .75 * seed;
       final envelope = _envelope(local, .55, rise, hold, .95);
+      // Each joint a little later than the one before it: shoulder, elbow,
+      // hand. About 120 ms apart, which is what makes the arm read as an arm.
+      elbow = _envelope(local - .12, .55, rise, hold, .95);
+      hand = _envelope(local - .20, .55, rise, hold, .95);
       if (envelope > 0) {
         gesture = envelope * (.70 + .30 * seed);
         gestureSide = (paragraph + index).isOdd ? -1.0 : 1.0;
@@ -170,7 +183,8 @@ class StorytellerPerformance {
     // The hand carries the gesture the shoulder starts. It rises with the
     // envelope and turns a little as the phrase goes on, so the telling is
     // not all in the body. When nothing is being told it rests on the table.
-    final handLift = talking ? gesture : 0.0;
+    final handLift = talking ? hand : 0.0;
+    final elbowLift = talking ? elbow : 0.0;
     final wrist = handLift > .02 ? math.sin(clock * 2.2) * .5 * handLift : 0.0;
     final restHand = talking ? .35 + .65 * breathe : .30 + .70 * breathe;
 
@@ -188,6 +202,7 @@ class StorytellerPerformance {
       gesture: gesture,
       gestureSide: gestureSide,
       handLift: handLift,
+      elbowLift: elbowLift,
       handSide: gestureSide,
       wrist: wrist,
       restHand: restHand,

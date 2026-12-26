@@ -22,35 +22,25 @@ void main() {
       paragraphs: [
         'The rain traced small lines on the window. From the quiet room, she looked down at the last warm light across the street.',
       ]);
-  test('five known themes map to distinct bundled pictures', () {
-    expect(
-        sceneAssets.keys.toSet(), {'rain', 'sea', 'desert', 'home', 'travel', 'kids'});
-    expect(sceneAssets.values.toSet().length, 6);
-    for (final path in sceneAssets.values) {
-      expect(File(path).lengthSync(), inExclusiveRange(0, 100000));
+  test('every story composes its own painted scene, and keeps it', () {
+    final ids = ['ar-01', 'ar-02', 'ar-03', 'ar-04', 'ar-05', 'en-01'];
+    String key(SceneComposition c) => '${c.seed}/${c.pick(1, 6)}/${c.moon}/'
+        '${c.stars}/${c.clouds}/${c.horizon}/${c.lightSide > 0}';
+    final keys = ids.map((id) => key(SceneComposition.of(id, 'rain'))).toSet();
+    expect(keys.length, ids.length);
+    expect(key(SceneComposition.of('ar-02', 'rain')),
+        key(SceneComposition.of('ar-02', 'rain')));
+    for (final id in ids) {
+      final c = SceneComposition.of(id, 'desert');
+      expect(c.moon, inInclusiveRange(0, 3));
+      expect(c.stars, inInclusiveRange(14, 44));
+      expect(c.clouds, inInclusiveRange(0, 2));
+      expect(c.horizon, inInclusiveRange(0, 2));
+      expect(c.horizonY, inInclusiveRange(.5, .62));
     }
-  });
-
-  test('each story frames the painting differently, and always the same', () {
-    final stories = ['ar-01', 'ar-02', 'ar-03', 'ar-04'];
-    final frames = stories.map(SceneVariation.of).toList();
-    String key(SceneVariation v) =>
-        '${v.alignment.x.toStringAsFixed(3)}/'
-        '${v.alignment.y.toStringAsFixed(3)}/'
-        '${v.zoom.toStringAsFixed(3)}/'
-        '${v.glow.dx.toStringAsFixed(3)}';
-    expect(frames.map(key).toSet().length, stories.length);
-    // Reopening a story shows the same frame it had before.
-    expect(key(SceneVariation.of('ar-02')), key(frames[1]));
-    // Two languages of the same story still differ, and no frame is a
-    // different painting: the theme still supplies the picture.
-    expect(key(SceneVariation.of('en-01')), isNot(key(frames.first)));
-    for (final v in frames) {
-      expect(v.zoom, inInclusiveRange(1.05, 1.25));
-      expect(v.alignment.x.abs(), lessThanOrEqualTo(1));
-      expect(v.alignment.y.abs(), lessThanOrEqualTo(1));
-      expect(v.stars, inInclusiveRange(3, 9));
-    }
+    // The theme still decides what kind of place it is.
+    expect(SceneComposition.of('ar-01', 'sea').theme, 'sea');
+    expect(SceneComposition.of('ar-01', 'travel').theme, 'travel');
   });
 
   testWidgets('timing note follows Arabic story text even with English UI',
@@ -120,8 +110,6 @@ void main() {
               return const PlayerScreen(story: story, startPlayback: false);
             }),
           )));
-      await tester.runAsync(() =>
-          precacheImage(AssetImage(sceneAssets['rain']!), preloadingContext!));
       await tester.pump(const Duration(milliseconds: 55));
       expect(find.byType(StoryScene), findsOneWidget);
       expect(find.byTooltip('Scene sounds'), findsOneWidget);

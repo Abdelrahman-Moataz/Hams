@@ -32,16 +32,21 @@ void main() {
     });
   }
 
-  Widget figure(GlobalKey key, {required bool feminine, required bool talking}) {
+  Widget figure(
+    GlobalKey key, {
+    StorytellerHair hair = StorytellerHair.short,
+    required bool talking,
+    double size = 164,
+  }) {
     return RepaintBoundary(
       key: key,
       child: ColoredBox(
         color: const Color(0xFF101925),
         child: SizedBox.square(
-          dimension: 240,
+          dimension: size,
           child: Storyteller(
             talking: talking,
-            feminine: feminine,
+            hair: hair,
             frame: talking ? speaking() : null,
           ),
         ),
@@ -49,27 +54,41 @@ void main() {
     );
   }
 
-  testWidgets('four figures', (tester) async {
+  testWidgets('three women and the man, at the size the player draws',
+      (tester) async {
     Directory(dir).createSync(recursive: true);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    tester.view.physicalSize = const Size(960, 240);
+    tester.view.physicalSize = const Size(720, 360);
     final key = GlobalKey();
+    const hairs = [
+      StorytellerHair.short,
+      StorytellerHair.bob,
+      StorytellerHair.long,
+      StorytellerHair.bun,
+    ];
     await tester.pumpWidget(Directionality(
       textDirection: TextDirection.ltr,
       child: RepaintBoundary(
         key: key,
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          figure(GlobalKey(), feminine: false, talking: true),
-          figure(GlobalKey(), feminine: true, talking: true),
-          figure(GlobalKey(), feminine: false, talking: false),
-          figure(GlobalKey(), feminine: true, talking: false),
-        ]),
+        child: ColoredBox(
+          color: const Color(0xFF0D1017),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final hair in hairs)
+                figure(GlobalKey(), hair: hair, talking: true, size: 164),
+            ]),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final hair in hairs)
+                figure(GlobalKey(), hair: hair, talking: true, size: 108),
+            ]),
+          ]),
+        ),
       ),
     ));
     await tester.pump(const Duration(milliseconds: 1600));
-    await capture(tester, key, 'figures');
+    await capture(tester, key, 'figures', ratio: 3);
     expect(tester.takeException(), isNull);
   });
 
@@ -102,13 +121,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('same theme, four stories', (tester) async {
+  testWidgets('six stories, six places', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.physicalSize = const Size(800, 690);
+    final key = GlobalKey();
+    const stories = [
+      ('ar-01', 'rain'),
+      ('ar-05', 'sea'),
+      ('ar-09', 'desert'),
+      ('ar-13', 'home'),
+      ('ar-17', 'travel'),
+      ('ar-21', 'kids'),
+    ];
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: const Color(0xFF0D1017),
+        child: RepaintBoundary(
+          key: key,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final story in stories)
+                SizedBox(
+                  width: 384,
+                  child: StoryScene(
+                    theme: story.$2,
+                    story: story.$1,
+                    child: Storyteller(
+                      talking: true,
+                      frame: speaking(),
+                      hair: StorytellerHair.bob,
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 1600));
+    await capture(tester, key, 'stories');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('one theme, four stories', (tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.view.physicalSize = const Size(800, 460);
     final key = GlobalKey();
-    final ids = ['ar-01', 'ar-02', 'ar-03', 'ar-04'];
+    const ids = ['ar-01', 'ar-02', 'ar-03', 'ar-04'];
     await tester.pumpWidget(Directionality(
       textDirection: TextDirection.ltr,
       child: ColoredBox(
@@ -127,7 +192,7 @@ void main() {
                     child: Storyteller(
                       talking: true,
                       frame: speaking(),
-                      feminine: true,
+                      hair: StorytellerHair.bun,
                     ),
                   ),
                 ),
@@ -136,11 +201,6 @@ void main() {
         ),
       ),
     ));
-    await tester.runAsync(() async {
-      for (final path in sceneAssets.values) {
-        await precacheImage(AssetImage(path), key.currentContext!);
-      }
-    });
     await tester.pump(const Duration(milliseconds: 1600));
     await capture(tester, key, 'scenes-rain');
     expect(tester.takeException(), isNull);

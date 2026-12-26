@@ -1,9 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'narration_timeline.dart';
 import 'storyteller_performance.dart';
+
+/// How the storyteller wears their hair. The short cut is the man; the three
+/// others are the women, kept in the same colour and the same drawing so it
+/// stays the same storyteller.
+enum StorytellerHair { short, bob, long, bun }
 
 /// The figure who sits behind the table and tells the story.
 ///
@@ -22,6 +29,7 @@ class Storyteller extends StatefulWidget {
     this.frame,
     this.size,
     this.feminine = false,
+    this.hair,
   });
 
   /// True while the narration is playing.
@@ -29,8 +37,11 @@ class Storyteller extends StatefulWidget {
   final NarrationFrame? frame;
 
   /// The narrator is a woman, so the figure is one. Same face, same warmth,
-  /// same clothes: longer hair, a softer jaw, nothing else restyled.
+  /// same clothes: a softer jaw and a woman's hair, nothing else restyled.
   final bool feminine;
+
+  /// Overrides the hair for a look review. Defaults from [feminine].
+  final StorytellerHair? hair;
 
   /// Side of the square drawing area. Null fills the space it is given.
   final double? size;
@@ -85,7 +96,7 @@ class _StorytellerState extends State<Storyteller>
       frame: widget.talking ? widget.frame : null,
       paragraph: _paragraph,
       paragraphStart: _paragraphStart,
-      feminine: widget.feminine,
+      hair: widget.hair ?? (widget.feminine ? StorytellerHair.bob : StorytellerHair.short),
     );
     return RepaintBoundary(
       child: SizedBox.square(
@@ -122,7 +133,7 @@ class _FigurePainter extends CustomPainter {
     required this.frame,
     required this.paragraph,
     required this.paragraphStart,
-    required this.feminine,
+    required this.hair,
   }) : super(repaint: clock);
 
   final ValueListenable<double> clock;
@@ -130,17 +141,9 @@ class _FigurePainter extends CustomPainter {
   final NarrationFrame? frame;
   final int paragraph;
   final double paragraphStart;
-  final bool feminine;
+  final StorytellerHair hair;
 
-  static double _sqrt(double v) {
-    var x = v <= 0 ? 0.0 : v;
-    if (x <= 0) return 0;
-    var guess = x;
-    for (var i = 0; i < 12; i++) {
-      guess = .5 * (guess + x / guess);
-    }
-    return guess;
-  }
+  bool get feminine => hair != StorytellerHair.short;
 
   /// Where the table hides the rest of the body, in drawing units.
   static const double tableLine = 226;
@@ -178,6 +181,7 @@ class _FigurePainter extends CustomPainter {
 
     canvas.save();
     canvas.clipRect(const Rect.fromLTRB(0, 0, 240, tableLine));
+    if (hair == StorytellerHair.long) _hairBack(canvas, pose);
     _neck(canvas);
     _torso(canvas, pose);
     _hand(canvas, pose);
@@ -193,10 +197,10 @@ class _FigurePainter extends CustomPainter {
   void _neck(Canvas canvas) {
     canvas.drawPath(
       Path()
-        ..moveTo(108, 112)
-        ..lineTo(132, 112)
-        ..lineTo(134, 144)
-        ..quadraticBezierTo(120, 152, 106, 144)
+        ..moveTo(feminine ? 110 : 108, 112)
+        ..lineTo(feminine ? 130 : 132, 112)
+        ..lineTo(feminine ? 133 : 134, 144)
+        ..quadraticBezierTo(120, feminine ? 150 : 152, feminine ? 107 : 106, 144)
         ..close(),
       Paint()..color = _Palette.neck,
     );
@@ -302,88 +306,150 @@ class _FigurePainter extends CustomPainter {
     );
   }
 
-  /// The hand that tells the story. It comes up from behind the table, the
-  /// way a seated teller's hand does: out of sight when it is still, lifted
-  /// into the lamplight when the phrase asks for it.
+  /// The arm that tells the story.
+  ///
+  /// Built the way an arm is built: a shoulder that does not move, an upper
+  /// arm to the elbow, a forearm to the wrist, and the hand on the end of it.
+  /// Each joint is driven on its own, the shoulder leading and the hand
+  /// arriving last, and the hand always follows the line of the forearm
+  /// instead of turning on its own. The elbow stays below and outside the
+  /// wrist, which is the limit a real elbow has.
   void _hand(Canvas canvas, StorytellerPose pose) {
     final side = pose.handSide.isNegative ? -1.0 : 1.0;
-    final lift = pose.handLift.clamp(0.0, 1.0);
+    final handLift = pose.handLift.clamp(0.0, 1.0);
+    final elbowLift = pose.elbowLift.clamp(0.0, 1.0);
     final rest = pose.restHand.clamp(0.0, 1.0);
-    // Below the table, so the arm has somewhere to come from.
-    final anchor = Offset(120 + side * 52, 246);
-    final wrist = Offset(
-      120 + side * (50 + 5 * lift),
-      216 - 44 * lift - 2.0 * rest,
-    );
 
+    // The shoulder is a fixed point on the body.
+    final shoulder = Offset(120 + side * 34, 172);
+    // The elbow drops and tucks as the arm comes up; it does not swing.
+    final elbow = Offset(
+      120 + side * (50 - 4 * elbowLift),
+      207 - 7 * elbowLift - 1.6 * rest,
+    );
+    // The wrist travels out and up, then in, so the hand does not cut the
+    // corner the way a straight interpolation would.
+    final restWrist = Offset(120 + side * 52, 214 - 1.6 * rest);
+    final upWrist = Offset(120 + side * 42, 178);
+    final swing = Offset(120 + side * 66, 197);
+    final wrist = _quad(restWrist, swing, upWrist, handLift);
+
+    // Upper arm, then forearm, drawn as limbs with a joint between them.
+    _limb(canvas, shoulder, elbow, 19, 16);
+    canvas.drawCircle(elbow, 8.4, Paint()..color = _Palette.clothBottom);
+    _limb(canvas, elbow, wrist, 16, 12.5);
+    // The lamp finds the outer edge of the whole arm.
     canvas.drawPath(
       Path()
-        ..moveTo(anchor.dx, anchor.dy)
-        ..quadraticBezierTo(anchor.dx, (anchor.dy + wrist.dy) / 2, wrist.dx,
+        ..moveTo(shoulder.dx + side * 7, shoulder.dy + 2)
+        ..quadraticBezierTo(elbow.dx + side * 8, elbow.dy, wrist.dx + side * 6,
             wrist.dy),
       Paint()
-        ..color = _Palette.clothSeam
+        ..color = _Palette.clothTop.withValues(alpha: .55)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 23
+        ..strokeWidth = 4.5
         ..strokeCap = StrokeCap.round,
     );
-    // The lamp finds the outer edge of the sleeve, which is what makes the
-    // arm read as an arm rather than a fold in the sweater.
-    canvas.drawPath(
-      Path()
-        ..moveTo(anchor.dx + side * 9, anchor.dy)
-        ..quadraticBezierTo(anchor.dx + side * 9,
-            (anchor.dy + wrist.dy) / 2, wrist.dx + side * 9, wrist.dy),
-      Paint()
-        ..color = _Palette.clothTop.withValues(alpha: .75)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..strokeCap = StrokeCap.round,
-    );
+
+    // The hand continues the forearm: its angle comes from the forearm, not
+    // from the clock, so the wrist bends the way a wrist bends.
+    final line = wrist - elbow;
+    final angle = math.atan2(line.dy, line.dx);
 
     canvas.save();
     canvas.translate(wrist.dx, wrist.dy);
-    // Resting: the hand lies back on the table. Lifted: it opens upward.
-    canvas.rotate(side * (.30 - .55 * lift) + pose.wrist * .18);
+    canvas.rotate(angle - math.pi / 2 + pose.wrist * .16);
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          Rect.fromCenter(center: const Offset(0, -6), width: 24, height: 12),
+          Rect.fromCenter(center: const Offset(0, -4), width: 22, height: 11),
           const Radius.circular(5)),
       Paint()..color = _Palette.clothSeam,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(0, 6), width: 22, height: 25),
+      Rect.fromCenter(center: const Offset(0, 7), width: 21, height: 24),
       Paint()..color = _Palette.skinMid,
     );
+    // Fingers shorten toward the little finger, and the middle one reaches
+    // furthest, the way a relaxed hand actually sits.
     for (final finger in [
-      (x: -6.8, y: 19.0, h: 11.0),
-      (x: -2.3, y: 20.8, h: 13.0),
-      (x: 2.3, y: 20.4, h: 12.6),
-      (x: 6.8, y: 18.6, h: 10.6),
+      (x: -6.6, y: 19.6, h: 10.4),
+      (x: -2.2, y: 21.4, h: 12.6),
+      (x: 2.2, y: 21.0, h: 12.2),
+      (x: 6.6, y: 19.2, h: 10.0),
     ]) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
             Rect.fromCenter(
                 center: Offset(finger.x, finger.y),
-                width: 4.8,
+                width: 4.7,
                 height: finger.h),
-            const Radius.circular(2.4)),
+            const Radius.circular(2.35)),
         Paint()..color = _Palette.skinTop,
       );
     }
+    // The thumb comes off the side of the palm, nearer the wrist.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
           Rect.fromCenter(
-              center: Offset(-side * 9.8, 3.0), width: 6.2, height: 10),
-          const Radius.circular(3)),
+              center: Offset(-side * 9.6, 4.0), width: 6.4, height: 11),
+          const Radius.circular(3.2)),
       Paint()..color = _Palette.skinMid,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(4, 3), width: 7, height: 11),
+      Rect.fromCenter(center: const Offset(4, 4), width: 7, height: 12),
       Paint()..color = _Palette.rim.withValues(alpha: .14),
     );
     canvas.restore();
+  }
+
+  /// A tapered limb between two joints, round at both ends.
+  void _limb(Canvas canvas, Offset from, Offset to, double w0, double w1) {
+    final dx = to.dx - from.dx;
+    final dy = to.dy - from.dy;
+    final len = math.sqrt(dx * dx + dy * dy);
+    if (len < .01) return;
+    final nx = -dy / len;
+    final ny = dx / len;
+    canvas.drawPath(
+      Path()
+        ..moveTo(from.dx + nx * w0 / 2, from.dy + ny * w0 / 2)
+        ..lineTo(to.dx + nx * w1 / 2, to.dy + ny * w1 / 2)
+        ..lineTo(to.dx - nx * w1 / 2, to.dy - ny * w1 / 2)
+        ..lineTo(from.dx - nx * w0 / 2, from.dy - ny * w0 / 2)
+        ..close(),
+      Paint()..color = _Palette.clothBottom,
+    );
+    canvas.drawCircle(from, w0 / 2, Paint()..color = _Palette.clothBottom);
+    canvas.drawCircle(to, w1 / 2, Paint()..color = _Palette.clothBottom);
+  }
+
+  Offset _quad(Offset a, Offset b, Offset c, double t) {
+    final u = 1 - t;
+    return Offset(
+      u * u * a.dx + 2 * u * t * b.dx + t * t * c.dx,
+      u * u * a.dy + 2 * u * t * b.dy + t * t * c.dy,
+    );
+  }
+
+  /// Hair that falls behind the shoulders, drawn before the sweater so it is
+  /// behind it rather than lying on the chest.
+  void _hairBack(Canvas canvas, StorytellerPose pose) {
+    final lean = pose.headTurn * 1.5;
+    for (final side in [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(120 + lean + side * 30, 112)
+          ..cubicTo(120 + lean + side * 56, 126, 120 + lean + side * 60, 158,
+              120 + lean + side * 54, 196)
+          ..cubicTo(120 + lean + side * 46, 200, 120 + lean + side * 34, 198,
+              120 + lean + side * 32, 190)
+          ..cubicTo(120 + lean + side * 38, 158, 120 + lean + side * 38, 130,
+              120 + lean + side * 26, 118)
+          ..close(),
+        Paint()..color = _Palette.hairDark,
+      );
+    }
   }
 
   // --------------------------------------------------------------- head ----
@@ -400,14 +466,44 @@ class _FigurePainter extends CustomPainter {
     canvas.scale(headWidth, headHeight);
     canvas.translate(-120, -102);
 
-    // hair behind the head, so the silhouette has weight
-    canvas.drawOval(
-      Rect.fromCenter(
-          center: Offset(120, feminine ? 104 : 100),
-          width: feminine ? 116 : 106,
-          height: feminine ? 138 : 118),
-      Paint()..color = _Palette.hairDark,
-    );
+    // The mass of hair behind the head. It is what makes the silhouette read
+    // before any detail does, so it is drawn first and never over the face.
+    switch (hair) {
+      case StorytellerHair.short:
+        canvas.drawOval(
+          Rect.fromCenter(center: const Offset(120, 100), width: 106, height: 118),
+          Paint()..color = _Palette.hairDark,
+        );
+      case StorytellerHair.bob:
+        canvas.drawPath(
+          Path()
+            ..moveTo(120, 40)
+            ..cubicTo(168, 40, 178, 78, 176, 118)
+            ..cubicTo(174, 140, 170, 152, 164, 160)
+            ..lineTo(150, 156)
+            ..cubicTo(158, 138, 160, 116, 156, 96)
+            ..cubicTo(146, 78, 132, 72, 120, 72)
+            ..cubicTo(108, 72, 94, 78, 84, 96)
+            ..cubicTo(80, 116, 82, 138, 90, 156)
+            ..lineTo(76, 160)
+            ..cubicTo(70, 152, 66, 140, 64, 118)
+            ..cubicTo(62, 78, 72, 40, 120, 40)
+            ..close(),
+          Paint()..color = _Palette.hairDark,
+        );
+      case StorytellerHair.long:
+        canvas.drawOval(
+          Rect.fromCenter(center: const Offset(120, 94), width: 99, height: 106),
+          Paint()..color = _Palette.hairDark,
+        );
+      case StorytellerHair.bun:
+        canvas.drawCircle(
+            const Offset(120, 38), 26, Paint()..color = _Palette.hairDark);
+        canvas.drawOval(
+          Rect.fromCenter(center: const Offset(120, 98), width: 104, height: 112),
+          Paint()..color = _Palette.hairDark,
+        );
+    }
 
     // ears
     for (final x in [77.0, 163.0]) {
@@ -415,13 +511,18 @@ class _FigurePainter extends CustomPainter {
         Rect.fromCenter(
             center: Offset(x, 107),
             width: feminine ? 10 : 12,
-            height: feminine ? 16 : 18),
+            height: feminine ? 15 : 18),
         Paint()..color = _Palette.skinBottom,
       );
     }
 
+    // The face: a little narrower through the jaw for the woman, and the
+    // same warm skin either way.
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(120, 102), width: 92, height: 100),
+      Rect.fromCenter(
+          center: const Offset(120, 102),
+          width: feminine ? 86 : 92,
+          height: feminine ? 98 : 100),
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
@@ -431,81 +532,116 @@ class _FigurePainter extends CustomPainter {
         ).createShader(const Rect.fromLTWH(74, 52, 92, 100)),
     );
 
-    final hair = Path()
-      ..moveTo(72, 106)
-      ..cubicTo(68, 62, 90, 40, 120, 40)
-      ..cubicTo(150, 40, 172, 62, 168, 106)
-      ..cubicTo(166, 92, 162, 80, 152, 74)
-      ..cubicTo(140, 67, 128, 68, 120, 69)
-      ..cubicTo(108, 70, 96, 73, 88, 80)
-      ..cubicTo(80, 87, 75, 96, 72, 106)
-      ..close();
-    canvas.drawPath(
-      hair,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_Palette.hairLight, _Palette.hairDark],
-        ).createShader(const Rect.fromLTWH(68, 40, 104, 66)),
-    );
-    if (feminine) {
-      // Long hair to the shoulder: the one clear difference from the man,
-      // kept in the same colour so it reads as the same storyteller.
-      for (final side in [-1.0, 1.0]) {
+    // The hairline: the shape of the hair over the forehead is the cue that
+    // reads first at a small size, so it is drawn after the face.
+    switch (hair) {
+      case StorytellerHair.short:
         canvas.drawPath(
           Path()
-            ..moveTo(120 + side * 40, 92)
-            ..cubicTo(120 + side * 58, 108, 120 + side * 60, 150,
-                120 + side * 52, 188)
-            ..cubicTo(120 + side * 50, 196, 120 + side * 43, 196,
-                120 + side * 44, 186)
-            ..cubicTo(120 + side * 49, 152, 120 + side * 45, 120,
-                120 + side * 33, 100)
+            ..moveTo(72, 106)
+            ..cubicTo(68, 62, 90, 40, 120, 40)
+            ..cubicTo(150, 40, 172, 62, 168, 106)
+            ..cubicTo(166, 92, 162, 80, 152, 74)
+            ..cubicTo(140, 67, 128, 68, 120, 69)
+            ..cubicTo(108, 70, 96, 73, 88, 80)
+            ..cubicTo(80, 87, 75, 96, 72, 106)
             ..close(),
-          Paint()..color = _Palette.hairDark,
+          Paint()
+            ..shader = const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [_Palette.hairLight, _Palette.hairDark],
+            ).createShader(const Rect.fromLTWH(68, 40, 104, 66)),
         );
+        for (final lock in [
+          Path()
+            ..moveTo(72, 104)
+            ..cubicTo(68, 112, 68, 124, 72, 134)
+            ..cubicTo(70, 122, 72, 110, 76, 102)
+            ..close(),
+          Path()
+            ..moveTo(168, 104)
+            ..cubicTo(172, 112, 172, 124, 168, 134)
+            ..cubicTo(170, 122, 168, 110, 164, 102)
+            ..close(),
+        ]) {
+          canvas.drawPath(lock, Paint()..color = _Palette.hairDark);
+        }
+      case StorytellerHair.bob:
+        // A soft fringe, parted a little off centre, stopping well above the
+        // brows: the face stays open.
         canvas.drawPath(
           Path()
-            ..moveTo(120 + side * 44, 104)
-            ..cubicTo(120 + side * 54, 128, 120 + side * 54, 160,
-                120 + side * 48, 190)
-            ..cubicTo(120 + side * 44, 178, 120 + side * 42, 140,
-                120 + side * 38, 112)
+            ..moveTo(74, 100)
+            ..cubicTo(72, 66, 92, 46, 122, 46)
+            ..cubicTo(150, 46, 170, 64, 166, 100)
+            ..cubicTo(160, 82, 146, 70, 128, 68)
+            ..cubicTo(112, 66, 96, 74, 88, 86)
+            ..cubicTo(82, 92, 78, 96, 74, 100)
             ..close(),
-          Paint()..color = _Palette.hairLight.withValues(alpha: .35),
+          Paint()
+            ..shader = const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [_Palette.hairLight, _Palette.hairDark],
+            ).createShader(const Rect.fromLTWH(68, 44, 104, 60)),
         );
-      }
-    } else {
-      for (final lock in [
-        Path()
-          ..moveTo(72, 104)
-          ..cubicTo(68, 112, 68, 124, 72, 134)
-          ..cubicTo(70, 122, 72, 110, 76, 102)
-          ..close(),
-        Path()
-          ..moveTo(168, 104)
-          ..cubicTo(172, 112, 172, 124, 168, 134)
-          ..cubicTo(170, 122, 168, 110, 164, 102)
-          ..close(),
-      ]) {
-        canvas.drawPath(lock, Paint()..color = _Palette.hairDark);
-      }
+      case StorytellerHair.long:
+        // Hair swept back from an open forehead: the hairline sits high and
+        // the sides of the face stay clear, so it cannot read as a beard.
+        canvas.drawPath(
+          Path()
+            ..moveTo(78, 92)
+            ..cubicTo(74, 58, 94, 42, 121, 42)
+            ..cubicTo(150, 42, 168, 60, 164, 92)
+            ..cubicTo(156, 74, 140, 64, 120, 64)
+            ..cubicTo(102, 64, 88, 74, 78, 92)
+            ..close(),
+          Paint()
+            ..shader = const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [_Palette.hairLight, _Palette.hairDark],
+            ).createShader(const Rect.fromLTWH(68, 44, 104, 60)),
+        );
+      case StorytellerHair.bun:
+        canvas.drawPath(
+          Path()
+            ..moveTo(76, 96)
+            ..cubicTo(76, 62, 96, 46, 120, 46)
+            ..cubicTo(146, 46, 166, 62, 164, 96)
+            ..cubicTo(154, 78, 140, 70, 120, 70)
+            ..cubicTo(100, 70, 88, 78, 76, 96)
+            ..close(),
+          Paint()
+            ..shader = const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [_Palette.hairLight, _Palette.hairDark],
+            ).createShader(const Rect.fromLTWH(74, 44, 92, 56)),
+        );
     }
-    canvas.drawPath(
-      Path()
-        ..moveTo(92, 62)
-        ..cubicTo(102, 52, 118, 48, 130, 51)
-        ..cubicTo(116, 53, 102, 58, 94, 66)
-        ..close(),
-      Paint()..color = _Palette.hairLight.withValues(alpha: .45),
-    );
 
     // A turn moves the face further than the head: a turn, not a slide.
     canvas.save();
     canvas.translate(pose.headTurn * 5.0, 0);
     _face(canvas, pose);
     canvas.restore();
+
+    // Small cues that carry gender at this size: a stud at the ear and the
+    // colour that comes into the cheeks.
+    if (feminine) {
+      final earringX = hair == StorytellerHair.bob ? 77.0 : 79.0;
+      canvas.drawCircle(Offset(earringX, 114),
+          1.9, Paint()..color = _Palette.rim.withValues(alpha: .8));
+      for (final side in [-1.0, 1.0]) {
+        canvas.drawOval(
+          Rect.fromCenter(
+              center: Offset(120 + side * 22, 118), width: 17, height: 11),
+          Paint()..color = const Color(0xFFC4695A).withValues(alpha: .16),
+        );
+      }
+    }
 
     canvas.restore();
   }
@@ -628,6 +764,6 @@ class _FigurePainter extends CustomPainter {
       old.frame != frame ||
       old.paragraph != paragraph ||
       old.paragraphStart != paragraphStart ||
-      old.feminine != feminine ||
+      old.hair != hair ||
       old.clock != clock;
 }
