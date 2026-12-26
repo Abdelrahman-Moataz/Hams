@@ -43,6 +43,27 @@ flutter build apk --release
 
 Without that, audio stops when the screen goes off, which is the one thing this app cannot do.
 
+## Adding a story
+
+One command does the whole job: the narration, the loudness envelope the painted mouth reads, the story entry, the clip entry in both indexes, the story page and the share text.
+
+    python3 tool/add_story.py --lang ar --title "مطر على السطوح" \
+        --text story.txt --voice karim --theme rain
+
+- `--text story.txt` is a UTF-8 file, one paragraph per block, a blank line between paragraphs. `--text -` reads the story from stdin instead.
+- `--lang` is `ar` or `en`; `--theme` is one of rain, sea, desert, home, travel, kids; `--voice` is karim, youssef, adam, salma, nour or mariam.
+- The clip is written to `/workspace/hams-pages/audio` (override with `HAMS_AUDIO_DIR`), the envelope to `assets/envelopes/`, and the entries to `assets/data/stories.json`, `assets/data/index.json` and `content/index.json`.
+- Nothing is written until the clip has been checked: it has to be at least 30 seconds and it has to contain sound. A silent or truncated narration stops the command and leaves the app untouched.
+- A recorded narration works the same way: add `--audio recording.m4a` and the file is transcoded to the app's own format instead of being generated.
+
+Narration is the one piece still missing: until the voice decision is made, `tool/add_story.py` stops and says so, and only the `--audio` path runs.
+
+### From the browser
+
+`web/admin/` is a page for the same job, published at `/Hams/admin/`. It signs in with GitHub (device flow, no secret in the page), asks GitHub to run `.github/workflows/add-story.yml`, and the workflow refuses unless the person who started it is the repository owner. The narration key lives as the repository secret `GEMINI_API_KEY`, never in the page.
+
+Before the page works, one GitHub OAuth app has to exist for it: create it under Settings → Developer settings → OAuth Apps, call it Hams admin, set its homepage to the site, leave the callback URL empty (the device flow does not use one), and put the app's client id into `CLIENT_ID` in `web/admin/index.html`. A client id is public; there is no client secret in this flow.
+
 ## Assets
 
 - `assets/data/stories.json`: 40 stories, 20 Arabic in Egyptian colloquial and 20 English, five themes, plus the shared preview paragraph.

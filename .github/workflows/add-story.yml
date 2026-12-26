@@ -1,0 +1,149 @@
+name: Add a story
+
+# One story in, everything else automatic: narration, the mouth envelope, the
+# index entries, the story page, then the site rebuilt and published - but only
+# if the audio passed its checks. Started from /admin/ on the site, or by hand
+# from the Actions tab. Only the repository owner can start it.
+#
+# Not exercised end to end yet: the add step is proven locally (a story added
+# from an existing recording, and a silent file refused), the publish step
+# mirrors what tool/build_web.sh and a manual gh-pages push do on a laptop.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: 'Language (ar or en)'
+        required: true
+        default: ar
+      title:
+        description: 'Story title'
+        required: true
+      theme:
+        description: 'Theme (rain, sea, desert, home, travel, kids)'
+        required: true
+        default: rain
+      voice:
+        description: 'Voice id (karim, youssef, adam, salma, nour, mariam)'
+        required: true
+        default: karim
+      text:
+        description: 'The story itself, a blank line between paragraphs'
+        required: true
+      audio_url:
+        description: 'Optional: a recorded narration to use instead of generating one'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: add-story
+  cancel-in-progress: false
+
+jobs:
+  add:
+    # The only admin is the owner. A dispatch from any other account stops here.
+    if: github.actor == 'Abdelrahman-Moataz'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Write the story text
+        env:
+          STORY: ${{ inputs.text }}
+        run: |
+          mkdir -p .work
+          printf '%s' "$STORY" > .work/story.txt
+
+      - name: Fetch a recorded narration, when one was given
+        if: inputs.audio_url != ''
+        env:
+          AUDIO_URL: ${{ inputs.audio_url }}
+        run: curl -fsSL "$AUDIO_URL" -o .work/recording.m4a
+
+      - name: Add the story
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORY_LANG: ${{ inputs.lang }}
+          STORY_TITLE: ${{ inputs.title }}
+          STORY_THEME: ${{ inputs.theme }}
+          STORY_VOICE: ${{ inputs.voice }}
+        run: |
+          args=(--lang "$STORY_LANG" --title "$STORY_TITLE" --theme "$STORY_THEME"
+                --voice "$STORY_VOICE" --text .work/story.txt --no-pages)
+          if [ -f .work/recording.m4a ]; then
+            args+=(--audio .work/recording.m4a)
+          fi
+          HAMS_AUDIO_DIR="$GITHUB_WORKSPACE/build/audio" python3 tool/add_story.py "${args[@]}"
+
+      - name: Keep the new clip and the story for the publish job
+        uses: actions/upload-artifact@v4
+        with:
+          name: story
+          path: |
+            build/audio/*.m4a
+            assets/data/stories.json
+            assets/data/index.json
+            content/index.json
+            assets/envelopes/*.env
+          if-no-files-found: error
+
+      - name: Commit the story
+        env:
+          STORY_TITLE: ${{ inputs.title }}
+          STORY_LANG: ${{ inputs.lang }}
+        run: |
+          git config user.name 'Abdelrahman Moataz'
+          git config user.email 'Abdelrahman-Moataz@users.noreply.github.com'
+          git add assets/data/stories.json assets/data/index.json content/index.json assets/envelopes
+          git commit -m "story: $STORY_TITLE ($STORY_LANG)"
+          git push
+
+  publish:
+    needs: add
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: story
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build the web app
+        run: |
+          flutter pub get
+          flutter build web --release --base-href /Hams/ --pwa-strategy=none
+
+      - name: Fold it into the published branch
+        run: |
+          git worktree add --detach .work/pages origin/gh-pages
+          # The clips live on the published branch, not in the source tree, so
+          # this copy never deletes them; it only adds the new one.
+          rsync -a build/web/ .work/pages/
+          mkdir -p .work/pages/audio
+          cp build/audio/*.m4a .work/pages/audio/
+          python3 tool/story_pages.py assets/data/index.json .work/pages \
+            https://abdelrahman-moataz.github.io/Hams
+          touch .work/pages/.nojekyll
+          cd .work/pages
+          git add -A
+          git config user.name 'Abdelrahman Moataz'
+          git config user.email 'Abdelrahman-Moataz@users.noreply.github.com'
+          git commit -m "web: ${{ inputs.title }}"
+          git push origin HEAD:gh-pages
