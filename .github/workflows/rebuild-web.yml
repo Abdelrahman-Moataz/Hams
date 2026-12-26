@@ -1,0 +1,50 @@
+name: Rebuild the web build
+
+# Rebuilds the published site from main without adding a story: the same
+# tool/build_web.sh a laptop runs, folded into gh-pages. Use it after a code
+# change that has to reach the site, or to repair a Pages output that was built
+# some other way.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild-web
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build the web app
+        run: bash tool/build_web.sh "$GITHUB_WORKSPACE/build/hams-pages"
+
+      - name: Fold it into the published branch
+        run: |
+          git worktree add --detach .work/pages origin/gh-pages
+          # The story clips live on the published branch, not in the source
+          # tree, so this copy never deletes them.
+          rsync -a build/hams-pages/ .work/pages/
+          # Builds made before the script bundled the ambience beds; they
+          # stream from /audio/ambience/ now, so the bundled copies must not
+          # stay behind.
+          rm -rf .work/pages/assets/assets/ambience
+          mkdir -p .work/pages/audio
+          touch .work/pages/.nojekyll
+          cd .work/pages
+          git add -A
+          git config user.name 'Abdelrahman Moataz'
+          git config user.email 'Abdelrahman-Moataz@users.noreply.github.com'
+          git commit -m "web: rebuild from main"
+          git push origin HEAD:gh-pages

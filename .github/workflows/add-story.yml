@@ -129,7 +129,7 @@ jobs:
       # the staging tree, streams the beds from /audio/ambience/ instead, and
       # writes the story pages and content/index.json into the output.
       - name: Build the web app
-        run: bash tool/build_web.sh build/hams-pages
+        run: bash tool/build_web.sh "$GITHUB_WORKSPACE/build/hams-pages"
 
       - name: Fold it into the published branch
         run: |
