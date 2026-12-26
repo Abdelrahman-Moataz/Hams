@@ -24,6 +24,7 @@ import base64
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -39,8 +40,12 @@ APP_INDEX = os.path.join(ROOT, 'content', 'index.json')
 ENVELOPES = os.path.join(ROOT, 'assets', 'envelopes')
 AUDIO = os.environ.get('HAMS_AUDIO_DIR', '/workspace/hams-pages/audio')
 SITE = 'https://abdelrahman-moataz.github.io/Hams'
-FFMPEG = '/opt/instinct/media/bin/ffmpeg'
-FFPROBE = '/opt/instinct/media/bin/ffprobe'
+def _tool(name, fallback):
+    return shutil.which(name) or fallback
+
+
+FFMPEG = os.environ.get('FFMPEG') or _tool('ffmpeg', '/opt/instinct/media/bin/ffmpeg')
+FFPROBE = os.environ.get('FFPROBE') or _tool('ffprobe', '/opt/instinct/media/bin/ffprobe')
 HOP = 0.05
 THEMES = {'rain', 'sea', 'desert', 'home', 'travel', 'kids'}
 
