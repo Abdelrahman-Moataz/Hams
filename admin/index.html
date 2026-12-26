@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>همس · إضافة حكاية</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<style>
+  :root { color-scheme: dark }
+  body { margin: 0; background: #12100f; color: #e8e1d6;
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 60px }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px }
+  p.sub { color: #a79c8c; font-size: 13.5px; margin: 0 0 24px }
+  label { display: block; font-size: 13px; color: #a79c8c; margin: 18px 0 6px }
+  input, select, textarea {
+    width: 100%; box-sizing: border-box; padding: 11px 12px; font: inherit;
+    font-size: 15px; color: #e8e1d6; background: #1a1715;
+    border: 1px solid #2a2521; border-radius: 10px; outline: none
+  }
+  input:focus, select:focus, textarea:focus { border-color: #6b5330 }
+  textarea { min-height: 220px; line-height: 1.7; resize: vertical }
+  .row { display: flex; gap: 12px }
+  .row > div { flex: 1 }
+  button {
+    margin-top: 24px; width: 100%; padding: 14px; font: inherit; font-size: 16px;
+    color: #12100f; background: #b9924f; border: 0; border-radius: 12px;
+    cursor: pointer
+  }
+  button:disabled { background: #6b5330; color: #2a2521; cursor: default }
+  .note { margin-top: 18px; font-size: 13px; line-height: 1.7; color: #a79c8c }
+  .note code { color: #d6c7a9; background: #1a1715; padding: 1px 5px; border-radius: 5px }
+  .status { margin-top: 18px; padding: 12px 14px; border-radius: 10px;
+            background: #1a1715; border: 1px solid #2a2521; font-size: 14px;
+            line-height: 1.7; display: none }
+  .status.on { display: block }
+  .status.bad { border-color: #6a2f28; color: #e0b6ae }
+  a { color: #c8a86b }
+</style>
+</head>
+<body>
+<main>
+  <h1>إضافة حكاية</h1>
+  <p class="sub">One story in, and the rest is automatic: narration, the mouth envelope, the
+    index entry, the story page. Nothing publishes unless the audio comes out right.</p>
+
+  <div id="signin">
+    <p class="note">This page only works for the owner of the repository. Sign in with GitHub,
+      and the page asks GitHub to run the add-story job for you.</p>
+    <button id="signinBtn">Sign in with GitHub</button>
+  </div>
+
+  <form id="form" hidden>
+    <div class="row">
+      <div>
+        <label for="lang">Language</label>
+        <select id="lang"><option value="ar">العربية</option><option value="en">English</option></select>
+      </div>
+      <div>
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="rain">rain</option><option value="sea">sea</option>
+          <option value="desert">desert</option><option value="home">home</option>
+          <option value="travel">travel</option><option value="kids">kids</option>
+        </select>
+      </div>
+    </div>
+    <label for="title">Title</label>
+    <input id="title" required maxlength="80">
+    <label for="voice">Voice</label>
+    <select id="voice">
+      <option value="karim">كريم · Karim</option>
+      <option value="youssef">يوسف · Youssef</option>
+      <option value="adam">آدم · Adam</option>
+      <option value="salma">سلمى · Salma</option>
+      <option value="nour">نور · Nour</option>
+      <option value="mariam">مريم · Mariam</option>
+    </select>
+    <label for="text">The story (a blank line between paragraphs)</label>
+    <textarea id="text" required></textarea>
+    <label for="audio">Or a recorded narration (optional link to an audio file)</label>
+    <input id="audio" placeholder="https://…" inputmode="url">
+    <button id="send" type="submit">Add the story</button>
+    <div class="status" id="status"></div>
+    <p class="note">The job runs on GitHub's runners and takes a few minutes. If the narration
+      or the envelope fails, nothing is committed and nothing goes live. Watch it in
+      <a id="actionsLink" href="https://github.com/Abdelrahman-Moataz/Hams/actions" target="_blank" rel="noopener">Actions</a>.</p>
+  </form>
+</main>
+
+<script>
+// Public client id of the GitHub OAuth app that owns this page. It is not a
+// secret: the device flow has no client secret, and the token it returns lives
+// in this browser only.
+const CLIENT_ID = 'Ov23li7sJBEZ9BwQiNV9'; // Hams admin, an OAuth app on the owner's account
+const OWNER = 'Abdelrahman-Moataz';
+const REPO = 'Hams';
+const WORKFLOW = 'add-story.yml';
+const KEY = 'hams.admin.token';
+
+const $ = (id) => document.getElementById(id);
+const show = (el) => el.classList.add('on');
+const status = (msg, bad) => {
+  const el = $('status');
+  el.textContent = msg;
+  el.classList.toggle('bad', !!bad);
+  show(el);
+};
+
+async function deviceFlow() {
+  if (!CLIENT_ID) {
+    status('No GitHub OAuth app is set up for this page yet. Create one (see the README), '
+      + 'put its client id in web/admin/index.html, and reload.', true);
+    return;
+  }
+  const res = await fetch('https://github.com/login/device/code', {
+    method: 'POST',
+    headers: { 'Accept': 'application/json' },
+    body: new URLSearchParams({ client_id: CLIENT_ID, scope: 'public_repo' }),
+  });
+  const code = await res.json();
+  status(`On GitHub, open github.com/login/device and enter this code: ${code.user_code}`);
+  window.open(code.verification_uri, '_blank', 'noopener');
+
+  const until = Date.now() + code.expires_in * 1000;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, (code.interval || 5) * 1000));
+    const poll = await fetch('https://github.com/login/oauth/access_token', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new URLSearchParams({
+        client_id: CLIENT_ID,
+        device_code: code.device_code,
+        grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+      }),
+    });
+    const out = await poll.json();
+    if (out.access_token) {
+      sessionStorage.setItem(KEY, out.access_token);
+      ready();
+      return;
+    }
+    if (out.error && out.error !== 'authorization_pending' && out.error !== 'slow_down') {
+      status('GitHub refused the sign-in: ' + out.error, true);
+      return;
+    }
+  }
+  status('The code expired before it was used. Try again.', true);
+}
+
+function ready() {
+  $('signin').hidden = true;
+  $('form').hidden = false;
+  status('Signed in. Fill the story and press Add.');
+}
+
+async function dispatch(event) {
+  event.preventDefault();
+  const token = sessionStorage.getItem(KEY);
+  if (!token) { status('Sign in again.', true); return; }
+  $('send').disabled = true;
+  status('Sending the story to GitHub…');
+  const inputs = {
+    lang: $('lang').value,
+    title: $('title').value.trim(),
+    theme: $('theme').value,
+    voice: $('voice').value,
+    text: $('text').value.trim(),
+    audio_url: $('audio').value.trim(),
+  };
+  const res = await fetch(
+    `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ ref: 'main', inputs }),
+    });
+  $('send').disabled = false;
+  if (res.status === 204) {
+    status('Sent. The story is being narrated and checked; it goes live in a few minutes if it passes.');
+    $('form').reset();
+  } else {
+    const body = await res.text();
+    status('GitHub refused the request (' + res.status + '). ' + body.slice(0, 300), true);
+  }
+}
+
+$('signinBtn').addEventListener('click', deviceFlow);
+$('form').addEventListener('submit', dispatch);
+if (sessionStorage.getItem(KEY)) ready();
+</script>
+</body>
+</html>
