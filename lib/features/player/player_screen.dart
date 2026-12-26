@@ -170,6 +170,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       theme: widget.story.theme,
                       story: widget.story.id,
                       child: PaintedNarrator(
+                        clipId: widget.story.clipName(voice),
                         // A woman telling gets a woman on the screen, a man a
                         // man.
                         feminine: ContentRepository.instance

@@ -40,6 +40,7 @@ flutter:
     - assets/scenes/
     - assets/storyteller/
     - assets/storyteller/mouths/
+    - assets/envelopes/
     - assets/fonts/LICENSE-DejaVu.txt
   fonts:
     - family: HamsSans

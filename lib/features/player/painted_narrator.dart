@@ -19,6 +19,7 @@ class PaintedNarrator extends StatefulWidget {
   const PaintedNarrator({
     super.key,
     required this.feminine,
+    required this.clipId,
     required this.timeline,
     required this.duration,
     required this.position,
@@ -29,6 +30,11 @@ class PaintedNarrator extends StatefulWidget {
   });
 
   final bool feminine;
+
+  /// The narration clip this face is speaking, e.g. ar-karim-01, so the mouth
+  /// can follow that clip's own loudness instead of an estimate from the text.
+  final String clipId;
+
   final NarrationTimeline timeline;
   final Duration duration;
   final Duration position;
@@ -58,6 +64,11 @@ class _PaintedNarratorState extends State<PaintedNarrator>
   final _clock = Stopwatch();
 
   final Map<String, ui.Image> _mouths = {};
+
+  /// One loudness level per 50 ms of the clip, smoothed on load. Empty when
+  /// the clip has no envelope, in which case the text timeline drives the
+  /// mouth instead.
+  List<double> _levels = const [];
   String? _requested;
   List<Color> _lids = const [];
 
@@ -127,6 +138,20 @@ class _PaintedNarratorState extends State<PaintedNarrator>
             await _decode('assets/storyteller/mouths/$who-$shape.webp');
       }
       final image = loaded['rest']!;
+      List<double> levels = const [];
+      try {
+        final data = await rootBundle.load('assets/envelopes/${widget.clipId}.env');
+        final bytes = data.buffer.asUint8List();
+        final smoothed = <double>[];
+        var acc = 0.0;
+        for (final byte in bytes) {
+          acc = acc * .6 + byte * .4;
+          smoothed.add(acc);
+        }
+        levels = smoothed;
+      } catch (_) {
+        // No envelope for this clip: the timeline estimate carries it.
+      }
       // Loaded through the engine's own asset pipeline rather than by hand:
       // rootBundle + instantiateImageCodec works on mobile but leaves the web
       // build with no image at all, and the narrator then paints nothing.
@@ -158,6 +183,7 @@ class _PaintedNarratorState extends State<PaintedNarrator>
           ..clear()
           ..addAll(loaded);
         _lids = lids;
+        _levels = levels;
       });
     } catch (error, stack) {
       debugPrint('PaintedNarrator: could not load the mouths: $error');
@@ -221,6 +247,7 @@ class _PaintedNarratorState extends State<PaintedNarrator>
       painter: _FacePainter(
         repaint: _tick,
         images: _mouths,
+        levels: _levels,
         feminine: widget.feminine,
         lids: _lids,
         timeline: widget.timeline,
@@ -266,6 +293,7 @@ class _FacePainter extends CustomPainter {
   _FacePainter({
     required Listenable repaint,
     required this.images,
+    required this.levels,
     required this.feminine,
     required this.lids,
     required this.timeline,
@@ -278,6 +306,7 @@ class _FacePainter extends CustomPainter {
   }) : super(repaint: repaint);
 
   final Map<String, ui.Image> images;
+  final List<double> levels;
   final bool feminine;
   final List<Color> lids;
   final NarrationTimeline timeline;
@@ -294,6 +323,17 @@ class _FacePainter extends CustomPainter {
   /// The mouth the narration is on, as one of the six painted shapes. The
   /// open shapes are chosen by how far the jaw is down and the round ones by
   /// how narrow the opening is, which is what the timeline already knows.
+  /// The shape the clip's own loudness is asking for. The open shapes are
+  /// varied by a cheap hash of the position so a run of stressed syllables
+  /// does not repeat one shape.
+  static String shapeFromLevel(double level, int index) {
+    if (level < 12) return 'rest';
+    final h = (index * 2654435761) % 1000 / 1000.0;
+    if (level < 32) return h < .4 ? 'F' : 'B';
+    if (level < 70) return h < .3 ? 'E' : 'C';
+    return h < .35 ? 'E' : 'D';
+  }
+
   static String shapeFor(double open, double width) {
     if (open < .08) return 'rest';
     if (open < .22) return width < .35 ? 'F' : 'B';
@@ -306,7 +346,14 @@ class _FacePainter extends CustomPainter {
   String _shown = 'rest';
   String? _leaving;
   Duration _leavingAt = Duration.zero;
-  static const _fade = Duration(milliseconds: 90);
+  Duration _shownAt = Duration.zero;
+
+  /// Speech moves the mouth about six times a second, and a quarter of those
+  /// cues are shorter than a fade. So the blend is short enough to finish
+  /// between cues, and a shape is held for a minimum beat so the mouth does
+  /// not strobe.
+  static const _fade = Duration(milliseconds: 50);
+  static const _hold = Duration(milliseconds: 110);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -314,12 +361,20 @@ class _FacePainter extends CustomPainter {
     final frame = timeline.at(at, duration);
     final open = debugMouthOpen ?? frame?.mouthOpen ?? 0;
     final width = frame?.mouthWidth ?? .5;
-    final wanted = shapeFor(open, width);
+    final String wanted;
+    if (levels.isNotEmpty) {
+      final index = at.inMilliseconds ~/ 50;
+      final level = index >= 0 && index < levels.length ? levels[index] : 0.0;
+      wanted = shapeFromLevel(level, index);
+    } else {
+      wanted = shapeFor(open, width);
+    }
     final shape = images.containsKey(wanted) ? wanted : 'rest';
-    if (shape != _shown) {
+    if (shape != _shown && at - _shownAt >= _hold) {
       _leaving = _shown;
       _shown = shape;
       _leavingAt = at;
+      _shownAt = at;
     }
     final current = images[_shown] ?? images['rest']!;
     final leaving = _leaving == null ? null : images[_leaving!];
