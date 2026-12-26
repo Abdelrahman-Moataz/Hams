@@ -114,6 +114,19 @@ void main() {
             }),
           )));
       await tester.pump(const Duration(milliseconds: 55));
+      // The narrator is a painted image now: decode it before the capture, or
+      // the frame is photographed before the picture arrives.
+      if (render != null) {
+        await tester.runAsync(() async {
+          for (final asset in [
+            'assets/storyteller/narrator-man.webp',
+            'assets/storyteller/narrator-woman.webp',
+          ]) {
+            await precacheImage(AssetImage(asset), preloadingContext!);
+          }
+        });
+        await tester.pump(const Duration(milliseconds: 16));
+      }
       expect(find.byType(StoryScene), findsOneWidget);
       expect(find.byTooltip('Scene sounds'), findsOneWidget);
       expect(find.textContaining('last warm light', findRichText: true),

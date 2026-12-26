@@ -13,7 +13,7 @@ import '../../models/story.dart';
 import '../reader/reader_screen.dart';
 import '../voices/voices_sheet.dart';
 import 'narration_timeline.dart';
-import 'storyteller.dart';
+import 'painted_narrator.dart';
 import 'story_scene.dart';
 
 class PlayerScreen extends StatefulWidget {
@@ -169,11 +169,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     StoryScene(
                       theme: widget.story.theme,
                       story: widget.story.id,
-                      child: Storyteller(
-                        talking: current && _service.isNarrating,
-                        frame: frame,
+                      child: PaintedNarrator(
                         // A woman telling gets a woman on the screen, a man a
-                        // man; the figure is the same storyteller either way.
+                        // man.
                         feminine: ContentRepository.instance
                                 .narratorById(voice)
                                 ?.gender ==
