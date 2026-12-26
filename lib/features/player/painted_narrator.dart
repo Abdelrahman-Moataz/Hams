@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -49,8 +50,6 @@ class PaintedNarrator extends StatefulWidget {
 
 class _PaintedNarratorState extends State<PaintedNarrator>
     with SingleTickerProviderStateMixin {
-  static const _manAsset = 'assets/storyteller/narrator-man.webp';
-  static const _womanAsset = 'assets/storyteller/narrator-woman.webp';
 
   /// Bumped on every frame so the painter alone repaints: the scene, the text
   /// and the controls do not.
@@ -58,9 +57,12 @@ class _PaintedNarratorState extends State<PaintedNarrator>
   late final Ticker _ticker;
   final _clock = Stopwatch();
 
-  ui.Image? _image;
+  final Map<String, ui.Image> _mouths = {};
   String? _requested;
   List<Color> _lids = const [];
+
+  /// The six painted mouths, in the order the narration moves through them.
+  static const _shapes = ['rest', 'B', 'C', 'D', 'E', 'F'];
 
   /// The last position the player reported, and when it reported it. Between
   /// reports the position is extrapolated, because on the web build the
@@ -108,28 +110,77 @@ class _PaintedNarratorState extends State<PaintedNarrator>
   void dispose() {
     _ticker.dispose();
     _tick.dispose();
-    _image?.dispose();
+    for (final image in _mouths.values) {
+      image.dispose();
+    }
     super.dispose();
   }
 
   Future<void> _load() async {
-    final asset = widget.feminine ? _womanAsset : _manAsset;
-    if (_requested == asset) return;
-    _requested = asset;
-    final bytes = await rootBundle.load(asset);
-    final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
-    final frame = await codec.getNextFrame();
-    final image = frame.image;
-    final lids = await _sampleLids(image, _Face.of(widget.feminine));
-    if (!mounted || _requested != asset) {
-      image.dispose();
-      return;
+    final who = widget.feminine ? 'woman' : 'man';
+    if (_requested == who) return;
+    _requested = who;
+    try {
+      final loaded = <String, ui.Image>{};
+      for (final shape in _shapes) {
+        loaded[shape] =
+            await _decode('assets/storyteller/mouths/$who-$shape.webp');
+      }
+      final image = loaded['rest']!;
+      // Loaded through the engine's own asset pipeline rather than by hand:
+      // rootBundle + instantiateImageCodec works on mobile but leaves the web
+      // build with no image at all, and the narrator then paints nothing.
+      if (!mounted || _requested != who) {
+        for (final i in loaded.values) {
+          i.dispose();
+        }
+        return;
+      }
+      // The lids are a nicety; the painting must show even if sampling fails.
+      List<Color> lids = const [];
+      try {
+        lids = await _sampleLids(image, _Face.of(widget.feminine));
+      } catch (error, stack) {
+        debugPrint('PaintedNarrator: lid sampling failed: $error');
+        debugPrintStack(stackTrace: stack);
+      }
+      if (!mounted || _requested != who) {
+        for (final i in loaded.values) {
+          i.dispose();
+        }
+        return;
+      }
+      setState(() {
+        for (final i in _mouths.values) {
+          i.dispose();
+        }
+        _mouths
+          ..clear()
+          ..addAll(loaded);
+        _lids = lids;
+      });
+    } catch (error, stack) {
+      debugPrint('PaintedNarrator: could not load the mouths: $error');
+      debugPrintStack(stackTrace: stack);
     }
-    setState(() {
-      _image?.dispose();
-      _image = image;
-      _lids = lids;
-    });
+  }
+
+  Future<ui.Image> _decode(String asset) {
+    final completer = Completer<ui.Image>();
+    final resolved = AssetImage(asset).resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (info, _) {
+        if (!completer.isCompleted) completer.complete(info.image.clone());
+        resolved.removeListener(listener);
+      },
+      onError: (error, stack) {
+        if (!completer.isCompleted) completer.completeError(error, stack);
+        resolved.removeListener(listener);
+      },
+    );
+    resolved.addListener(listener);
+    return completer.future;
   }
 
   /// The colour of the skin around each eye, sampled on the rim just outside
@@ -165,12 +216,11 @@ class _PaintedNarratorState extends State<PaintedNarrator>
 
   @override
   Widget build(BuildContext context) {
-    final image = _image;
-    if (image == null) return const SizedBox.expand();
+    if (_mouths.isEmpty) return const SizedBox.expand();
     return CustomPaint(
       painter: _FacePainter(
         repaint: _tick,
-        image: image,
+        images: _mouths,
         feminine: widget.feminine,
         lids: _lids,
         timeline: widget.timeline,
@@ -215,7 +265,7 @@ class _Face {
 class _FacePainter extends CustomPainter {
   _FacePainter({
     required Listenable repaint,
-    required this.image,
+    required this.images,
     required this.feminine,
     required this.lids,
     required this.timeline,
@@ -227,7 +277,7 @@ class _FacePainter extends CustomPainter {
     this.debugBlink,
   }) : super(repaint: repaint);
 
-  final ui.Image image;
+  final Map<String, ui.Image> images;
   final bool feminine;
   final List<Color> lids;
   final NarrationTimeline timeline;
@@ -241,25 +291,66 @@ class _FacePainter extends CustomPainter {
   final double? debugMouthOpen;
   final double? debugBlink;
 
+  /// The mouth the narration is on, as one of the six painted shapes. The
+  /// open shapes are chosen by how far the jaw is down and the round ones by
+  /// how narrow the opening is, which is what the timeline already knows.
+  static String shapeFor(double open, double width) {
+    if (open < .08) return 'rest';
+    if (open < .22) return width < .35 ? 'F' : 'B';
+    if (open < .5) return width < .4 ? 'E' : 'C';
+    return 'D';
+  }
+
+  // The crossfade: the last shape and when it started, so a change of mouth
+  // is a short blend rather than a snap.
+  String _shown = 'rest';
+  String? _leaving;
+  Duration _leavingAt = Duration.zero;
+  static const _fade = Duration(milliseconds: 90);
+
   @override
   void paint(Canvas canvas, Size size) {
-    final iw = image.width.toDouble();
-    final ih = image.height.toDouble();
+    final at = position();
+    final frame = timeline.at(at, duration);
+    final open = debugMouthOpen ?? frame?.mouthOpen ?? 0;
+    final width = frame?.mouthWidth ?? .5;
+    final wanted = shapeFor(open, width);
+    final shape = images.containsKey(wanted) ? wanted : 'rest';
+    if (shape != _shown) {
+      _leaving = _shown;
+      _shown = shape;
+      _leavingAt = at;
+    }
+    final current = images[_shown] ?? images['rest']!;
+    final leaving = _leaving == null ? null : images[_leaving!];
+    final mix = leaving == null
+        ? 1.0
+        : ((at - _leavingAt).inMilliseconds / _fade.inMilliseconds)
+            .clamp(0.0, 1.0);
+
+    final iw = current.width.toDouble();
+    final ih = current.height.toDouble();
     final fitted = applyBoxFit(BoxFit.cover, Size(iw, ih), size);
     final box =
         Alignment.center.inscribe(fitted.destination, Offset.zero & size);
     final scale = box.width / iw;
 
-    canvas.drawImageRect(image, Rect.fromLTWH(0, 0, iw, ih), box,
-        Paint()..filterQuality = FilterQuality.medium);
+    if (leaving != null && mix < 1) {
+      canvas.drawImageRect(leaving, Rect.fromLTWH(0, 0, iw, ih), box,
+          Paint()..filterQuality = FilterQuality.medium);
+    }
+    canvas.drawImageRect(
+        current,
+        Rect.fromLTWH(0, 0, iw, ih),
+        box,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..color = Color.fromARGB((255 * mix).round(), 255, 255, 255));
 
     final face = _Face.of(feminine);
-    final at = position();
     final seconds = at.inMicroseconds / 1000000;
     _paintLampLight(canvas, seconds, box, scale, size);
 
-    final frame = timeline.at(at, duration);
-    final mouth = debugMouthOpen ?? frame?.mouthOpen ?? 0;
     final blink = debugBlink ?? _blinkAt(seconds);
 
     if (blink > .02) {
@@ -267,9 +358,6 @@ class _FacePainter extends CustomPainter {
           box, scale);
       _paintBlink(canvas, face.rightEye, lids.length < 2 ? null : lids[1],
           blink, box, scale);
-    }
-    if (animateMouth && mouth > .06) {
-      _paintMouth(canvas, face, mouth, box, scale);
     }
   }
 
@@ -388,36 +476,9 @@ class _FacePainter extends CustomPainter {
               MaskFilter.blur(BlurStyle.normal, math.max(.5, 1.1 * scale)));
   }
 
-  /// The mouth is a small warm opening on the painted lips, not a black hole.
-  void _paintMouth(Canvas canvas, _Face face, double open, Rect box,
-      double scale) {
-    final amount = open.clamp(0.0, 1.0);
-    final mouth = face.mouth;
-    final halfWidth = face.mouthWidth;
-    final halfHeight = .8 + (face.mouthHeight - .8) * amount;
-    final centre = Offset(mouth.dx, mouth.dy - 1 + halfHeight * .25);
-    final shape = _toWidget(
-        Rect.fromCenter(
-            center: centre, width: halfWidth * 2, height: halfHeight * 2),
-        box,
-        scale);
-    canvas.save();
-    canvas.translate(shape.center.dx, shape.center.dy);
-    // The painted smile rises toward his left; the opening follows it.
-    canvas.rotate(face.tilt);
-    canvas.translate(-shape.center.dx, -shape.center.dy);
-    canvas.drawOval(
-        shape,
-        Paint()
-          ..color = face.mouthColour
-          ..maskFilter =
-              MaskFilter.blur(BlurStyle.normal, math.max(.5, .9 * scale)));
-    canvas.restore();
-  }
-
   @override
   bool shouldRepaint(_FacePainter old) =>
-      old.image != image ||
+      old.images != images ||
       old.feminine != feminine ||
       old.lids != lids ||
       old.timeline != timeline ||
