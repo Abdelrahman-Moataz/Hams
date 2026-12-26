@@ -122,8 +122,8 @@ class _Palette {
   static const brow = Color(0xFF6B4A3C);
   static const nose = Color(0xFFA9765C);
   static const mouth = Color(0xFF7C4A3D);
-  static const mouthOpen = Color(0xFF6E3C32);
-  static const mouthOpenLight = Color(0xFF8A4E42);
+  static const mouthOpen = Color(0xFF8A4B3B);
+  static const mouthOpenLight = Color(0xFFB06A55);
   static const rim = Color(0xFFFFC48A);
 }
 
@@ -629,6 +629,40 @@ class _FigurePainter extends CustomPainter {
         ).createShader(const Rect.fromLTWH(74, 52, 92, 100)),
     );
 
+    // The lamp is on one side of every room, so it is on one side of the face
+    // too: warm light down the near cheek, a soft shadow on the far one, and
+    // roundness in the cheeks, so the face is a face and not a flat mask.
+    canvas.save();
+    canvas.clipPath(Path()
+      ..addOval(Rect.fromCenter(
+          center: const Offset(120, 102),
+          width: feminine ? 86 : 92,
+          height: feminine ? 98 : 100)));
+    canvas.drawCircle(
+      const Offset(152, 94),
+      54,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0x3CFFC48A), Color(0x00FFC48A)],
+        ).createShader(const Rect.fromLTWH(98, 40, 108, 108)),
+    );
+    canvas.drawCircle(
+      const Offset(94, 118),
+      34,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0x26000000), Color(0x00000000)],
+        ).createShader(const Rect.fromLTWH(60, 84, 68, 68)),
+    );
+    for (final cx in [106.0, 134.0]) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(cx, 117), width: 20, height: 12),
+        Paint()..color = const Color(0xFFC4695A)
+            .withValues(alpha: feminine ? .12 : .06),
+      );
+    }
+    canvas.restore();
+
     // The hairline: the shape of the hair over the forehead is the cue that
     // reads first at a small size, so it is drawn after the face.
     switch (hair) {
@@ -730,7 +764,7 @@ class _FigurePainter extends CustomPainter {
 
   void _face(Canvas canvas, StorytellerPose pose) {
     final open = pose.eyes;
-    final browY = 88 - pose.browLift * 5.0;
+    final browY = 91 - pose.browLift * 3.6;
 
     final browPaint = Paint()
       ..color = _Palette.brow.withValues(alpha: .35 + .06 * open)
@@ -740,28 +774,58 @@ class _FigurePainter extends CustomPainter {
     canvas.drawPath(
       Path()
         ..moveTo(96, browY)
-        ..quadraticBezierTo(104, browY - 4 - 2 * open, 112, browY - open),
+        ..quadraticBezierTo(104, browY - 2.2 - 1.4 * open, 112, browY - open * .8),
       browPaint,
     );
     canvas.drawPath(
       Path()
-        ..moveTo(128, browY - open)
-        ..quadraticBezierTo(136, browY - 4 - 2 * open, 144, browY),
+        ..moveTo(128, browY - open * .8)
+        ..quadraticBezierTo(136, browY - 2.2 - 1.4 * open, 144, browY),
       browPaint,
     );
 
-    // Resting: a soft line. Awake: it opens into an almond, and a blink
-    // closes it again without ever showing a wide eye.
+    // An eye, not a hole. The opening is small, the white is warm rather than
+    // white, the iris is smaller than the opening and sits to one side as if
+    // it is looking at something, and the lamp is a small light inside it.
+    // Above it a lid line, which is what tells the eye it can close.
     for (final dx in [-11.0, 11.0]) {
       final cx = 120 + dx;
-      final lid = 101 + 2.2 * (1 - open);
+      final lid = 101 + 1.6 * (1 - open);
+      final h = 1.0 + 4.4 * open;
+      const w = 7.2;
+      final opening = Path()
+        ..moveTo(cx - w, lid)
+        ..quadraticBezierTo(cx, lid - h * 1.15, cx + w, lid)
+        ..quadraticBezierTo(cx, lid + h * .80, cx - w, lid)
+        ..close();
+      canvas.save();
+      canvas.clipPath(opening);
+      canvas.drawRect(
+        Rect.fromCenter(center: Offset(cx, lid), width: w * 2.4, height: h * 4),
+        Paint()..color = const Color(0xFFEFDCCC),
+      );
+      final iris = math.min(h * .92, 2.9);
+      canvas.drawCircle(Offset(cx + 1.1, lid - h * .06), iris,
+          Paint()..color = const Color(0xFF4E3327));
+      canvas.drawCircle(Offset(cx + 2.0, lid - h * .34), iris * .34,
+          Paint()..color = const Color(0xFFFFE8C6).withValues(alpha: .95));
+      canvas.restore();
+      canvas.drawPath(
+        opening,
+        Paint()
+          ..color = _Palette.feature.withValues(alpha: .55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1,
+      );
       canvas.drawPath(
         Path()
-          ..moveTo(cx - 7.5, lid)
-          ..quadraticBezierTo(cx, lid - 5.4 * open - .8, cx + 7.5, lid)
-          ..quadraticBezierTo(cx, lid + 3.0 * open + .8, cx - 7.5, lid)
-          ..close(),
-        Paint()..color = _Palette.feature,
+          ..moveTo(cx - w, lid)
+          ..quadraticBezierTo(cx, lid - h * 1.35, cx + w, lid),
+        Paint()
+          ..color = _Palette.feature.withValues(alpha: .9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.7
+          ..strokeCap = StrokeCap.round,
       );
     }
 
@@ -798,8 +862,8 @@ class _FigurePainter extends CustomPainter {
       // Lips together, with the lower lip catching a little light.
       canvas.drawPath(
         Path()
-          ..moveTo(112, 130)
-          ..quadraticBezierTo(120, 132.4, 128, 130),
+          ..moveTo(112.4, 129.4)
+          ..quadraticBezierTo(120, 133.8, 127.6, 129.4),
         lip,
       );
       canvas.drawPath(
@@ -819,7 +883,7 @@ class _FigurePainter extends CustomPainter {
     switch (shape) {
       case 1:
         // Rounded: a small purse, taller than it is wide.
-        final r = 2.2 + 2.6 * pose.mouthOpen;
+        final r = 1.9 + 1.7 * pose.mouthOpen;
         canvas.drawOval(
           Rect.fromCenter(center: const Offset(120, 131), width: r * 1.7, height: r * 2.1),
           Paint()..color = _Palette.mouthOpen,
@@ -833,8 +897,8 @@ class _FigurePainter extends CustomPainter {
         );
       case 2:
         // Wide: the open a, with the dark inside and a hint of the tongue.
-        final h = 2.4 + 5.6 * pose.mouthOpen;
-        final w = 9.5 + 4.5 * pose.mouthWidth;
+        final h = 1.7 + 3.0 * pose.mouthOpen;
+        final w = 8.4 + 3.0 * pose.mouthWidth;
         final rect = Rect.fromCenter(
             center: const Offset(120, 131), width: w, height: h);
         canvas.drawOval(rect, Paint()..color = _Palette.mouthOpen);
@@ -854,7 +918,7 @@ class _FigurePainter extends CustomPainter {
         );
       case 3:
         // Narrow and wide: the e and i shapes, with the teeth just showing.
-        final h = 1.6 + 2.6 * pose.mouthOpen;
+        final h = 1.3 + 1.8 * pose.mouthOpen;
         final w = 10.5 + 3.0 * pose.mouthWidth;
         final rect = Rect.fromCenter(
             center: const Offset(120, 130.6), width: w, height: h);
@@ -872,8 +936,8 @@ class _FigurePainter extends CustomPainter {
         );
       default:
         // Between shapes: the general open mouth.
-        final ry = .7 + 6.0 * pose.mouthOpen;
-        final rx = 3.6 + 5.4 * pose.mouthWidth;
+        final ry = .6 + 3.2 * pose.mouthOpen;
+        final rx = 3.2 + 3.4 * pose.mouthWidth;
         final rect = Rect.fromCenter(
             center: const Offset(120, 131), width: rx * 2, height: ry * 2);
         canvas.drawOval(rect, Paint()..color = _Palette.mouthOpen);
