@@ -62,12 +62,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.view.physicalSize = const Size(720, 360);
     final key = GlobalKey();
-    const hairs = [
-      StorytellerHair.short,
-      StorytellerHair.bob,
-      StorytellerHair.long,
-      StorytellerHair.bun,
-    ];
+    const hairs = [StorytellerHair.short, StorytellerHair.bun];
     await tester.pumpWidget(Directionality(
       textDirection: TextDirection.ltr,
       child: RepaintBoundary(
@@ -148,7 +143,7 @@ void main() {
                       child: Storyteller(
                         talking: true,
                         frame: speaking(),
-                        hair: StorytellerHair.bob,
+                        hair: StorytellerHair.bun,
                       ),
                     ),
                   ),
@@ -195,7 +190,7 @@ void main() {
                     child: Storyteller(
                       talking: true,
                       frame: speaking(),
-                      hair: StorytellerHair.bob,
+                      hair: StorytellerHair.bun,
                     ),
                   ),
                 ),
