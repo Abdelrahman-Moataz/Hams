@@ -67,7 +67,7 @@ void main() {
     for (var i = 0; i < 13; i++) {
       await tester.pump(const Duration(milliseconds: 70));
     }
-    expect(bed.assets, ['assets/ambience/rain.ogg']);
+    expect(bed.assets, ['assets/ambience/rain.m4a']);
     expect(bed.looping, LoopMode.one);
     expect(bed.starts, 1);
     expect(bed.levels.last, closeTo(.06, .0001));
@@ -116,7 +116,7 @@ void main() {
     final mix = AmbientMixer(player: bed);
     mix.update(theme: 'travel', narrating: true, narrationGain: 1);
     await tester.pump();
-    expect(bed.assets, ['assets/ambience/travel.ogg']);
+    expect(bed.assets, ['assets/ambience/travel.m4a']);
     mix.update(theme: 'travel', narrating: false, narrationGain: 1);
     bed.loadGate!.complete(const Duration(seconds: 30));
     await tester.pump();

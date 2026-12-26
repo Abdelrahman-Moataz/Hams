@@ -30,7 +30,7 @@ class ContentRepository {
   static final ContentRepository instance = ContentRepository._();
 
   static const remoteIndexUrl =
-      'https://raw.githubusercontent.com/Abdelrahman-Moataz/Hams/main/content/index.json';
+      'https://abdelrahman-moataz.github.io/Hams/content/index.json';
 
   Map<String, List<Story>> _stories = {};
   List<StoryTheme> _themes = [];

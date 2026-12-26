@@ -108,12 +108,14 @@ class AmbientMixer extends ChangeNotifier {
           if (_bed.playing) await _bed.stop();
           await _gain(0);
           if (kIsWeb) {
+            // Streamed from the site next to the narration clips. Release
+            // assets and raw.githubusercontent serve audio as a download
+            // (octet-stream, attachment, nosniff), which iOS will not play.
             await _bed.setAudioSource(AudioSource.uri(Uri.parse(
-              'https://raw.githubusercontent.com/Abdelrahman-Moataz/Hams/'
-              '4d0e2236a60799547d7d13251a5ef4209511efe2/assets/ambience/$theme.ogg',
+              'https://abdelrahman-moataz.github.io/Hams/audio/ambience/$theme.m4a',
             )));
           } else {
-            await _bed.setAsset('assets/ambience/$theme.ogg');
+            await _bed.setAsset('assets/ambience/$theme.m4a');
           }
           await _bed.setLoopMode(LoopMode.one);
           _loadedTheme = theme;

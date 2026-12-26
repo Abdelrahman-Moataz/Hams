@@ -20,10 +20,18 @@ if [ -n "${HAMS_AUDIO_DIR:-}" ]; then
   mkdir -p build/web/audio
   cp "$HAMS_AUDIO_DIR"/*.m4a build/web/audio/
 fi
-if find build/web -type f \( -iname '*.ogg' -o -iname '*.mp3' -o -iname '*.wav' -o -iname '*.m4a' \) | grep -q .; then
+# The ambience loops stream from the site too, at /audio/ambience/.
+mkdir -p build/web/audio/ambience
+cp "$root"/assets/ambience/*.m4a build/web/audio/ambience/
+# Nothing under web/ may bundle audio: it all streams from /audio/.
+if find build/web -type f \( -iname '*.ogg' -o -iname '*.mp3' -o -iname '*.wav' -o -iname '*.m4a' \) -not -path 'build/web/audio/*' | grep -q .; then
   echo 'Unexpected bundled web audio' >&2; exit 1
 fi
 mkdir -p "$out"
 cp -r build/web/. "$out/"
 python3 tool/story_pages.py assets/data/index.json "$out" https://abdelrahman-moataz.github.io/Hams
+# The remote story index is served from the site as well, so the web build
+# never reaches raw.githubusercontent at runtime.
+mkdir -p "$out/content"
+cp "$root/content/index.json" "$out/content/index.json"
 touch "$out/.nojekyll"
