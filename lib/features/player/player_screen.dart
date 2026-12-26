@@ -176,6 +176,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                 .narratorById(voice)
                                 ?.gender ==
                             'female',
+                        timeline: _timeline,
+                        duration: duration,
+                        position: position,
+                        playing: current && _service.isPlaying,
                       ),
                     ),
                     const SizedBox(height: 10),
