@@ -121,6 +121,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('three rain stories, painting size', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.physicalSize = const Size(1460, 290);
+    final key = GlobalKey();
+    const ids = ['ar-01', 'ar-02', 'ar-03'];
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: const Color(0xFF0D1017),
+        child: RepaintBoundary(
+          key: key,
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final id in ids)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: SizedBox(
+                    width: 480,
+                    child: StoryScene(
+                      theme: 'rain',
+                      story: id,
+                      child: Storyteller(
+                        talking: true,
+                        frame: speaking(),
+                        hair: StorytellerHair.bob,
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 1600));
+    await capture(tester, key, 'three-rain', ratio: 2);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('six stories, six places', (tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

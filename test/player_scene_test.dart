@@ -22,10 +22,11 @@ void main() {
       paragraphs: [
         'The rain traced small lines on the window. From the quiet room, she looked down at the last warm light across the street.',
       ]);
-  test('every story composes its own painted scene, and keeps it', () {
+  test('every story composes its own room, and keeps it', () {
     final ids = ['ar-01', 'ar-02', 'ar-03', 'ar-04', 'ar-05', 'en-01'];
     String key(SceneComposition c) => '${c.seed}/${c.pick(1, 6)}/${c.moon}/'
-        '${c.stars}/${c.clouds}/${c.horizon}/${c.lightSide > 0}';
+        '${c.stars}/${c.clouds}/${c.view}/${c.lampSide > 0}/'
+        '${c.windowLeft}/${c.prop}';
     final keys = ids.map((id) => key(SceneComposition.of(id, 'rain'))).toSet();
     expect(keys.length, ids.length);
     expect(key(SceneComposition.of('ar-02', 'rain')),
@@ -33,12 +34,14 @@ void main() {
     for (final id in ids) {
       final c = SceneComposition.of(id, 'desert');
       expect(c.moon, inInclusiveRange(0, 3));
-      expect(c.stars, inInclusiveRange(14, 44));
+      expect(c.stars, inInclusiveRange(16, 42));
       expect(c.clouds, inInclusiveRange(0, 2));
-      expect(c.horizon, inInclusiveRange(0, 2));
-      expect(c.horizonY, inInclusiveRange(.5, .62));
+      expect(c.view, inInclusiveRange(0, 2));
+      expect(c.windowWidth, inInclusiveRange(.3, .5));
+      expect(c.prop, inInclusiveRange(0, 3));
+      expect(c.night.length, 3);
     }
-    // The theme still decides what kind of place it is.
+    // The theme still decides what kind of place it looks onto.
     expect(SceneComposition.of('ar-01', 'sea').theme, 'sea');
     expect(SceneComposition.of('ar-01', 'travel').theme, 'travel');
   });
