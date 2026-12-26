@@ -87,6 +87,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('five mouth shapes', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.physicalSize = const Size(820, 170);
+    final key = GlobalKey();
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: RepaintBoundary(
+        key: key,
+        child: ColoredBox(
+          color: const Color(0xFF101925),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            for (final v in [0, 1, 2, 3, 4])
+              SizedBox.square(
+                dimension: 164,
+                child: Storyteller(
+                  talking: true,
+                  frame: NarrationFrame(0, 0, 1,
+                      v == 0 ? .02 : (v == 1 ? .58 : (v == 2 ? .92 : .46)),
+                      v == 1 ? .43 : (v == 3 ? .89 : .67), 1, 0, v),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 900));
+    await capture(tester, key, 'mouths', ratio: 3);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('one phrase, six moments', (tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

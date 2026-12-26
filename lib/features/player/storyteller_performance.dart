@@ -26,6 +26,7 @@ class StorytellerPose {
     this.handSide = 1,
     this.wrist = 0,
     this.restHand = .5,
+    this.fingerCurl = .5,
   });
 
   /// Chest rise, 0 empty to 1 full.
@@ -81,6 +82,9 @@ class StorytellerPose {
   /// The hand resting on the table, 0 to 1 with the breath.
   final double restHand;
 
+  /// How curled the fingers are: 0 open and telling, 1 relaxed on the table.
+  final double fingerCurl;
+
   @override
   String toString() => 'StorytellerPose(breathe: $breathe, sway: $sway, '
       'lean: $lean, headTilt: $headTilt, headTurn: $headTurn, nod: $nod, '
@@ -127,6 +131,7 @@ class StorytellerPerformance {
     var gestureSide = 1.0;
     var elbow = 0.0;
     var hand = 0.0;
+    var wristExtra = 0.0;
 
     if (talking) {
       // Words carry the chin; the head drifts a little on its own.
@@ -142,19 +147,30 @@ class StorytellerPerformance {
       final index = (sinceParagraph / phrase).floor();
       final local = sinceParagraph - index * phrase;
       final seed = _seed(paragraph * 13 + index);
-      final rise = .50 + .35 * seed;
-      final hold = .65 + .75 * seed;
-      final envelope = _envelope(local, .55, rise, hold, .95);
+      // Four kinds of gesture, and which one a phrase gets comes from the
+      // phrase itself, so the telling does not repeat one movement: an open
+      // hand that stays up, a small beat near the table, a sweep across the
+      // body, and a short tap. Each has its own height, length and travel.
+      final kind = (seed * 4).floor().clamp(0, 3);
+      final amp = const [1.0, .58, .82, .40][kind];
+      final rise = const [.72, .30, .48, .22][kind] + .22 * seed;
+      final hold = const [1.15, .30, .80, .18][kind] + .45 * seed;
+      final fall = const [1.10, .55, .85, .35][kind];
+      final envelope = _envelope(local, .55, rise, hold, fall);
       // Each joint a little later than the one before it: shoulder, elbow,
       // hand. About 120 ms apart, which is what makes the arm read as an arm.
-      elbow = _envelope(local - .12, .55, rise, hold, .95);
-      hand = _envelope(local - .20, .55, rise, hold, .95);
+      elbow = _envelope(local - .12, .55, rise, hold, fall);
+      hand = _envelope(local - .20, .55, rise, hold, fall);
       if (envelope > 0) {
-        gesture = envelope * (.70 + .30 * seed);
+        gesture = envelope * amp * (.86 + .14 * seed);
         gestureSide = (paragraph + index).isOdd ? -1.0 : 1.0;
-        lean += .55 * envelope;
-        headTurn += gestureSide * .55 * envelope;
-        headTilt += .22 * envelope;
+        lean += (kind == 2 ? .30 : .55) * envelope * amp;
+        headTurn += gestureSide * (kind == 2 ? .80 : .55) * envelope * amp;
+        headTilt += .22 * envelope * amp;
+        // The sweep carries the hand sideways as well as up.
+        if (kind == 2) {
+          wristExtra = .30 * math.sin(local * 2.1) * envelope;
+        }
       }
     } else {
       // Resting: the chin settles, the head drifts, nothing is asked of it.
@@ -185,7 +201,8 @@ class StorytellerPerformance {
     // not all in the body. When nothing is being told it rests on the table.
     final handLift = talking ? hand : 0.0;
     final elbowLift = talking ? elbow : 0.0;
-    final wrist = handLift > .02 ? math.sin(clock * 2.2) * .5 * handLift : 0.0;
+    final wrist = (handLift > .02 ? math.sin(clock * 2.2) * .5 * handLift : 0.0) +
+        wristExtra;
     final restHand = talking ? .35 + .65 * breathe : .30 + .70 * breathe;
 
     return StorytellerPose(
@@ -206,6 +223,7 @@ class StorytellerPerformance {
       handSide: gestureSide,
       wrist: wrist,
       restHand: restHand,
+      fingerCurl: .62 - .50 * handLift,
     );
   }
 

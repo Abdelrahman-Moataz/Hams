@@ -195,112 +195,142 @@ class _FigurePainter extends CustomPainter {
   // --------------------------------------------------------------- body ----
 
   void _neck(Canvas canvas) {
+    final w = feminine ? 9.6 : 10.4;
+    // A neck is a column, not a wedge: parallel sides, then the trapezius.
     canvas.drawPath(
       Path()
-        ..moveTo(feminine ? 110 : 108, 112)
-        ..lineTo(feminine ? 130 : 132, 112)
-        ..lineTo(feminine ? 133 : 134, 144)
-        ..quadraticBezierTo(120, feminine ? 150 : 152, feminine ? 107 : 106, 144)
+        ..moveTo(120 - w, 108)
+        ..lineTo(120 + w, 108)
+        ..lineTo(120 + w + 1, 148)
+        ..lineTo(120 - w - 1, 148)
         ..close(),
       Paint()..color = _Palette.neck,
     );
     // The jaw's shadow keeps the head from floating off the neck.
     canvas.drawPath(
       Path()
-        ..moveTo(106, 112)
-        ..quadraticBezierTo(120, 134, 134, 112)
+        ..moveTo(120 - w, 108)
+        ..quadraticBezierTo(120, 132, 120 + w, 108)
         ..close(),
       Paint()..color = const Color(0x33000000),
     );
+    // Sternocleidomastoid: two soft lines, the reason a neck reads as a neck.
+    for (final side in [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(120 + side * (w - 2), 114)
+          ..quadraticBezierTo(120 + side * (w + 1), 132, 120 + side * 13, 146),
+        Paint()
+          ..color = const Color(0x22000000)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6,
+      );
+    }
   }
 
   void _torso(Canvas canvas, StorytellerPose pose) {
-    final breath = 1.6 * pose.breathe;
-    // A gesture lifts the shoulder that leads it: a shrug, not a wave.
-    final left = breath + 6.0 * pose.gesture * (pose.gestureSide < 0 ? 1 : 0);
-    final right = breath + 6.0 * pose.gesture * (pose.gestureSide > 0 ? 1 : 0);
-    final cloth = Path()
-      ..moveTo(66, 250)
-      ..cubicTo(58, 212, 52, 188, 55, 172 - left)
-      ..cubicTo(58, 157 - left, 74, 147 - left, 92, 143 - left)
-      ..cubicTo(102, 141 - left, 108, 140 - left, 112, 140 - left)
-      ..lineTo(128, 140 - right)
-      ..cubicTo(132, 140 - right, 138, 141 - right, 148, 143 - right)
-      ..cubicTo(166, 147 - right, 182, 157 - right, 185, 172 - right)
-      ..cubicTo(188, 188, 182, 212, 174, 250)
+    final breath = 1.4 * pose.breathe;
+    final lead = pose.gesture * 5.5;
+    final leftLift = breath + (pose.gestureSide < 0 ? lead : 0);
+    final rightLift = breath + (pose.gestureSide > 0 ? lead : 0);
+
+    // One silhouette, from shoulder to shoulder and down both arms: the
+    // shoulders sit a head below the chin and a little under two head-widths
+    // apart, and the arms are the sides of the body rather than slabs beside
+    // it. The chest is separated from them by shadow, not by a gap.
+    final body = Path()
+      ..moveTo(64, 250)
+      ..cubicTo(57, 214, 57, 182, 63, 169 - leftLift)
+      ..cubicTo(71, 157 - leftLift, 86, 151 - leftLift, 103, 150 - leftLift)
+      ..cubicTo(112, 149 - breath, 128, 149 - breath, 137, 150 - rightLift)
+      ..cubicTo(154, 151 - rightLift, 169, 157 - rightLift, 177, 169 - rightLift)
+      ..cubicTo(183, 182, 183, 214, 176, 250)
       ..close();
     canvas.drawPath(
-      cloth,
+      body,
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [_Palette.clothTop, _Palette.clothBottom],
-        ).createShader(const Rect.fromLTWH(55, 140, 130, 110)),
+        ).createShader(const Rect.fromLTWH(50, 148, 140, 102)),
     );
 
-    // The garment's edge runs along the shoulders, so the chest is not a
-    // single flat shape.
-    canvas.drawPath(
-      Path()
-        ..moveTo(58, 170 - left)
-        ..cubicTo(62, 155 - left, 76, 146 - left, 93, 142 - left)
-        ..cubicTo(102, 140 - left, 108, 139 - left, 112, 139 - left)
-        ..lineTo(128, 139 - right)
-        ..cubicTo(132, 139 - right, 138, 140 - right, 147, 142 - right)
-        ..cubicTo(164, 146 - right, 178, 155 - right, 182, 170 - right),
-      Paint()
-        ..color = _Palette.clothSeam.withValues(alpha: .55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.6
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // The collar opening, then the fold where the cloth crosses over.
-    canvas.drawPath(
-      Path()
-        ..moveTo(108, 142 - left)
-        ..quadraticBezierTo(120, 157 - breath, 132, 142 - right),
-      Paint()
-        ..color = _Palette.clothSeam.withValues(alpha: .55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(120, 165 - breath)
-        ..cubicTo(136, 176, 150, 194, 158, 214),
-      Paint()
-        ..color = _Palette.clothSeam.withValues(alpha: .30)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.4
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // The inner edge of each arm, so the chest is not one flat slab.
+    // The shoulder joints, and the shadow under each one: this is what makes
+    // the arms read as arms hanging beside a chest.
     for (final side in [-1.0, 1.0]) {
+      final lift = side < 0 ? leftLift : rightLift;
+      final joint = Offset(120 + side * 48, 172 - lift);
+      canvas.drawArc(
+        Rect.fromCircle(center: joint, radius: 15),
+        side < 0 ? -0.25 : 3.39,
+        1.5,
+        false,
+        Paint()
+          ..color = _Palette.clothSeam.withValues(alpha: .35)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
+      );
+      // The inner edge of the arm, from the armpit down.
       canvas.drawPath(
         Path()
-          ..moveTo(120 + side * 34, 174)
-          ..cubicTo(120 + side * 38, 190, 120 + side * 40, 204,
-              120 + side * 40, 222),
+          ..moveTo(120 + side * 34, 186)
+          ..cubicTo(120 + side * 38, 206, 120 + side * 40, 228,
+              120 + side * 40, 250),
         Paint()
-          ..color = _Palette.clothSeam.withValues(alpha: .30)
+          ..color = _Palette.clothSeam.withValues(alpha: .35)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.2
+          ..strokeWidth = 2.4
           ..strokeCap = StrokeCap.round,
       );
     }
 
-    // The lamp sits on the right of every scene, so that shoulder catches
-    // a little of it.
+    // The trapezius, from the base of the neck out to each shoulder.
+    for (final side in [-1.0, 1.0]) {
+      final lift = side < 0 ? leftLift : rightLift;
+      canvas.drawPath(
+        Path()
+          ..moveTo(120 + side * 11, 151 - lift)
+          ..quadraticBezierTo(
+              120 + side * 30, 152 - lift, 120 + side * 44, 163 - lift),
+        Paint()
+          ..color = _Palette.clothSeam.withValues(alpha: .40)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    // A crew neck, and the fold of the cloth below it.
     canvas.drawPath(
       Path()
-        ..moveTo(170, 151 - right)
-        ..cubicTo(180, 168, 184, 194, 182, 232)
-        ..lineTo(166, 232)
-        ..cubicTo(166, 196, 160, 174, 148, 161 - right)
+        ..moveTo(106, 151 - leftLift)
+        ..quadraticBezierTo(120, 165 - breath, 134, 151 - rightLift),
+      Paint()
+        ..color = _Palette.clothSeam.withValues(alpha: .6)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(120, 168 - breath)
+        ..cubicTo(132, 180, 142, 200, 148, 220),
+      Paint()
+        ..color = _Palette.clothSeam.withValues(alpha: .20)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // The lamp sits to one side of every scene, so that shoulder catches it.
+    canvas.drawPath(
+      Path()
+        ..moveTo(168, 172 - rightLift)
+        ..cubicTo(178, 188, 180, 210, 178, 240)
+        ..lineTo(164, 240)
+        ..cubicTo(164, 208, 158, 184, 148, 172 - rightLift)
         ..close(),
       Paint()..color = _Palette.rim.withValues(alpha: .10),
     );
@@ -360,47 +390,99 @@ class _FigurePainter extends CustomPainter {
     canvas.translate(wrist.dx, wrist.dy);
     canvas.rotate(angle - math.pi / 2 + pose.wrist * .16);
 
+    // The cuff.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          Rect.fromCenter(center: const Offset(0, -4), width: 22, height: 11),
+          Rect.fromCenter(center: const Offset(0, -5), width: 23, height: 11),
           const Radius.circular(5)),
       Paint()..color = _Palette.clothSeam,
     );
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(0, 7), width: 21, height: 24),
-      Paint()..color = _Palette.skinMid,
-    );
-    // Fingers shorten toward the little finger, and the middle one reaches
-    // furthest, the way a relaxed hand actually sits.
-    for (final finger in [
-      (x: -6.6, y: 19.6, h: 10.4),
-      (x: -2.2, y: 21.4, h: 12.6),
-      (x: 2.2, y: 21.0, h: 12.2),
-      (x: 6.6, y: 19.2, h: 10.0),
-    ]) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromCenter(
-                center: Offset(finger.x, finger.y),
-                width: 4.7,
-                height: finger.h),
-            const Radius.circular(2.35)),
-        Paint()..color = _Palette.skinTop,
+
+    // The palm: wider at the knuckles than at the wrist, which is what a palm
+    // is. Everything below is measured from the wrist at the origin.
+    final palm = Path()
+      ..moveTo(-8.5, -1)
+      ..lineTo(8.5, -1)
+      ..cubicTo(11.5, 5, 11.5, 12, 10, 16)
+      ..lineTo(-10, 16)
+      ..cubicTo(-11.5, 12, -11.5, 5, -8.5, -1)
+      ..close();
+    canvas.drawPath(palm, Paint()..color = _Palette.skinMid);
+
+    // Four fingers, two joints each, curling as the hand relaxes.
+    final curl = pose.fingerCurl.clamp(0.0, 1.0);
+    const knuckles = [-6.9, -2.3, 2.3, 6.9];
+    const lengths = [
+      [6.6, 5.2],
+      [7.6, 6.0],
+      [7.3, 5.8],
+      [6.2, 4.9],
+    ];
+    for (var i = 0; i < 4; i++) {
+      final spread = (i - 1.5) * .10;
+      _finger(
+        canvas,
+        Offset(knuckles[i], 15.0),
+        spread,
+        lengths[i],
+        curl,
+        width: i == 3 ? 4.0 : 4.4,
       );
     }
-    // The thumb comes off the side of the palm, nearer the wrist.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-          Rect.fromCenter(
-              center: Offset(-side * 9.6, 4.0), width: 6.4, height: 11),
-          const Radius.circular(3.2)),
-      Paint()..color = _Palette.skinMid,
+
+    // The thumb leaves the side of the palm, lower down and at a wider angle.
+    _finger(
+      canvas,
+      Offset(-side * 9.4, 7.0),
+      -side * (1.05 - .25 * curl),
+      const [7.4, 5.6],
+      curl * .7,
+      width: 5.2,
+      thumb: true,
     );
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(4, 4), width: 7, height: 12),
-      Paint()..color = _Palette.rim.withValues(alpha: .14),
+
+    // The lamp on the back of the hand.
+    canvas.drawPath(
+      palm,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0x22FFC48A), Color(0x00FFC48A)],
+        ).createShader(const Rect.fromLTWH(-11, -1, 22, 17)),
     );
     canvas.restore();
+  }
+
+  /// One finger: two segments and a knuckle, curling toward the palm.
+  void _finger(Canvas canvas, Offset from, double spread, List<double> lengths,
+      double curl,
+      {required double width, bool thumb = false}) {
+    var at = from;
+    var angle = spread;
+    for (var segment = 0; segment < lengths.length; segment++) {
+      // The first joint bends most, the second less: a finger curls from the
+      // knuckle out, not evenly.
+      angle += curl * (segment == 0 ? .75 : .55) * (thumb ? .7 : 1.0);
+      final length = lengths[segment];
+      final to = Offset(
+        at.dx + math.sin(angle) * length,
+        at.dy + math.cos(angle) * length,
+      );
+      final w = width - segment * .6;
+      canvas.drawLine(
+        at,
+        to,
+        Paint()
+          ..color = segment == 0 ? _Palette.skinMid : _Palette.skinTop
+          ..strokeWidth = w
+          ..strokeCap = StrokeCap.round,
+      );
+      at = to;
+    }
+    // The knuckle itself, so the joints are visible and not a smooth tube.
+    canvas.drawCircle(from, width / 2.2,
+        Paint()..color = _Palette.skinTop.withValues(alpha: .9));
   }
 
   /// A tapered limb between two joints, round at both ends.
@@ -615,48 +697,114 @@ class _FigurePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    if (pose.mouthOpen < .08) {
+    // The mouth follows the sounds, not one open-and-shut: a closed lip for
+    // m and b, a small round mouth for o and u, a wide one for a, a shallow
+    // wide one for e and i. The shape comes from the letter being spoken.
+    final shape = frame?.viseme ?? 4;
+    final lip = Paint()
+      ..color = _Palette.mouth
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = feminine ? 2.4 : 2.2
+      ..strokeCap = StrokeCap.round;
+
+    if (shape == 0 || pose.mouthOpen < .06) {
+      // Lips together, with the lower lip catching a little light.
       canvas.drawPath(
         Path()
-          ..moveTo(feminine ? 111 : 112, 130)
-          ..quadraticBezierTo(120, feminine ? 135 : 134, feminine ? 129 : 128,
-              130),
+          ..moveTo(112, 130)
+          ..quadraticBezierTo(120, 132.4, 128, 130),
+        lip,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(114, 133)
+          ..quadraticBezierTo(120, 134.6, 126, 133),
         Paint()
-          ..color = _Palette.mouth
+          ..color = _Palette.mouthOpenLight.withValues(alpha: .30)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = feminine ? 2.9 : 2.6
+          ..strokeWidth = 1.8
           ..strokeCap = StrokeCap.round,
       );
-      if (feminine) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(116, 133.4)
-            ..quadraticBezierTo(120, 135.6, 124, 133.4),
-          Paint()
-            ..color = _Palette.mouthOpenLight.withValues(alpha: .35)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.6
-            ..strokeCap = StrokeCap.round,
-        );
-      }
       return;
     }
 
-    final ry = .7 + 6.0 * pose.mouthOpen;
-    final rx = 3.6 + 5.4 * pose.mouthWidth;
-    final center = Offset(120, 131);
-    canvas.drawOval(
-      Rect.fromCenter(center: center, width: rx * 2, height: ry * 2),
-      Paint()..color = _Palette.mouthOpen,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: center.translate(0, -ry * .4),
-        width: rx * 1.2,
-        height: ry * .5,
-      ),
-      Paint()..color = _Palette.mouthOpenLight.withValues(alpha: .5),
-    );
+    switch (shape) {
+      case 1:
+        // Rounded: a small purse, taller than it is wide.
+        final r = 2.2 + 2.6 * pose.mouthOpen;
+        canvas.drawOval(
+          Rect.fromCenter(center: const Offset(120, 131), width: r * 1.7, height: r * 2.1),
+          Paint()..color = _Palette.mouthOpen,
+        );
+        canvas.drawOval(
+          Rect.fromCenter(center: const Offset(120, 130.4), width: r * 1.7, height: r * 2.1),
+          Paint()
+            ..color = _Palette.mouth
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6,
+        );
+      case 2:
+        // Wide: the open a, with the dark inside and a hint of the tongue.
+        final h = 2.4 + 5.6 * pose.mouthOpen;
+        final w = 9.5 + 4.5 * pose.mouthWidth;
+        final rect = Rect.fromCenter(
+            center: const Offset(120, 131), width: w, height: h);
+        canvas.drawOval(rect, Paint()..color = _Palette.mouthOpen);
+        canvas.drawOval(
+          Rect.fromCenter(
+              center: Offset(120, 131 + h * .22),
+              width: w * .55,
+              height: h * .38),
+          Paint()..color = _Palette.mouthOpenLight.withValues(alpha: .55),
+        );
+        canvas.drawOval(
+          rect,
+          Paint()
+            ..color = _Palette.mouth
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
+      case 3:
+        // Narrow and wide: the e and i shapes, with the teeth just showing.
+        final h = 1.6 + 2.6 * pose.mouthOpen;
+        final w = 10.5 + 3.0 * pose.mouthWidth;
+        final rect = Rect.fromCenter(
+            center: const Offset(120, 130.6), width: w, height: h);
+        canvas.drawOval(rect, Paint()..color = _Palette.mouthOpen);
+        canvas.drawRect(
+          Rect.fromLTWH(120 - w * .34, 130.6 - h / 2, w * .68, 1.2),
+          Paint()..color = const Color(0xFFE8D9C6).withValues(alpha: .75),
+        );
+        canvas.drawOval(
+          rect,
+          Paint()
+            ..color = _Palette.mouth
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4,
+        );
+      default:
+        // Between shapes: the general open mouth.
+        final ry = .7 + 6.0 * pose.mouthOpen;
+        final rx = 3.6 + 5.4 * pose.mouthWidth;
+        final rect = Rect.fromCenter(
+            center: const Offset(120, 131), width: rx * 2, height: ry * 2);
+        canvas.drawOval(rect, Paint()..color = _Palette.mouthOpen);
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: const Offset(120, 131 - 2.4),
+            width: rx * 1.2,
+            height: ry * .5,
+          ),
+          Paint()..color = _Palette.mouthOpenLight.withValues(alpha: .5),
+        );
+        canvas.drawOval(
+          rect,
+          Paint()
+            ..color = _Palette.mouth
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.3,
+        );
+    }
   }
 
   // --------------------------------------------------------------- glow ----

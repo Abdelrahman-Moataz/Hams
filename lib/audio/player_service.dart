@@ -33,6 +33,10 @@ class PlayerService extends ChangeNotifier {
   StreamSubscription<PlayerState>? _stateSub;
   StreamSubscription<Duration>? _posSub;
   Duration position = Duration.zero;
+
+  /// How often a position tick is allowed to rebuild the screen.
+  static const _positionNotifyGap = Duration(milliseconds: 80);
+  DateTime _lastPositionNotify = DateTime.fromMillisecondsSinceEpoch(0);
   Duration duration = Duration.zero;
   bool _restored = false;
 
@@ -51,6 +55,15 @@ class PlayerService extends ChangeNotifier {
     )
         .listen((p) {
       position = p;
+      // The player screen rebuilds its whole subtree on this notification -
+      // the scene, the figure, the paragraph with a span per word, the slider.
+      // At the stream's own rate that is 20 to 40 full rebuilds a second, and
+      // that is what stuttered. The position is still stored on every tick;
+      // only the notification is coalesced, and 12 a second is more than the
+      // text and the slider can show.
+      final now = DateTime.now();
+      if (now.difference(_lastPositionNotify) < _positionNotifyGap) return;
+      _lastPositionNotify = now;
       notifyListeners();
     });
     player.durationStream.listen((d) {

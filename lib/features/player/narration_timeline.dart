@@ -103,19 +103,22 @@ class NarrationTimeline {
         a.$1 + (b.$1 - a.$1) * blend,
         a.$2 + (b.$2 - a.$2) * blend,
         1,
-        cue.question * (.65 + .35 * wordProgress));
+        cue.question * (.65 + .35 * wordProgress),
+        blend > .5 ? b.$3 : a.$3);
   }
 
   static double _ease(double t) => t * t * (3 - 2 * t);
 
-  static (double, double) _shape(String glyph) {
+  /// Mouth opening, mouth width, and which of the five mouth shapes it is:
+  /// 0 closed, 1 rounded, 2 wide, 3 narrow, 4 between shapes.
+  static (double, double, int) _shape(String glyph) {
     final lower = glyph.toLowerCase();
-    if (lower.contains(RegExp(r'[bmpبمڤپ]'))) return (.02, .58);
-    if (lower.contains(RegExp(r'[ouwوؤُ]'))) return (.58, .43);
-    if (lower.contains(RegExp(r'[aاأإآعَ]'))) return (.92, .67);
-    if (lower.contains(RegExp(r'[eiyيىئِ]'))) return (.46, .89);
-    if (lower.contains(RegExp(r'[fvف]'))) return (.13, .67);
-    return (.29, .7); // Many Arabic short vowels are not written.
+    if (lower.contains(RegExp(r'[bmpبمڤپ]'))) return (.02, .58, 0);
+    if (lower.contains(RegExp(r'[ouwوؤُ]'))) return (.58, .43, 1);
+    if (lower.contains(RegExp(r'[aاأإآعَ]'))) return (.92, .67, 2);
+    if (lower.contains(RegExp(r'[eiyيىئِ]'))) return (.46, .89, 3);
+    if (lower.contains(RegExp(r'[fvف]'))) return (.13, .67, 3);
+    return (.29, .7, 4); // Many Arabic short vowels are not written.
   }
 }
 
@@ -130,8 +133,12 @@ class NarrationPart {
 
 class NarrationFrame {
   const NarrationFrame(this.paragraph, this.part, this.highlight,
-      this.mouthOpen, this.mouthWidth, this.eyeOpen, this.browLift);
+      this.mouthOpen, this.mouthWidth, this.eyeOpen, this.browLift,
+      [this.viseme = 4]);
   final int paragraph;
   final int? part;
   final double highlight, mouthOpen, mouthWidth, eyeOpen, browLift;
+
+  /// 0 closed, 1 rounded, 2 wide, 3 narrow, 4 between shapes.
+  final int viseme;
 }
