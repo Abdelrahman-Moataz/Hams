@@ -24,17 +24,16 @@ FFMPEG = '/opt/instinct/media/bin/ffmpeg'
 FFPROBE = '/opt/instinct/media/bin/ffprobe'
 CHUNK = 45.0
 
-ORDER = ['ar-karim', 'ar-mariam', 'en-karim', 'en-mariam',
-         'ar-adam', 'ar-nour', 'ar-salma', 'ar-youssef',
-         'en-adam', 'en-nour', 'en-salma', 'en-youssef']
+# Only the two Arabic voices are wanted for now: they are the ones the app
+# plays by default, and the other ten combinations are twenty hours of CPU
+# for a look nobody has approved yet.
+VOICES = ['ar-karim', 'ar-mariam']
 
 
 def clips():
-    names = [f[:-4] for f in os.listdir(AUDIO) if f.endswith('.m4a')]
-    def key(n):
-        voice = n.rsplit('-', 1)[0]
-        return (ORDER.index(voice) if voice in ORDER else 99, n)
-    return sorted(names, key=key)
+    names = [f[:-4] for f in os.listdir(AUDIO)
+             if f.endswith('.m4a') and f.rsplit('-', 1)[0] in VOICES]
+    return sorted(names, key=lambda n: (VOICES.index(n.rsplit('-', 1)[0]), n))
 
 
 def load_state():
