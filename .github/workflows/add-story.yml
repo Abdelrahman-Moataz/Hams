@@ -5,9 +5,9 @@ name: Add a story
 # if the audio passed its checks. Started from /admin/ on the site, or by hand
 # from the Actions tab. Only the repository owner can start it.
 #
-# Not exercised end to end yet: the add step is proven locally (a story added
-# from an existing recording, and a silent file refused), the publish step
-# mirrors what tool/build_web.sh and a manual gh-pages push do on a laptop.
+# The publish job builds through tool/build_web.sh, the same script a laptop
+# uses, so the Pages output never bundles the ambience beds that stream from
+# /audio/ambience/.
 
 on:
   workflow_dispatch:
@@ -125,21 +125,23 @@ jobs:
         with:
           channel: stable
 
+      # The script is the one a laptop uses: it drops the bundled ambience from
+      # the staging tree, streams the beds from /audio/ambience/ instead, and
+      # writes the story pages and content/index.json into the output.
       - name: Build the web app
-        run: |
-          flutter pub get
-          flutter build web --release --base-href /Hams/ --pwa-strategy=none
+        run: bash tool/build_web.sh build/hams-pages
 
       - name: Fold it into the published branch
         run: |
           git worktree add --detach .work/pages origin/gh-pages
           # The clips live on the published branch, not in the source tree, so
           # this copy never deletes them; it only adds the new one.
-          rsync -a build/web/ .work/pages/
+          rsync -a build/hams-pages/ .work/pages/
+          # Builds made before this script bundled the ambience beds; they
+          # stream now, so the bundled copies must not stay behind.
+          rm -rf .work/pages/assets/assets/ambience
           mkdir -p .work/pages/audio
           cp build/audio/*.m4a .work/pages/audio/
-          python3 tool/story_pages.py assets/data/index.json .work/pages \
-            https://abdelrahman-moataz.github.io/Hams
           touch .work/pages/.nojekyll
           cd .work/pages
           git add -A
