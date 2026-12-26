@@ -258,6 +258,10 @@ def main():
         index = json.load(open(path, encoding='utf-8'))
         index['clips'] = [c for c in index['clips'] if c['path'] != entry['path']]
         index['clips'].append(entry)
+        # The app reads its story list from the index, not from stories.json,
+        # so the story has to land in both or it never shows up.
+        listed = index.setdefault('languages', {}).setdefault(args.lang, [])
+        listed[:] = [s for s in listed if s['id'] != sid] + [story]
         index['version'] = int(index.get('version', 0)) + 1
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(index, f, ensure_ascii=False, indent=1)
