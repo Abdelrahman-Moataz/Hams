@@ -60,9 +60,9 @@ Narration is the one piece still missing: until the voice decision is made, `too
 
 ### From the browser
 
-`web/admin/` is a page for the same job, published at `/Hams/admin/`. It signs in with GitHub (device flow, no secret in the page), asks GitHub to run `.github/workflows/add-story.yml`, and the workflow refuses unless the person who started it is the repository owner. The narration key lives as the repository secret `GEMINI_API_KEY`, never in the page.
+`web/admin/` is a page for the same job, published at `/Hams/admin/`. It asks GitHub to run `.github/workflows/add-story.yml`, and the workflow refuses unless the person who started it is the repository owner. The narration key lives as the repository secret `GEMINI_API_KEY`, never in the page.
 
-Before the page works, one GitHub OAuth app has to exist for it: create it under Settings → Developer settings → OAuth Apps, call it Hams admin, set its homepage to the site, leave the callback URL empty (the device flow does not use one), and put the app's client id into `CLIENT_ID` in `web/admin/index.html`. A client id is public; there is no client secret in this flow.
+The page does not have a sign-in flow of its own: GitHub's OAuth endpoints send no CORS headers, so a static page cannot complete one without a server, and this app has no server. Instead the page takes a fine-grained token the owner makes once - GitHub, Settings, Developer settings, Personal access tokens, Fine-grained tokens: repository `Hams`, permission `Actions: read and write`. The token stays in the browser tab and is never written anywhere else.
 
 ## Assets
 

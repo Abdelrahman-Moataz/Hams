@@ -110,7 +110,7 @@ VOICE_STYLE = {
     'mariam': 'mature and settled, a woman telling a story she knows by heart',
 }
 GEMINI = ('https://generativelanguage.googleapis.com/v1beta/models/'
-          'gemini-2.5-flash-preview-tts:generateContent')
+          'gemini-3.8-flash-tts:generateContent')
 # A request carries one transcript; long stories go in pieces and are joined.
 CHUNK = 1400
 
