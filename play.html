@@ -1,0 +1,5 @@
+<script>
+var a = new Audio('https://abdelrahman-moataz.github.io/Hams/audio/ar-karim-01.m4a');
+a.play().then(function(){ setTimeout(function(){ document.title='PLAY:ok t='+a.currentTime.toFixed(2)+' dur='+a.duration.toFixed(1); }, 3000); })
+ .catch(function(e){ document.title='PLAY:error '+e.name+' '+e.message; });
+</script>
