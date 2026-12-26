@@ -22,14 +22,14 @@ OUT = 'assets/storyteller/eyes'
 FACES = {
     'man': {
         'file': 'narrator-man.webp',
-        'eyes': [(262, 213), (352, 188)],
+        'eyes': [(262, 214, 27, 11.5, -14), (363, 187, 27, 12, -14)],
         'patch': (205, 150, 395, 250),
         'lash': 2.6,
         'line_dark': 0.62,
     },
     'woman': {
         'file': 'narrator-woman.webp',
-        'eyes': [(272, 258), (386, 226)],
+        'eyes': [(309, 260, 38, 16.5, -8), (388, 228, 36, 16, -8)],
         'patch': (215, 190, 415, 300),
         'lash': 3.4,
         'line_dark': 0.74,
@@ -117,7 +117,7 @@ def fit_eye(a, cx, cy, half_w=22, half_h=13):
     lum = win.mean(2)
     border = np.concatenate([lum[0], lum[-1], lum[:, 0], lum[:, -1]])
     med = float(np.median(border))
-    mask = (lum < med * .58) | (lum > med * 1.45)
+    mask = (lum > med * 1.30) | (lum < med * .45)
     img = Image.fromarray((mask * 255).astype(np.uint8), 'L')
     img = img.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(3))
     img = img.filter(ImageFilter.MinFilter(3))
@@ -154,7 +154,7 @@ def fit_eye(a, cx, cy, half_w=22, half_h=13):
     ra = float(1.9 * np.sqrt(vals[0]))
     rb = float(1.9 * np.sqrt(vals[1]))
     tilt = float(np.degrees(np.arctan2(vecs[1, 0], vecs[0, 0])))
-    return float(mx), float(my), ra * 1.08, min(rb * 1.05, ra * .62), tilt
+    return float(mx), float(my), ra * 1.30, min(rb * 1.45, ra * .66), tilt
 
 
 def lens_polygon(cx, cy, W, H, tilt, n=80, upper=.92, lower=1.0):
@@ -184,7 +184,7 @@ def paint_closed(a, cx, cy, W, H, tilt, lash, line_dark):
     poly = lens_polygon(cx, cy, W, H, tilt)
     mask_img = Image.new('L', (w, h), 0)
     ImageDraw.Draw(mask_img).polygon(poly, fill=255)
-    mask_img = mask_img.filter(ImageFilter.GaussianBlur(0.7))
+    mask_img = mask_img.filter(ImageFilter.GaussianBlur(2.2))
     m = np.asarray(mask_img, dtype=float) / 255.0
     hard = np.asarray(mask_img) > 127
     ys, xs = np.where(hard)
@@ -221,11 +221,28 @@ def paint_closed(a, cx, cy, W, H, tilt, lash, line_dark):
             dn_mirror[y, x] = a[dy, x]
     wgt = np.clip(tcol, 0, 1)[:, :, None]
     lid = up_mirror * (1 - wgt) + dn_mirror * wgt
+    # Brightness-match the lid to the skin around the eye: a lid that is even a
+    # little lighter than the face reads as a patch stuck on it.
+    ring = a[hard == False]
+    ring_lum = float(np.median(ring.mean(1))) if len(ring) else float(lid[hard].mean())
+    lid_lum = float(np.median(lid[hard].mean(1))) if hard.any() else ring_lum
+    if lid_lum > 1:
+        lid *= min(1.10, max(0.88, ring_lum / lid_lum))
+    # A lid sits a shade under the light: darken it a touch and keep the top
+    # of the almond a little brighter than the bottom.
+    lid *= 0.94
     # A gentle dome so the eyeball still reads as round under the lid.
     dome = np.exp(-((xx - cx) ** 2) / (2 * (W * .55) ** 2)
                   - ((yy - (cy - H * .15)) ** 2) / (2 * (H * .85) ** 2))
-    lid = lid * (0.88 + .06 * dome[:, :, None])
+    lid = lid * (1.0 + .05 * dome[:, :, None])
     out = out * (1 - m[:, :, None]) + lid * m[:, :, None]
+
+    # A soft crease where the lid meets the skin, so the almond has an edge
+    # without a drawn outline.
+    edge = Image.fromarray(((m > .05) & (m < .95)).astype(np.uint8) * 255, 'L')
+    edge = edge.filter(ImageFilter.GaussianBlur(2.4))
+    em = np.asarray(edge, dtype=float) / 255.0
+    out = out * (1 - em[:, :, None] * .16)
 
     # The seam where the lids meet, bowing up in the middle.
     def seam_pts():
@@ -242,16 +259,16 @@ def paint_closed(a, cx, cy, W, H, tilt, lash, line_dark):
     pts = seam_pts()
     line = Image.new('L', (w, h), 0)
     d = ImageDraw.Draw(line)
-    thick = max(1.2, H * .26)
+    thick = max(1.0, H * .16)
     for k in range(len(pts) - 1):
         u = -1 + 2 * k / (len(pts) - 1)
         taper = max(0.0, 1 - u * u) ** .45
         d.line([pts[k], pts[k + 1]], fill=int(255 * min(1.0, taper)),
                width=max(1, int(round(thick * taper))))
-    line = line.filter(ImageFilter.GaussianBlur(0.5))
+    line = line.filter(ImageFilter.GaussianBlur(0.8))
     lm = np.asarray(line, dtype=float) / 255.0 * m
     dark = np.array([40, 21, 13], dtype=float)
-    out = out * (1 - (lm * line_dark)[:, :, None]) + dark * (lm * line_dark)[:, :, None]
+    out = out * (1 - (lm * line_dark * .8)[:, :, None]) + dark * (lm * line_dark * .8)[:, :, None]
 
     # Lashes on the outer half of the seam.
     lash_img = Image.new('L', (w, h), 0)
@@ -348,7 +365,7 @@ def paint_closed(a, cx, cy, W, H, tilt, lash, line_dark):
     line = line.filter(ImageFilter.GaussianBlur(0.55))
     lm = np.asarray(line, dtype=float) / 255.0 * m
     dark = np.array([40, 21, 13], dtype=float)
-    out = out * (1 - (lm * line_dark)[:, :, None]) + dark * (lm * line_dark)[:, :, None]
+    out = out * (1 - (lm * line_dark * .8)[:, :, None]) + dark * (lm * line_dark * .8)[:, :, None]
 
     # Lashes: a darker run on the outer half of the seam.
     lash_img = Image.new('L', (w, h), 0)
@@ -382,15 +399,9 @@ def main():
         im = Image.open(f'{SRC}/{spec["file"]}').convert('RGB')
         a = np.asarray(im, dtype=float)
         closed = a.copy()
-        for (cx, cy) in spec['eyes']:
-            fit = fit_eye(a, cx, cy)
-            if fit is None:
-                print(name, 'eye at', (cx, cy), 'not found')
-                continue
-            ecx, ecy, W, H, tilt = fit
-            print(f'{name} eye fitted centre ({ecx:.1f},{ecy:.1f}) '
-                  f'axes ({W:.1f},{H:.1f}) tilt {tilt:.1f}')
-            closed = paint_closed(closed, ecx, ecy, W, H, tilt,
+        for (cx, cy, W, H, tilt) in spec['eyes']:
+            print(f'{name} eye at ({cx},{cy}) axes ({W},{H}) tilt {tilt}')
+            closed = paint_closed(closed, cx, cy, W, H, tilt,
                                   spec['lash'], spec['line_dark'])
         out = Image.fromarray(np.clip(closed, 0, 255).astype(np.uint8), 'RGB')
         px0, py0, px1, py1 = spec['patch']

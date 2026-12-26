@@ -13,12 +13,92 @@
   <link rel="manifest" href="manifest.json">
   <title>همس | Hams</title>
   <link rel="canonical" href="https://abdelrahman-moataz.github.io/Hams/">
-  <style>html,body{margin:0;background:#11151d;color:#e7d9c3}body{font-family:system-ui,sans-serif}#loading{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}flutter-view~#loading{display:none}</style>
+  <style>
+    @font-face {
+      font-family: 'HamsSans';
+      src: url('assets/assets/fonts/HamsSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    html, body { margin: 0; background: #102035; color: #e8e1d6 }
+    body { font-family: 'HamsSans', system-ui, sans-serif }
+    #boot {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 22px;
+      background:
+        radial-gradient(90% 60% at 50% 30%, rgba(58, 86, 116, .55) 0%, rgba(16, 32, 53, 0) 70%),
+        linear-gradient(180deg, #14243a 0%, #102035 46%, #0b1420 100%);
+      transition: opacity .5s ease; z-index: 10;
+    }
+    #boot.gone { opacity: 0; pointer-events: none }
+    #boot .moon {
+      width: 96px; height: 96px; border-radius: 24px;
+      opacity: 0; animation: moon-in 1.1s ease .05s forwards,
+                 moon-breathe 5s ease-in-out 1.2s infinite;
+      box-shadow: 0 0 42px rgba(201, 162, 90, .18), 0 0 110px rgba(201, 162, 90, .10);
+    }
+    #boot .name {
+      font-size: 40px; line-height: 1; letter-spacing: .02em;
+      color: #efe6d6; opacity: 0;
+      animation: fade-up 1s ease .45s forwards;
+      text-shadow: 0 1px 18px rgba(201, 162, 90, .18);
+    }
+    #boot .sub {
+      font-size: 13.5px; color: #9aa6b4; opacity: 0;
+      animation: fade-up 1s ease .8s forwards;
+    }
+    #boot .lamp {
+      width: 6px; height: 6px; border-radius: 50%; background: #c9a25a;
+      opacity: 0; animation: fade-up .8s ease 1.1s forwards,
+                 lamp 2.4s ease-in-out 1.9s infinite;
+      box-shadow: 0 0 16px 4px rgba(201, 162, 90, .35);
+    }
+    @keyframes moon-in {
+      from { opacity: 0; transform: scale(.92) }
+      to { opacity: 1; transform: scale(1) }
+    }
+    @keyframes moon-breathe {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 42px rgba(201, 162, 90, .18), 0 0 110px rgba(201, 162, 90, .10) }
+      50% { transform: scale(1.03); box-shadow: 0 0 54px rgba(201, 162, 90, .26), 0 0 130px rgba(201, 162, 90, .14) }
+    }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(6px) }
+      to { opacity: 1; transform: translateY(0) }
+    }
+    @keyframes lamp {
+      0%, 100% { opacity: .45; box-shadow: 0 0 14px 3px rgba(201, 162, 90, .28) }
+      50% { opacity: .95; box-shadow: 0 0 20px 6px rgba(201, 162, 90, .42) }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #boot .moon, #boot .name, #boot .sub, #boot .lamp {
+        animation-duration: .01s; animation-delay: 0s; opacity: 1;
+      }
+      #boot .lamp { opacity: .8 }
+    }
+  </style>
 </head>
 <body>
-  <div id="loading" role="status"><div>همس<br><small>مجاني، من غير إعلانات ومن غير تسجيل.</small><br><a style="pointer-events:auto;color:#d6ab69" href="stories/">الحكايات · Story pages</a></div></div>
+  <div id="boot" role="status" aria-label="همس">
+    <img class="moon" src="icons/icon-192.png" alt="" width="96" height="96">
+    <div class="name">همس</div>
+    <div class="sub">مجاني، من غير إعلانات ومن غير تسجيل.</div>
+    <div class="lamp"></div>
+  </div>
   <noscript><a href="stories/">Read the stories</a></noscript>
   <script src="flutter_bootstrap.js" async></script>
-  <script>window.addEventListener('flutter-first-frame',function(){document.getElementById('loading')?.remove();});</script>
+  <script>
+    (function () {
+      var boot = document.getElementById('boot');
+      if (!boot) return;
+      function leave() {
+        boot.classList.add('gone');
+        setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 550);
+      }
+      window.addEventListener('flutter-first-frame', leave);
+      // A start screen must not outstay the app: if the first frame is slow to
+      // announce itself, let the page through anyway.
+      setTimeout(leave, 9000);
+    })();
+  </script>
 </body>
 </html>

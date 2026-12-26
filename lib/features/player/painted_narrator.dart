@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import 'band_loader.dart';
 import 'narration_timeline.dart';
 
 /// The narrator, painted.
@@ -65,6 +66,12 @@ class _PaintedNarratorState extends State<PaintedNarrator>
 
   final Map<String, ui.Image> _mouths = {};
 
+  /// The painting takes a moment to decode on a cold open. A loader that shows
+  /// at once flashes for a single frame when the painting is already cached,
+  /// so it waits a beat before it takes the narrator's place.
+  Timer? _loaderTimer;
+  bool _showLoader = false;
+
   /// One loudness level per 50 ms of the clip, smoothed on load. Empty when
   /// the clip has no envelope, in which case the text timeline drives the
   /// mouth instead.
@@ -88,6 +95,9 @@ class _PaintedNarratorState extends State<PaintedNarrator>
     _anchor = widget.position;
     _clock.start();
     _load();
+    _loaderTimer = Timer(const Duration(milliseconds: 280), () {
+      if (mounted && _mouths.isEmpty) setState(() => _showLoader = true);
+    });
     _ticker = createTicker((_) => _tick.value++)..start();
   }
 
@@ -119,6 +129,7 @@ class _PaintedNarratorState extends State<PaintedNarrator>
 
   @override
   void dispose() {
+    _loaderTimer?.cancel();
     _ticker.dispose();
     _tick.dispose();
     for (final image in _mouths.values) {
@@ -175,7 +186,9 @@ class _PaintedNarratorState extends State<PaintedNarrator>
         }
         return;
       }
+      _loaderTimer?.cancel();
       setState(() {
+        _showLoader = false;
         for (final i in _mouths.values) {
           i.dispose();
         }
@@ -242,7 +255,9 @@ class _PaintedNarratorState extends State<PaintedNarrator>
 
   @override
   Widget build(BuildContext context) {
-    if (_mouths.isEmpty) return const SizedBox.expand();
+    if (_mouths.isEmpty) {
+      return _showLoader ? const BandLoader() : const SizedBox.expand();
+    }
     return CustomPaint(
       painter: _FacePainter(
         repaint: _tick,
@@ -406,7 +421,9 @@ class _FacePainter extends CustomPainter {
     final seconds = at.inMicroseconds / 1000000;
     _paintLampLight(canvas, seconds, box, scale, size);
 
-    final blink = debugBlink ?? _blinkAt(seconds);
+    // The drawn lid is out: it read as a black shape laid over the eye. Until
+    // a painted closed eye holds at band size there is no blink at all.
+    final blink = debugBlink ?? 0.0;
 
     if (blink > .02) {
       _paintBlink(canvas, face.leftEye, lids.isEmpty ? null : lids[0], blink,
