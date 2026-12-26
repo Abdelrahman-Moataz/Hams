@@ -31,6 +31,28 @@ void main() {
     }
   });
 
+  test('each story frames the painting differently, and always the same', () {
+    final stories = ['ar-01', 'ar-02', 'ar-03', 'ar-04'];
+    final frames = stories.map(SceneVariation.of).toList();
+    String key(SceneVariation v) =>
+        '${v.alignment.x.toStringAsFixed(3)}/'
+        '${v.alignment.y.toStringAsFixed(3)}/'
+        '${v.zoom.toStringAsFixed(3)}/'
+        '${v.glow.dx.toStringAsFixed(3)}';
+    expect(frames.map(key).toSet().length, stories.length);
+    // Reopening a story shows the same frame it had before.
+    expect(key(SceneVariation.of('ar-02')), key(frames[1]));
+    // Two languages of the same story still differ, and no frame is a
+    // different painting: the theme still supplies the picture.
+    expect(key(SceneVariation.of('en-01')), isNot(key(frames.first)));
+    for (final v in frames) {
+      expect(v.zoom, inInclusiveRange(1.05, 1.25));
+      expect(v.alignment.x.abs(), lessThanOrEqualTo(1));
+      expect(v.alignment.y.abs(), lessThanOrEqualTo(1));
+      expect(v.stars, inInclusiveRange(3, 9));
+    }
+  });
+
   testWidgets('timing note follows Arabic story text even with English UI',
       (tester) async {
     AppSettings.instance.setLang('en');

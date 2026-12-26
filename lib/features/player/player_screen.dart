@@ -168,9 +168,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     const SizedBox(height: 2),
                     StoryScene(
                       theme: widget.story.theme,
+                      story: widget.story.id,
                       child: Storyteller(
                         talking: current && _service.isNarrating,
                         frame: frame,
+                        // A woman telling gets a woman on the screen, a man a
+                        // man; the figure is the same storyteller either way.
+                        feminine: ContentRepository.instance
+                                .narratorById(voice)
+                                ?.gender ==
+                            'female',
                       ),
                     ),
                     const SizedBox(height: 10),

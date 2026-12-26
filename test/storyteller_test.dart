@@ -70,6 +70,21 @@ void main() {
       expect(first.gestureSide, isNot(second.gestureSide));
     });
 
+    test('the hand rises with the phrase and rests when it ends', () {
+      expect(poseAt(1.0, talking: false).handLift, 0);
+      final telling = poseAt(1.0, sinceParagraph: 1.6);
+      expect(telling.handLift, greaterThan(.3));
+      expect(telling.handLift, telling.gesture);
+      expect(telling.handSide, telling.gestureSide);
+      expect(poseAt(1.0, sinceParagraph: 5.2).handLift, lessThan(.05));
+    });
+
+    test('the wrist only turns while the hand is up', () {
+      expect(poseAt(1.0, sinceParagraph: 5.2).wrist, 0);
+      expect(poseAt(1.0, sinceParagraph: 1.6).wrist.abs(), lessThanOrEqualTo(.5));
+      expect(poseAt(1.0, talking: false).wrist, 0);
+    });
+
     test('a question lifts the brows and the chin', () {
       final plain = poseAt(1.0, frame: frame());
       final asking = poseAt(1.0, frame: frame(browLift: 1));
@@ -102,13 +117,18 @@ void main() {
           expect(pose.lean.abs(), lessThanOrEqualTo(1));
           expect(pose.headTurn.abs(), lessThanOrEqualTo(1));
           expect(pose.nod.abs(), lessThanOrEqualTo(1));
+          expect(pose.handLift, inInclusiveRange(0, 1));
+          expect(pose.handSide.abs(), 1);
+          expect(pose.wrist.abs(), lessThanOrEqualTo(.5));
+          expect(pose.restHand, inInclusiveRange(0, 1));
         }
       }
     });
   });
 
   group('the drawing', () {
-    Widget host(GlobalKey key, {required bool talking, NarrationFrame? frame}) {
+    Widget host(GlobalKey key,
+        {required bool talking, NarrationFrame? frame, bool feminine = false}) {
       return Directionality(
         textDirection: TextDirection.ltr,
         child: Center(
@@ -116,7 +136,8 @@ void main() {
             key: key,
             child: SizedBox.square(
               dimension: 180,
-              child: Storyteller(talking: talking, frame: frame),
+              child: Storyteller(
+                  talking: talking, frame: frame, feminine: feminine),
             ),
           ),
         ),
@@ -159,6 +180,36 @@ void main() {
       final again = await shot(tester, key);
       expect(differing(later, again), greaterThan(50));
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a woman narrator draws a woman, the same storyteller',
+        (tester) async {
+      final man = GlobalKey();
+      await tester.pumpWidget(host(man, talking: true, frame: frame()));
+      await tester.pump(const Duration(milliseconds: 600));
+      final masculine = await shot(tester, man);
+
+      final woman = GlobalKey();
+      await tester
+          .pumpWidget(host(woman, talking: true, frame: frame(), feminine: true));
+      await tester.pump(const Duration(milliseconds: 600));
+      final feminine = await shot(tester, woman);
+
+      // The hair and the jaw change; the face and the clothes stay the same,
+      // so the difference is real but not a different character.
+      expect(differing(masculine, feminine), greaterThan(600));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the telling hand moves on its own between phrases',
+        (tester) async {
+      final key = GlobalKey();
+      await tester.pumpWidget(host(key, talking: true, frame: frame()));
+      await tester.pump(const Duration(milliseconds: 1600));
+      final raised = await shot(tester, key);
+      await tester.pump(const Duration(milliseconds: 400));
+      final later = await shot(tester, key);
+      expect(differing(raised, later), greaterThan(20));
     });
 
     testWidgets('a new paragraph moves it, and resting closes the eyes',

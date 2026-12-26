@@ -21,6 +21,10 @@ class StorytellerPose {
     this.mouthWidth = 0,
     this.gesture = 0,
     this.gestureSide = 1,
+    this.handLift = 0,
+    this.handSide = 1,
+    this.wrist = 0,
+    this.restHand = .5,
   });
 
   /// Chest rise, 0 empty to 1 full.
@@ -59,12 +63,25 @@ class StorytellerPose {
   /// Which shoulder leads the gesture: -1 left, +1 right.
   final double gestureSide;
 
+  /// How far the telling hand is raised above the table, 0 to 1.
+  final double handLift;
+
+  /// Which hand tells: -1 left, +1 right. Follows [gestureSide].
+  final double handSide;
+
+  /// Wrist turned palm-up (+) or palm-down (-) on the raised hand.
+  final double wrist;
+
+  /// The hand resting on the table, 0 to 1 with the breath.
+  final double restHand;
+
   @override
   String toString() => 'StorytellerPose(breathe: $breathe, sway: $sway, '
       'lean: $lean, headTilt: $headTilt, headTurn: $headTurn, nod: $nod, '
       'eyes: $eyes, browLift: $browLift, mouthOpen: $mouthOpen, '
       'mouthWidth: $mouthWidth, gesture: $gesture, '
-      'gestureSide: $gestureSide)';
+      'gestureSide: $gestureSide, handLift: $handLift, handSide: $handSide, '
+      'wrist: $wrist, restHand: $restHand)';
 }
 
 /// Turns the narration into movement: a slow breath that never stops, a nod
@@ -150,6 +167,13 @@ class StorytellerPerformance {
       }
     }
 
+    // The hand carries the gesture the shoulder starts. It rises with the
+    // envelope and turns a little as the phrase goes on, so the telling is
+    // not all in the body. When nothing is being told it rests on the table.
+    final handLift = talking ? gesture : 0.0;
+    final wrist = handLift > .02 ? math.sin(clock * 2.2) * .5 * handLift : 0.0;
+    final restHand = talking ? .35 + .65 * breathe : .30 + .70 * breathe;
+
     return StorytellerPose(
       breathe: breathe,
       sway: sway,
@@ -163,6 +187,10 @@ class StorytellerPerformance {
       mouthWidth: mouthWidth.clamp(0.0, 1.0),
       gesture: gesture,
       gestureSide: gestureSide,
+      handLift: handLift,
+      handSide: gestureSide,
+      wrist: wrist,
+      restHand: restHand,
     );
   }
 
