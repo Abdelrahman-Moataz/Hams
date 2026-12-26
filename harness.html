@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#0e141b}iframe{border:0;width:1500px;height:820px}</style>
+<iframe id="f" src="/Hams/index.html#/story/ar-01"></iframe>
+<script>
+const f=document.getElementById("f");
+function tap(x,y){const d=f.contentDocument,w=f.contentWindow;const el=d.elementFromPoint(x,y)||d.body;const o={bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y,pointerId:1,pointerType:"mouse",isPrimary:true,buttons:1};el.dispatchEvent(new w.PointerEvent("pointerdown",o));el.dispatchEvent(new w.PointerEvent("pointerup",Object.assign({},o,{buttons:0})));el.dispatchEvent(new w.MouseEvent("mousedown",o));el.dispatchEvent(new w.MouseEvent("mouseup",Object.assign({},o,{buttons:0})));el.dispatchEvent(new w.MouseEvent("click",o));}
+f.addEventListener("load",function(){setTimeout(function(){tap(752,719);},7000);});
+</script>
