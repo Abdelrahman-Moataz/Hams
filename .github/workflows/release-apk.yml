@@ -51,7 +51,7 @@ jobs:
       - name: Release notes
         run: |
           {
-            echo "- Hams 1.2.2+2015."
+            echo "- Hams 1.2.3+2016."
             echo "- The stories are now AAC in an m4a container instead of Opus, the format every phone plays, including iPhone and the browsers inside apps like Telegram. The old files were served as generic downloads, which Safari refuses to play at all."
             echo "- Same length per story as before: 24 kbps mono, so the download size is unchanged."
             echo "- Changing the narrator still carries on from where the story is."
@@ -63,9 +63,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          cp build/app/outputs/flutter-apk/app-release.apk hams-1.2.2-2015.apk
-          if gh release view apk-1.2.2-2015 >/dev/null 2>&1; then
-            gh release upload apk-1.2.2-2015 hams-1.2.2-2015.apk --clobber
+          cp build/app/outputs/flutter-apk/app-release.apk hams-1.2.3-2016.apk
+          if gh release view apk-1.2.3-2016 >/dev/null 2>&1; then
+            gh release upload apk-1.2.3-2016 hams-1.2.3-2016.apk --clobber
           else
-            gh release create apk-1.2.2-2015 hams-1.2.2-2015.apk --title "Hams 1.2.2 (2015)" --notes-file /tmp/notes.md
+            gh release create apk-1.2.3-2016 hams-1.2.3-2016.apk --title "Hams 1.2.3 (2016)" --notes-file /tmp/notes.md
           fi
