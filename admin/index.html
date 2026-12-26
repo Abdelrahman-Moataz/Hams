@@ -46,9 +46,14 @@
     index entry, the story page. Nothing publishes unless the audio comes out right.</p>
 
   <div id="signin">
-    <p class="note">This page only works for the owner of the repository. Sign in with GitHub,
-      and the page asks GitHub to run the add-story job for you.</p>
-    <button id="signinBtn">Sign in with GitHub</button>
+    <p class="note">This page only works for the owner of the repository. Make a fine-grained
+      token once (GitHub → Settings → Developer settings → Personal access tokens → Fine-grained
+      tokens: repository <code>Hams</code>, permission <code>Actions: read and write</code>), paste it
+      here, and the page asks GitHub to run the add-story job for you. The token stays in this tab
+      and is never stored anywhere else.</p>
+    <label for="token">Token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+    <button id="signinBtn" type="button">Use this token</button>
   </div>
 
   <form id="form" hidden>
@@ -90,75 +95,56 @@
 </main>
 
 <script>
-// Public client id of the GitHub OAuth app that owns this page. It is not a
-// secret: the device flow has no client secret, and the token it returns lives
-// in this browser only.
-const CLIENT_ID = 'Ov23li7sJBEZ9BwQiNV9'; // Hams admin, an OAuth app on the owner's account
+// Sign-in without a server. GitHub's OAuth endpoints do not allow browser
+// calls from another origin (no CORS headers) and the device flow has to be
+// enabled per app and polled from a backend, so the page cannot hold a login
+// flow of its own. What it can do is use a fine-grained token the owner makes
+// once: repository Hams, permission Actions read and write. The token lives in
+// this tab only, and the workflow refuses any actor that is not the owner.
 const OWNER = 'Abdelrahman-Moataz';
 const REPO = 'Hams';
 const WORKFLOW = 'add-story.yml';
 const KEY = 'hams.admin.token';
 
 const $ = (id) => document.getElementById(id);
-const show = (el) => el.classList.add('on');
 const status = (msg, bad) => {
   const el = $('status');
   el.textContent = msg;
   el.classList.toggle('bad', !!bad);
-  show(el);
+  el.classList.add('on');
 };
 
-async function deviceFlow() {
-  if (!CLIENT_ID) {
-    status('No GitHub OAuth app is set up for this page yet. Create one (see the README), '
-      + 'put its client id in web/admin/index.html, and reload.', true);
-    return;
-  }
-  const res = await fetch('https://github.com/login/device/code', {
-    method: 'POST',
-    headers: { 'Accept': 'application/json' },
-    body: new URLSearchParams({ client_id: CLIENT_ID, scope: 'public_repo' }),
+async function whoami(token) {
+  const res = await fetch('https://api.github.com/user', {
+    headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' },
   });
-  const code = await res.json();
-  status(`On GitHub, open github.com/login/device and enter this code: ${code.user_code}`);
-  window.open(code.verification_uri, '_blank', 'noopener');
-
-  const until = Date.now() + code.expires_in * 1000;
-  while (Date.now() < until) {
-    await new Promise((r) => setTimeout(r, (code.interval || 5) * 1000));
-    const poll = await fetch('https://github.com/login/oauth/access_token', {
-      method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: new URLSearchParams({
-        client_id: CLIENT_ID,
-        device_code: code.device_code,
-        grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
-      }),
-    });
-    const out = await poll.json();
-    if (out.access_token) {
-      sessionStorage.setItem(KEY, out.access_token);
-      ready();
-      return;
-    }
-    if (out.error && out.error !== 'authorization_pending' && out.error !== 'slow_down') {
-      status('GitHub refused the sign-in: ' + out.error, true);
-      return;
-    }
-  }
-  status('The code expired before it was used. Try again.', true);
+  if (!res.ok) return null;
+  return res.json();
 }
 
-function ready() {
+async function signIn() {
+  const token = $('token').value.trim();
+  if (!token) { status('Paste the token first.', true); return; }
+  status('Checking the token…');
+  const me = await whoami(token);
+  if (!me || me.login !== OWNER) {
+    status('That token is not a working token for ' + OWNER + '.', true);
+    return;
+  }
+  sessionStorage.setItem(KEY, token);
+  ready(me.login);
+}
+
+function ready(login) {
   $('signin').hidden = true;
   $('form').hidden = false;
-  status('Signed in. Fill the story and press Add.');
+  status('Signed in as ' + login + '. Fill the story and press Add.');
 }
 
 async function dispatch(event) {
   event.preventDefault();
   const token = sessionStorage.getItem(KEY);
-  if (!token) { status('Sign in again.', true); return; }
+  if (!token) { status('Paste the token again.', true); return; }
   $('send').disabled = true;
   status('Sending the story to GitHub…');
   const inputs = {
@@ -189,9 +175,11 @@ async function dispatch(event) {
   }
 }
 
-$('signinBtn').addEventListener('click', deviceFlow);
+$('signinBtn').addEventListener('click', signIn);
 $('form').addEventListener('submit', dispatch);
-if (sessionStorage.getItem(KEY)) ready();
+if (sessionStorage.getItem(KEY)) {
+  whoami(sessionStorage.getItem(KEY)).then((me) => { if (me && me.login === OWNER) ready(me.login); });
+}
 </script>
 </body>
 </html>
