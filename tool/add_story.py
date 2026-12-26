@@ -20,12 +20,16 @@ Narration is not wired yet: until the voice decision is made, a run without
 --audio stops before writing anything and says so.
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.request
 import wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,10 +90,80 @@ def envelope(path):
     return bytes(levels), mean
 
 
+# UNCONFIRMED: the speaker id behind each of the six December voices is not
+# recorded anywhere in the repo. These are the closest prebuilt Gemini voices by
+# gender and weight, and a generated clip has to be compared with the existing
+# one in the same voice before a story is published with it.
+VOICE_IDS = {
+    'karim': 'Charon', 'youssef': 'Fenrir', 'adam': 'Orus',
+    'salma': 'Kore', 'nour': 'Aoede', 'mariam': 'Leda',
+}
+GEMINI = ('https://generativelanguage.googleapis.com/v1beta/models/'
+          'gemini-2.5-flash-preview-tts:generateContent')
+# A request carries one transcript; long stories go in pieces and are joined.
+CHUNK = 1400
+
+
+def _say(piece, speaker, key):
+    """One Gemini TTS request, retried once: returns raw PCM bytes."""
+    body = json.dumps({
+        'contents': [{'parts': [{'text': piece}]}],
+        'generationConfig': {
+            'responseModalities': ['AUDIO'],
+            'speechConfig': {
+                'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': speaker}},
+            },
+        },
+    }).encode()
+    last = None
+    for attempt in (1, 2):
+        req = urllib.request.Request(GEMINI, data=body, method='POST',
+                                     headers={'x-goog-api-key': key,
+                                              'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as res:
+                out = json.load(res)
+            part = out['candidates'][0]['content']['parts'][0]['inlineData']['data']
+            return base64.b64decode(part)
+        except urllib.error.HTTPError as e:
+            last = f'HTTP {e.code}: {e.read()[:200].decode("utf-8", "replace")}'
+            if e.code in (400, 401, 403):
+                break
+        except Exception as e:  # network, timeout, odd shape
+            last = repr(e)
+        time.sleep(3 * attempt)
+    die(f'the narration request failed ({last})')
+
+
 def narrate(text, voice, lang, dst):
-    """The one missing piece: generate `dst` in `voice` from `text`."""
-    die('narration is not wired yet (waiting on the voice decision). '
-        'Pass --audio with a recorded clip to use the path without it.')
+    """Generate `dst` in `voice` from `text`, through Gemini TTS."""
+    key = os.environ.get('GEMINI_API_KEY')
+    if not key:
+        die('no GEMINI_API_KEY in the environment, so there is nothing to narrate '
+            'with. Pass --audio with a recorded clip, or set the key.')
+    speaker = VOICE_IDS[voice]
+    print(f'narrate: voice {voice!r} -> Gemini speaker {speaker!r} '
+          '(unconfirmed mapping: compare the clip with the existing one)', flush=True)
+    pieces, current = [], ''
+    for para in text.split('\n\n'):
+        if current and len(current) + len(para) + 2 > CHUNK:
+            pieces.append(current)
+            current = para
+        else:
+            current = f'{current}\n\n{para}'.strip()
+    if current:
+        pieces.append(current)
+    pcm = b''.join(_say(piece, speaker, key) for piece in pieces)
+    raw = dst + '.pcm'
+    open(raw, 'wb').write(pcm)
+    try:
+        # 24 kHz mono 16-bit is what the TTS model returns.
+        subprocess.run([FFMPEG, '-nostdin', '-y', '-loglevel', 'error',
+                        '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', raw,
+                        '-c:a', 'aac', '-b:a', '24k', '-ar', '24000', '-ac', '1',
+                        '-movflags', '+faststart', dst], check=True)
+    finally:
+        os.unlink(raw)
 
 
 def main():
