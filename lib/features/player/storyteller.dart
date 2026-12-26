@@ -151,12 +151,12 @@ class _FigurePainter extends CustomPainter {
 
   /// The head is drawn once, in the coordinates it was designed in, then
   /// scaled into the figure.
-  static const Offset headCenter = Offset(120, 92);
-  static const double headWidth = .60;
-  static const double headHeight = .66;
+  static const Offset headCenter = Offset(120, 84);
+  static const double headWidth = .46;
+  static const double headHeight = .56;
 
   /// The top of the neck, where the head turns from.
-  static const Offset neckTop = Offset(120, 126);
+  static const Offset neckTop = Offset(120, 112);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -195,22 +195,22 @@ class _FigurePainter extends CustomPainter {
   // --------------------------------------------------------------- body ----
 
   void _neck(Canvas canvas) {
-    final w = feminine ? 9.6 : 10.4;
+    final w = feminine ? 8.6 : 9.4;
     // A neck is a column, not a wedge: parallel sides, then the trapezius.
     canvas.drawPath(
       Path()
-        ..moveTo(120 - w, 108)
-        ..lineTo(120 + w, 108)
-        ..lineTo(120 + w + 1, 148)
-        ..lineTo(120 - w - 1, 148)
+        ..moveTo(120 - w, 112)
+        ..lineTo(120 + w, 112)
+        ..lineTo(120 + w + 1, 140)
+        ..lineTo(120 - w - 1, 140)
         ..close(),
       Paint()..color = _Palette.neck,
     );
     // The jaw's shadow keeps the head from floating off the neck.
     canvas.drawPath(
       Path()
-        ..moveTo(120 - w, 108)
-        ..quadraticBezierTo(120, 132, 120 + w, 108)
+        ..moveTo(120 - w, 112)
+        ..quadraticBezierTo(120, 130, 120 + w, 112)
         ..close(),
       Paint()..color = const Color(0x33000000),
     );
@@ -218,8 +218,8 @@ class _FigurePainter extends CustomPainter {
     for (final side in [-1.0, 1.0]) {
       canvas.drawPath(
         Path()
-          ..moveTo(120 + side * (w - 2), 114)
-          ..quadraticBezierTo(120 + side * (w + 1), 132, 120 + side * 13, 146),
+          ..moveTo(120 + side * (w - 2), 118)
+          ..quadraticBezierTo(120 + side * (w + 1), 128, 120 + side * 11, 138),
         Paint()
           ..color = const Color(0x22000000)
           ..style = PaintingStyle.stroke
@@ -239,12 +239,12 @@ class _FigurePainter extends CustomPainter {
     // apart, and the arms are the sides of the body rather than slabs beside
     // it. The chest is separated from them by shadow, not by a gap.
     final body = Path()
-      ..moveTo(64, 250)
-      ..cubicTo(57, 214, 57, 182, 63, 169 - leftLift)
-      ..cubicTo(71, 157 - leftLift, 86, 151 - leftLift, 103, 150 - leftLift)
-      ..cubicTo(112, 149 - breath, 128, 149 - breath, 137, 150 - rightLift)
-      ..cubicTo(154, 151 - rightLift, 169, 157 - rightLift, 177, 169 - rightLift)
-      ..cubicTo(183, 182, 183, 214, 176, 250)
+      ..moveTo(74, 250)
+      ..cubicTo(69, 216, 69, 178, 64, 156 - leftLift)
+      ..cubicTo(72, 143 - leftLift, 88, 137 - leftLift, 104, 136 - leftLift)
+      ..cubicTo(114, 135 - breath, 126, 135 - breath, 136, 136 - rightLift)
+      ..cubicTo(152, 137 - rightLift, 168, 143 - rightLift, 176, 156 - rightLift)
+      ..cubicTo(171, 178, 171, 216, 166, 250)
       ..close();
     canvas.drawPath(
       body,
@@ -253,14 +253,14 @@ class _FigurePainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [_Palette.clothTop, _Palette.clothBottom],
-        ).createShader(const Rect.fromLTWH(50, 148, 140, 102)),
+        ).createShader(const Rect.fromLTWH(58, 134, 124, 116)),
     );
 
     // The shoulder joints, and the shadow under each one: this is what makes
     // the arms read as arms hanging beside a chest.
     for (final side in [-1.0, 1.0]) {
       final lift = side < 0 ? leftLift : rightLift;
-      final joint = Offset(120 + side * 48, 172 - lift);
+      final joint = Offset(120 + side * 56, 158 - lift);
       canvas.drawArc(
         Rect.fromCircle(center: joint, radius: 15),
         side < 0 ? -0.25 : 3.39,
@@ -275,9 +275,9 @@ class _FigurePainter extends CustomPainter {
       // The inner edge of the arm, from the armpit down.
       canvas.drawPath(
         Path()
-          ..moveTo(120 + side * 34, 186)
-          ..cubicTo(120 + side * 38, 206, 120 + side * 40, 228,
-              120 + side * 40, 250),
+          ..moveTo(120 + side * 44, 174)
+          ..cubicTo(120 + side * 48, 196, 120 + side * 50, 222,
+              120 + side * 50, 250),
         Paint()
           ..color = _Palette.clothSeam.withValues(alpha: .35)
           ..style = PaintingStyle.stroke
@@ -291,9 +291,9 @@ class _FigurePainter extends CustomPainter {
       final lift = side < 0 ? leftLift : rightLift;
       canvas.drawPath(
         Path()
-          ..moveTo(120 + side * 11, 151 - lift)
+          ..moveTo(120 + side * 11, 141 - lift)
           ..quadraticBezierTo(
-              120 + side * 30, 152 - lift, 120 + side * 44, 163 - lift),
+              120 + side * 32, 142 - lift, 120 + side * 50, 153 - lift),
         Paint()
           ..color = _Palette.clothSeam.withValues(alpha: .40)
           ..style = PaintingStyle.stroke
@@ -305,8 +305,8 @@ class _FigurePainter extends CustomPainter {
     // A crew neck, and the fold of the cloth below it.
     canvas.drawPath(
       Path()
-        ..moveTo(106, 151 - leftLift)
-        ..quadraticBezierTo(120, 165 - breath, 134, 151 - rightLift),
+        ..moveTo(106, 141 - leftLift)
+        ..quadraticBezierTo(120, 155 - breath, 134, 141 - rightLift),
       Paint()
         ..color = _Palette.clothSeam.withValues(alpha: .6)
         ..style = PaintingStyle.stroke
@@ -315,8 +315,8 @@ class _FigurePainter extends CustomPainter {
     );
     canvas.drawPath(
       Path()
-        ..moveTo(120, 168 - breath)
-        ..cubicTo(132, 180, 142, 200, 148, 220),
+        ..moveTo(120, 158 - breath)
+        ..cubicTo(134, 172, 146, 196, 152, 220),
       Paint()
         ..color = _Palette.clothSeam.withValues(alpha: .20)
         ..style = PaintingStyle.stroke
@@ -327,10 +327,10 @@ class _FigurePainter extends CustomPainter {
     // The lamp sits to one side of every scene, so that shoulder catches it.
     canvas.drawPath(
       Path()
-        ..moveTo(168, 172 - rightLift)
-        ..cubicTo(178, 188, 180, 210, 178, 240)
-        ..lineTo(164, 240)
-        ..cubicTo(164, 208, 158, 184, 148, 172 - rightLift)
+        ..moveTo(176, 162 - rightLift)
+        ..cubicTo(188, 180, 190, 206, 188, 240)
+        ..lineTo(172, 240)
+        ..cubicTo(172, 202, 164, 176, 156, 162 - rightLift)
         ..close(),
       Paint()..color = _Palette.rim.withValues(alpha: .10),
     );
@@ -350,18 +350,62 @@ class _FigurePainter extends CustomPainter {
     final elbowLift = pose.elbowLift.clamp(0.0, 1.0);
     final rest = pose.restHand.clamp(0.0, 1.0);
 
+    // The arm that is not telling the story rests on the table: a shoulder,
+    // an elbow, and a hand lying at the edge. Without it the figure reads as
+    // a lump with one arm, which is what it looked like.
+    final other = -side;
+    final otherShoulder = Offset(120 + other * 44, 158);
+    final otherElbow = Offset(120 + other * 52, 197 - 1.6 * rest);
+    final otherWrist = Offset(120 + other * 54, 209 - 1.6 * rest);
+    _limb(canvas, otherShoulder, otherElbow, 19.5, 16);
+    canvas.drawCircle(otherElbow, 8.4, Paint()..color = _Palette.clothBottom);
+    _limb(canvas, otherElbow, otherWrist, 16, 13);
+    canvas.drawPath(
+      Path()
+        ..moveTo(otherShoulder.dx + other * 7, otherShoulder.dy + 2)
+        ..quadraticBezierTo(otherElbow.dx + other * 8, otherElbow.dy,
+            otherWrist.dx + other * 6, otherWrist.dy),
+      Paint()
+        ..color = _Palette.clothTop.withValues(alpha: .40)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.0
+        ..strokeCap = StrokeCap.round,
+    );
+    // The resting hand: the back of it on the cloth, fingers together and
+    // turned a little toward the body, with a shadow where it meets the table.
+    final restHand = Offset(otherWrist.dx + other * 1.5, otherWrist.dy + 8);
+    canvas.drawOval(
+      Rect.fromCenter(center: restHand.translate(0, 3), width: 20, height: 9),
+      Paint()..color = const Color(0x33000000),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: restHand, width: 17, height: 12),
+      Paint()..color = _Palette.skinMid,
+    );
+    for (var i = 0; i < 3; i++) {
+      final fx = restHand.dx + other * (1.0 + i * 3.4) - 3.4;
+      canvas.drawLine(
+        Offset(fx, restHand.dy + 3.5),
+        Offset(fx + other * 1.2, restHand.dy + 6.5),
+        Paint()
+          ..color = _Palette.skinBottom
+          ..strokeWidth = 1.5
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
     // The shoulder is a fixed point on the body.
-    final shoulder = Offset(120 + side * 34, 172);
+    final shoulder = Offset(120 + side * 44, 158);
     // The elbow drops and tucks as the arm comes up; it does not swing.
     final elbow = Offset(
-      120 + side * (50 - 4 * elbowLift),
-      207 - 7 * elbowLift - 1.6 * rest,
+      120 + side * (53 - 4 * elbowLift),
+      194 - 7 * elbowLift - 1.6 * rest,
     );
     // The wrist travels out and up, then in, so the hand does not cut the
     // corner the way a straight interpolation would.
-    final restWrist = Offset(120 + side * 52, 214 - 1.6 * rest);
-    final upWrist = Offset(120 + side * 42, 178);
-    final swing = Offset(120 + side * 66, 197);
+    final restWrist = Offset(120 + side * 55, 204 - 1.6 * rest);
+    final upWrist = Offset(120 + side * 66, 158);
+    final swing = Offset(120 + side * 74, 190);
     final wrist = _quad(restWrist, swing, upWrist, handLift);
 
     // Upper arm, then forearm, drawn as limbs with a joint between them.
@@ -707,6 +751,14 @@ class _FigurePainter extends CustomPainter {
       ..strokeWidth = feminine ? 2.4 : 2.2
       ..strokeCap = StrokeCap.round;
 
+    // The mouth is drawn a little larger than life: at the size the player
+    // gives the figure the face is about thirty pixels, and a mouth to scale
+    // would be three of them, too small to show which sound is being made.
+    canvas.save();
+    canvas.translate(120, 131);
+    canvas.scale(1.45, 1.30);
+    canvas.translate(-120, -131);
+
     if (shape == 0 || pose.mouthOpen < .06) {
       // Lips together, with the lower lip catching a little light.
       canvas.drawPath(
@@ -725,6 +777,7 @@ class _FigurePainter extends CustomPainter {
           ..strokeWidth = 1.8
           ..strokeCap = StrokeCap.round,
       );
+      canvas.restore();
       return;
     }
 
@@ -805,6 +858,7 @@ class _FigurePainter extends CustomPainter {
             ..strokeWidth = 1.3,
         );
     }
+    canvas.restore();
   }
 
   // --------------------------------------------------------------- glow ----
