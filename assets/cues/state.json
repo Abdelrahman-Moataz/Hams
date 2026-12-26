@@ -1,0 +1,20 @@
+{
+ "ar-karim-01": {
+  "chunks": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cues": 920,
+  "done": true,
+  "duration": 188.28
+ },
+ "ar-karim-02": {
+  "chunks": [
+   0
+  ],
+  "duration": 168.04
+ }
+}
