@@ -95,13 +95,19 @@ def envelope(path):
     return bytes(levels), mean
 
 
-# UNCONFIRMED: the speaker id behind each of the six December voices is not
-# recorded anywhere in the repo. These are the closest prebuilt Gemini voices by
-# gender and weight, and a generated clip has to be compared with the existing
-# one in the same voice before a story is published with it.
+# The exact Gemini speakers the six voices were made from on 15 December, with
+# the delivery each was given, recovered from the generation session.
 VOICE_IDS = {
-    'karim': 'Charon', 'youssef': 'Fenrir', 'adam': 'Orus',
-    'salma': 'Kore', 'nour': 'Aoede', 'mariam': 'Leda',
+    'karim': 'Achird', 'youssef': 'Sadaltager', 'adam': 'Enceladus',
+    'salma': 'Achernar', 'nour': 'Sulafat', 'mariam': 'Gacrux',
+}
+VOICE_STYLE = {
+    'karim': 'friendly and warm, a friend reading to you at the edge of the bed',
+    'youssef': 'deep storyteller-uncle, grounded, long relaxed pauses',
+    'adam': 'very close microphone, quiet and breathy, almost tired, as if not to wake the house',
+    'salma': 'soft and very quiet, a lullaby in speech',
+    'nour': 'warm and reassuring, a small smile that fades into calm',
+    'mariam': 'mature and settled, a woman telling a story she knows by heart',
 }
 GEMINI = ('https://generativelanguage.googleapis.com/v1beta/models/'
           'gemini-2.5-flash-preview-tts:generateContent')
@@ -109,10 +115,10 @@ GEMINI = ('https://generativelanguage.googleapis.com/v1beta/models/'
 CHUNK = 1400
 
 
-def _say(piece, speaker, key):
+def _say(piece, speaker, style, key):
     """One Gemini TTS request, retried once: returns raw PCM bytes."""
     body = json.dumps({
-        'contents': [{'parts': [{'text': piece}]}],
+        'contents': [{'parts': [{'text': f'Read this aloud. {style}.\n\n{piece}'}]}],
         'generationConfig': {
             'responseModalities': ['AUDIO'],
             'speechConfig': {
@@ -146,9 +152,8 @@ def narrate(text, voice, lang, dst):
     if not key:
         die('no GEMINI_API_KEY in the environment, so there is nothing to narrate '
             'with. Pass --audio with a recorded clip, or set the key.')
-    speaker = VOICE_IDS[voice]
-    print(f'narrate: voice {voice!r} -> Gemini speaker {speaker!r} '
-          '(unconfirmed mapping: compare the clip with the existing one)', flush=True)
+    speaker, style = VOICE_IDS[voice], VOICE_STYLE[voice]
+    print(f'narrate: {voice} -> {speaker}, {style}', flush=True)
     pieces, current = [], ''
     for para in text.split('\n\n'):
         if current and len(current) + len(para) + 2 > CHUNK:
@@ -158,7 +163,7 @@ def narrate(text, voice, lang, dst):
             current = f'{current}\n\n{para}'.strip()
     if current:
         pieces.append(current)
-    pcm = b''.join(_say(piece, speaker, key) for piece in pieces)
+    pcm = b''.join(_say(piece, speaker, style, key) for piece in pieces)
     raw = dst + '.pcm'
     open(raw, 'wb').write(pcm)
     try:
