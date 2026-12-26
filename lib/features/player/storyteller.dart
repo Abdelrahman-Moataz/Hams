@@ -576,28 +576,41 @@ class _FigurePainter extends CustomPainter {
     // before any detail does, so it is drawn first and never over the face.
     switch (hair) {
       case StorytellerHair.short:
-        canvas.drawOval(
-          Rect.fromCenter(center: const Offset(120, 100), width: 106, height: 118),
+        // The same rule as the woman's: hair covers the crown and comes down
+        // to the ear, and below the ear the jaw is skin. A mass drawn as an
+        // oval round the head puts hair on the jaw, which reads as a beard.
+        canvas.drawPath(
+          Path()
+            ..moveTo(78, 112)
+            ..cubicTo(66, 94, 66, 58, 84, 42)
+            ..cubicTo(98, 30, 142, 30, 156, 42)
+            ..cubicTo(174, 58, 174, 94, 162, 112)
+            ..cubicTo(160, 90, 148, 76, 132, 72)
+            ..cubicTo(126, 70, 114, 70, 108, 72)
+            ..cubicTo(92, 76, 80, 90, 78, 112)
+            ..close(),
           Paint()..color = _Palette.hairDark,
         );
       case StorytellerHair.bun:
+        // The bun sits on the crown and at the back, where a bun sits.
         canvas.drawCircle(
-            const Offset(120, 38), 26, Paint()..color = _Palette.hairDark);
-        canvas.drawOval(
-          Rect.fromCenter(center: const Offset(120, 98), width: 104, height: 112),
+            const Offset(120, 32), 26, Paint()..color = _Palette.hairDark);
+        // The hair covers the crown and comes down the sides as far as the
+        // ear, then stops. Below the ear it is skin all the way round the jaw:
+        // hair that carries on down the cheek is a beard, and that is what
+        // this figure had.
+        canvas.drawPath(
+          Path()
+            ..moveTo(78, 114)
+            ..cubicTo(66, 96, 64, 60, 84, 44)
+            ..cubicTo(98, 32, 142, 32, 156, 44)
+            ..cubicTo(176, 60, 174, 96, 162, 114)
+            ..cubicTo(158, 92, 146, 78, 132, 74)
+            ..cubicTo(126, 72, 114, 72, 108, 74)
+            ..cubicTo(94, 78, 82, 92, 78, 114)
+            ..close(),
           Paint()..color = _Palette.hairDark,
         );
-    }
-
-    // ears
-    for (final x in [77.0, 163.0]) {
-      canvas.drawOval(
-        Rect.fromCenter(
-            center: Offset(x, 107),
-            width: feminine ? 10 : 12,
-            height: feminine ? 15 : 18),
-        Paint()..color = _Palette.skinBottom,
-      );
     }
 
     // The face: a little narrower through the jaw for the woman, and the
@@ -640,13 +653,13 @@ class _FigurePainter extends CustomPainter {
         for (final lock in [
           Path()
             ..moveTo(72, 104)
-            ..cubicTo(68, 112, 68, 124, 72, 134)
-            ..cubicTo(70, 122, 72, 110, 76, 102)
+            ..cubicTo(69, 110, 69, 116, 72, 120)
+            ..cubicTo(71, 114, 72, 108, 76, 102)
             ..close(),
           Path()
             ..moveTo(168, 104)
-            ..cubicTo(172, 112, 172, 124, 168, 134)
-            ..cubicTo(170, 122, 168, 110, 164, 102)
+            ..cubicTo(171, 110, 171, 116, 168, 120)
+            ..cubicTo(169, 114, 168, 108, 164, 102)
             ..close(),
         ]) {
           canvas.drawPath(lock, Paint()..color = _Palette.hairDark);
@@ -667,6 +680,28 @@ class _FigurePainter extends CustomPainter {
               colors: [_Palette.hairLight, _Palette.hairDark],
             ).createShader(const Rect.fromLTWH(74, 44, 92, 56)),
         );
+    }
+
+    // The ears are drawn last, over the hair, so they are ears and not a
+    // dark shape at the edge of the face.
+    for (final x in [77.0, 163.0]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+            center: Offset(x, 106),
+            width: feminine ? 10 : 12,
+            height: feminine ? 16 : 19),
+        Paint()..color = _Palette.skinBottom,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(x + (x < 120 ? 2.6 : -2.6), 100)
+          ..quadraticBezierTo(x + (x < 120 ? 4.4 : -4.4), 106,
+              x + (x < 120 ? 2.6 : -2.6), 112),
+        Paint()
+          ..color = _Palette.skinBottom.withValues(alpha: .55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
     }
 
     // A turn moves the face further than the head: a turn, not a slide.
