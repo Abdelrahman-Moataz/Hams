@@ -92569,7 +92569,7 @@ return A.j(i.bI(),$async$hm)
 case 28:case 27:s=29
 return A.j(n.oK(0),$async$hm)
 case 29:s=30
-return A.j(i.a3I(A.aEx(A.dX("https://raw.githubusercontent.com/Abdelrahman-Moataz/Hams/4d0e2236a60799547d7d13251a5ef4209511efe2/assets/ambience/"+m+".ogg",0,null),null,null)),$async$hm)
+return A.j(i.a3I(A.aEx(A.dX("https://abdelrahman-moataz.github.io/Hams/audio/ambience/"+m+".m4a",0,null),null,null)),$async$hm)
 case 30:s=31
 return A.j(i.hh(B.ma),$async$hm)
 case 31:n.e=m
@@ -93328,7 +93328,7 @@ m=null
 l=null
 p=8
 s=11
-return A.j(A.b3Q(A.dX("https://raw.githubusercontent.com/Abdelrahman-Moataz/Hams/main/content/index.json",0,null)).qq(f),$async$qe)
+return A.j(A.b3Q(A.dX("https://abdelrahman-moataz.github.io/Hams/content/index.json",0,null)).qq(f),$async$qe)
 case 11:k=a0
 if(k.b===200)l=t.a.a(B.bs.pi(B.a_.hS(k.w),null))
 p=4
