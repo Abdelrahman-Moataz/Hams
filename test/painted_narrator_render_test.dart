@@ -19,8 +19,8 @@ import 'package:hekayat/features/player/story_scene.dart';
 void main() {
   /// The real first story, so the mouth keeps the pace it keeps in the app.
   final story = () {
-    final data = jsonDecode(
-        File('assets/data/stories.json').readAsStringSync()) as Map;
+    final data =
+        jsonDecode(File('assets/data/stories.json').readAsStringSync()) as Map;
     final stories = (data['languages'] as Map)['ar'] as List;
     final found = stories.firstWhere((s) => (s as Map)['id'] == 'ar-01');
     return found as Map;
@@ -49,12 +49,14 @@ void main() {
             child: SizedBox(
               width: width,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                 child: StoryScene(
                   theme: story['theme'] as String,
                   story: story['id'] as String,
                   child: PaintedNarrator(
                     feminine: feminine,
+                    clipId: 'ar-karim-01',
                     timeline: timeline,
                     duration: duration,
                     position: position,
@@ -74,9 +76,15 @@ void main() {
 
   testWidgets('painted narrator stills and frames', (tester) async {
     final debugDir = Platform.environment['HAMS_DEBUG_DIR'];
+    final blinkDir = Platform.environment['HAMS_BLINK_DIR'];
     final stillDir = Platform.environment['HAMS_STILL_DIR'];
     final framesDir = Platform.environment['HAMS_FRAMES_DIR'];
-    if (stillDir == null && framesDir == null && debugDir == null) return;
+    if (stillDir == null &&
+        framesDir == null &&
+        debugDir == null &&
+        blinkDir == null) {
+      return;
+    }
 
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -99,7 +107,8 @@ void main() {
     }
 
     // The image decodes asynchronously; let it land before the first capture.
-    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200)));
+    await tester
+        .runAsync(() => Future.delayed(const Duration(milliseconds: 200)));
 
     if (debugDir != null) {
       Directory(debugDir).createSync(recursive: true);
@@ -128,6 +137,46 @@ void main() {
       }
     }
 
+    if (blinkDir != null) {
+      Directory(blinkDir).createSync(recursive: true);
+      // Build once and let the painting decode, or the first still is blank.
+      await pumpBand(tester,
+          feminine: false,
+          position: const Duration(seconds: 9),
+          duration: duration,
+          timeline: timeline,
+          width: width,
+          mouth: 0.0,
+          blink: 0.0,
+          key: key);
+      await tester
+          .runAsync(() => Future.delayed(const Duration(milliseconds: 1500)));
+      await tester.pump(const Duration(milliseconds: 16));
+      // Two passes: the painting only lands in the painter after a few pumps,
+      // so the first pass warms the state and the second one is captured.
+      for (var pass = 0; pass < 2; pass++) {
+        for (final feminine in [false, true]) {
+          for (var i = 0; i <= 8; i++) {
+            final v = i / 8;
+            await pumpBand(tester,
+                feminine: feminine,
+                position: const Duration(seconds: 9),
+                duration: duration,
+                timeline: timeline,
+                width: width,
+                mouth: 0.0,
+                blink: v,
+                key: key);
+            await tester.runAsync(
+                () => Future.delayed(const Duration(milliseconds: 400)));
+            await tester.pump(const Duration(milliseconds: 16));
+            await capture(
+                '$blinkDir/${feminine ? 'woman' : 'man'}-blink-$i.png');
+          }
+        }
+      }
+    }
+
     if (stillDir != null) {
       Directory(stillDir).createSync(recursive: true);
       for (final feminine in [false, true]) {
@@ -138,8 +187,8 @@ void main() {
             timeline: timeline,
             width: width,
             key: key);
-        await tester.runAsync(
-            () => Future.delayed(const Duration(milliseconds: 120)));
+        await tester
+            .runAsync(() => Future.delayed(const Duration(milliseconds: 120)));
         await tester.pump(const Duration(milliseconds: 16));
         await capture('$stillDir/${feminine ? 'woman' : 'man'}.png');
       }
@@ -150,7 +199,8 @@ void main() {
       final fps = int.parse(Platform.environment['HAMS_FRAMES_FPS'] ?? '12');
       final seconds =
           double.parse(Platform.environment['HAMS_FRAMES_SECONDS'] ?? '16');
-      final from = double.parse(Platform.environment['HAMS_FRAMES_FROM'] ?? '0');
+      final from =
+          double.parse(Platform.environment['HAMS_FRAMES_FROM'] ?? '0');
       final total = (seconds * fps).round();
       // Let the painting decode before the first frame, or frame 0 is blank.
       await pumpBand(tester,
@@ -160,8 +210,8 @@ void main() {
           timeline: timeline,
           width: width,
           key: key);
-      await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 250)));
+      await tester
+          .runAsync(() => Future.delayed(const Duration(milliseconds: 250)));
       await tester.pump(const Duration(milliseconds: 16));
       for (var i = 0; i < total; i++) {
         final at = Duration(milliseconds: ((from + i / fps) * 1000).round());
