@@ -153,13 +153,23 @@ class _PaintedNarratorState extends State<PaintedNarrator>
       try {
         final data = await rootBundle.load('assets/envelopes/${widget.clipId}.env');
         final bytes = data.buffer.asUint8List();
+        // A calm face: a quick attack and a slow release, then the clip's own
+        // quiet and loud marks as the scale, so a hot clip and a soft one open
+        // the mouth alike instead of one of them sitting wide open.
         final smoothed = <double>[];
         var acc = 0.0;
         for (final byte in bytes) {
-          acc = acc * .6 + byte * .4;
+          final k = byte > acc ? .22 : .055;
+          acc += (byte - acc) * k;
           smoothed.add(acc);
         }
-        levels = smoothed;
+        final sorted = [...smoothed]..sort();
+        final lo = sorted[(sorted.length * .10).floor().clamp(0, sorted.length - 1)];
+        final hi = sorted[(sorted.length * .90).floor().clamp(0, sorted.length - 1)];
+        final span = hi - lo;
+        levels = span < 6
+            ? List<double>.filled(smoothed.length, 0)
+            : [for (final v in smoothed) ((v - lo) / span).clamp(0.0, 1.0)];
       } catch (_) {
         // No envelope for this clip: the timeline estimate carries it.
       }
@@ -342,11 +352,12 @@ class _FacePainter extends CustomPainter {
   /// varied by a cheap hash of the position so a run of stressed syllables
   /// does not repeat one shape.
   static String shapeFromLevel(double level, int index) {
-    if (level < 12) return 'rest';
-    final h = (index * 2654435761) % 1000 / 1000.0;
-    if (level < 32) return h < .4 ? 'F' : 'B';
-    if (level < 70) return h < .3 ? 'E' : 'C';
-    return h < .35 ? 'E' : 'D';
+    // Three shapes, not five: shut, half open, open. The level is already
+    // smoothed and scaled to this clip, so the face settles instead of
+    // chasing every syllable peak.
+    if (level < .30) return 'rest';
+    if (level < .65) return 'C';
+    return 'E';
   }
 
   static String shapeFor(double open, double width) {
@@ -363,12 +374,11 @@ class _FacePainter extends CustomPainter {
   Duration _leavingAt = Duration.zero;
   Duration _shownAt = Duration.zero;
 
-  /// Speech moves the mouth about six times a second, and a quarter of those
-  /// cues are shorter than a fade. So the blend is short enough to finish
-  /// between cues, and a shape is held for a minimum beat so the mouth does
-  /// not strobe.
-  static const _fade = Duration(milliseconds: 50);
-  static const _hold = Duration(milliseconds: 110);
+  /// A bedtime face, not a lip-sync: the mouth changes about twice a second,
+  /// holds each shape for a third of a second, and crosses over slowly, so it
+  /// reads as calm speech rather than a mouth tracking every peak.
+  static const _fade = Duration(milliseconds: 180);
+  static const _hold = Duration(milliseconds: 340);
 
   @override
   void paint(Canvas canvas, Size size) {
