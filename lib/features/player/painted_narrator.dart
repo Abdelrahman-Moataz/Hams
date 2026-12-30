@@ -98,7 +98,10 @@ class _PaintedNarratorState extends State<PaintedNarrator>
     _loaderTimer = Timer(const Duration(milliseconds: 280), () {
       if (mounted && _mouths.isEmpty) setState(() => _showLoader = true);
     });
-    _ticker = createTicker((_) => _tick.value++)..start();
+    // The face only moves while the story does: a still face needs no frames,
+    // and a ticker that runs on a paused story keeps the phone awake.
+    _ticker = createTicker((_) => _tick.value++);
+    if (widget.playing) _ticker.start();
   }
 
   @override
@@ -148,7 +151,15 @@ class _PaintedNarratorState extends State<PaintedNarrator>
         loaded[shape] =
             await _decode('assets/storyteller/mouths/$who-$shape.webp');
       }
-      final image = loaded['rest']!;
+      final image = loaded['rest'];
+      if (image == null) {
+        // Without the resting mouth there is no face to paint: leave the
+        // loader in place rather than painting nothing at all.
+        for (final i in loaded.values) {
+          i.dispose();
+        }
+        return;
+      }
       List<double> levels = const [];
       try {
         final data = await rootBundle.load('assets/envelopes/${widget.clipId}.env');
@@ -401,7 +412,8 @@ class _FacePainter extends CustomPainter {
       _leavingAt = at;
       _shownAt = at;
     }
-    final current = images[_shown] ?? images['rest']!;
+    final current = images[_shown] ?? images['rest'];
+    if (current == null) return;
     final leaving = _leaving == null ? null : images[_leaving!];
     final mix = leaving == null
         ? 1.0

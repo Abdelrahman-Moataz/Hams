@@ -33,6 +33,7 @@ class PlayerScreen extends StatefulWidget {
 class _PlayerScreenState extends State<PlayerScreen> {
   final _service = PlayerService.instance;
   bool _showText = true;
+  bool _started = false;
   late final _timeline = NarrationTimeline(widget.story.paragraphs);
 
   @override
@@ -40,10 +41,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.initState();
     if (!widget.startPlayback) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || _started) return;
+      _started = true;
       if (kIsWeb && widget.initialVoice != null) {
         AppSettings.instance.setVoice(widget.initialVoice!);
       }
+      // Nothing above this line touches the player, and the call itself is
+      // written to report a failure on the screen instead of throwing.
       _service.playStory(widget.story, AppSettings.instance.voiceId);
     });
   }

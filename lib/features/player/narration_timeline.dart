@@ -63,12 +63,16 @@ class NarrationTimeline {
   }
 
   double _units(Duration position, Duration duration) =>
-      (position.inMicroseconds / duration.inMicroseconds).clamp(0.0, 1.0) *
-      _total;
+      duration.inMicroseconds <= 0
+          ? 0
+          : (position.inMicroseconds / duration.inMicroseconds)
+                  .clamp(0.0, 1.0) *
+              _total;
 
   NarrationFrame? at(Duration position, Duration duration) {
     if (duration <= Duration.zero || _cues.isEmpty) return null;
     final point = _units(position, duration);
+    if (!point.isFinite) return null;
     if (point >= _total) {
       return NarrationFrame(_cues.last.$1, null, 0, 0, 0, 0, 0);
     }
@@ -82,10 +86,17 @@ class NarrationTimeline {
         hi = mid;
       }
     }
+    // A rounding step at the very end of the story can land past the last cue;
+    // the story is finished there, not broken.
+    if (lo >= _cues.length) {
+      return NarrationFrame(_cues.last.$1, null, 0, 0, 0, 0, 0);
+    }
     final (paragraph, index, cue) = _cues[lo];
     if (!cue.isWord) return NarrationFrame(paragraph, null, 0, 0, 0, 0, 0);
-    final wordProgress = (point - cue.start) / (cue.end - cue.start);
+    var wordProgress = (point - cue.start) / (cue.end - cue.start);
+    if (!wordProgress.isFinite) wordProgress = 0;
     final at = wordProgress * cue.glyphs.length;
+    if (!at.isFinite) return NarrationFrame(paragraph, index, 0, 0, 0, 0, 0);
     final glyph = at.floor().clamp(0, cue.glyphs.length - 1);
     final a = _shape(cue.glyphs[glyph]);
     final b = _shape(cue.glyphs[math.min(glyph + 1, cue.glyphs.length - 1)]);

@@ -14,6 +14,9 @@ class AudioRepository {
   Directory? _dir;
   bool _ready = false;
 
+  /// Anything smaller than this is a download that never finished.
+  static const _minimumBytes = 1024;
+
   /// Warm-up called once at startup: makes sure the audio directory exists so
   /// the first play does not pay for it, and so a read-only filesystem fails
   /// here rather than mid-story.
@@ -39,7 +42,17 @@ class AudioRepository {
     if (kIsWeb) return null;
     final dir = await _audioDir();
     final f = File('${dir.path}/${clipFileName(story, voiceId)}');
-    return await f.exists() ? f : null;
+    if (!await f.exists()) return null;
+    // A file an earlier run left half written is not a clip: drop it so the
+    // next play downloads a whole one instead of handing the player a broken
+    // file.
+    if (await f.length() < _minimumBytes) {
+      try {
+        await f.delete();
+      } catch (_) {/* the download below will replace it */}
+      return null;
+    }
+    return f;
   }
 
   Future<int> downloadedBytes() async {
@@ -108,6 +121,9 @@ class AudioRepository {
       await sink.flush();
       await sink.close();
 
+      if (received < _minimumBytes) {
+        throw AudioUnavailable('empty download', AudioFailure.http);
+      }
       if (info.sha256.isNotEmpty) {
         final digest = sha256.convert(await tmp.readAsBytes()).toString();
         if (digest != info.sha256) {
@@ -117,12 +133,21 @@ class AudioRepository {
       }
       return await tmp.rename(file.path);
     } on AudioUnavailable {
+      await _drop(tmp);
       rethrow;
     } catch (e) {
+      await _drop(tmp);
       throw AudioUnavailable('$e', AudioFailure.network);
     } finally {
       client.close();
     }
+  }
+
+  /// Removes a half-written download, so the next attempt starts clean.
+  Future<void> _drop(File tmp) async {
+    try {
+      if (await tmp.exists()) await tmp.delete();
+    } catch (_) {/* nothing left to clean up */}
   }
 }
 

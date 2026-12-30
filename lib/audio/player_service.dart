@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_service/audio_service.dart';
@@ -39,6 +40,51 @@ class PlayerService extends ChangeNotifier {
   DateTime _lastPositionNotify = DateTime.fromMillisecondsSinceEpoch(0);
   Duration duration = Duration.zero;
   bool _restored = false;
+  bool _disposed = false;
+
+  /// The one-time audio session handshake, kept so every play waits on the
+  /// same future instead of racing a second one.
+  Future<void>? _ready;
+
+  /// How long the platform may take to open a clip before the screen says so
+  /// instead of waiting forever. A device whose audio stack has stopped
+  /// answering used to leave the app sitting on a dead player.
+  static const _openTimeout = Duration(seconds: 25);
+  static const _sessionTimeout = Duration(seconds: 6);
+
+  /// A player call that has not answered by now is not going to.
+  static const _callTimeout = Duration(seconds: 8);
+
+  /// Anything smaller than this is a clip an earlier run left half written.
+  static const _minimumClipBytes = 1024;
+
+  /// Called before anything touches the player. Wiring the player is
+  /// synchronous and always happens first; the audio session is opened
+  /// alongside it rather than in front of it, because a device that is slow or
+  /// silent about the session must not hold the first story behind it.
+  Future<void> ensureReady() async {
+    init();
+    if (kIsWeb) return;
+    _ready ??= _openAudio();
+  }
+
+  Future<void> _openAudio() async {
+    init();
+    if (kIsWeb) return;
+    try {
+      await AudioSession.instance.timeout(_sessionTimeout);
+    } catch (e) {
+      debugPrint('Hams could not open an audio session: $e');
+    }
+  }
+
+  @override
+  void notifyListeners() {
+    // A player that finishes loading after the screen is gone must not wake a
+    // disposed service.
+    if (_disposed) return;
+    super.notifyListeners();
+  }
 
   void init() {
     if (_restored) return;
@@ -116,61 +162,130 @@ class PlayerService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      if (player.playing) await player.pause();
+      await ensureReady();
+      if (player.playing) await _quietly(player.pause);
       await ContentRepository.instance.ensureIndex();
-      final cached = await AudioRepository.instance.existing(s, voice);
-      late final dynamic file;
-      if (cached != null) {
-        file = cached;
-      } else {
-        downloading = true;
-        notifyListeners();
-        file = await AudioRepository.instance.ensureLocal(
-          s,
-          voice,
-          onProgress: (p) {
-            downloadProgress = p;
-            notifyListeners();
-          },
-        );
-        downloading = false;
-      }
+
+      final name = AudioRepository.instance.clipFileName(s, voice);
+      final known = ContentRepository.instance.clipFor(name) != null;
+      final file = await _clipFile(s, voice, known: known);
 
       story = s;
       voiceId = voice;
       position = Duration.zero;
       duration = Duration.zero;
 
-      final loaded = await player.setAudioSource(
-        AudioSource.file(
-          file.path,
-          tag: MediaItem(
-            id: s.clipName(voice),
-            title: s.title,
-            artist: 'همس',
-          ),
-        ),
-      );
+      final loaded = await player
+          .setAudioSource(
+            AudioSource.file(
+              file.path,
+              tag: MediaItem(
+                id: s.clipName(voice),
+                title: s.title,
+                artist: 'همس',
+              ),
+            ),
+          )
+          .timeout(_openTimeout);
 
-      final prefs = await SharedPreferences.getInstance();
+      int savedMs = 0;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        savedMs = prefs.getInt('pos:${s.clipName(voice)}') ?? 0;
+      } catch (e) {
+        debugPrint('Hams could not read the saved place: $e');
+      }
       final total = await _clipLength(loaded);
-      final start = clipStart(
-        resumeFraction,
-        total,
-        savedMs: prefs.getInt('pos:${s.clipName(voice)}') ?? 0,
-      );
-      if (start != null) await player.seek(start);
+      final start = clipStart(resumeFraction, total, savedMs: savedMs);
+      if (start != null) await _quietly(() => player.seek(start));
       if (autoplay) await resume();
+    } on TimeoutException {
+      // The platform never answered: the audio stack is stuck, not the story.
+      _forgetPlayer();
+      error = 'the player did not open the clip';
+      failure = AudioFailure.playback;
     } on AudioUnavailable catch (e) {
+      _forgetPlayer();
       error = e.message;
       failure = e.kind;
     } catch (e) {
+      _forgetPlayer();
       error = e.toString();
       failure = AudioFailure.playback;
     } finally {
       loading = false;
       downloading = false;
       notifyListeners();
+    }
+  }
+
+  /// The clip on disk, downloaded when it is not there yet. A missing index
+  /// row and a missing file are told apart here, so the screen can say which
+  /// one it is instead of the app ending.
+  Future<File> _clipFile(Story s, String voice, {required bool known}) async {
+    File? cached;
+    try {
+      cached = await AudioRepository.instance.existing(s, voice);
+      if (cached != null && await cached.length() < _minimumClipBytes) {
+        // A clip an earlier run left half written: throw it away and fetch it
+        // again rather than handing the player a broken file.
+        await cached.delete();
+        cached = null;
+      }
+    } catch (e) {
+      debugPrint('Hams could not read the audio folder: $e');
+      cached = null;
+    }
+    if (cached != null) return cached;
+
+    if (!known) {
+      throw AudioUnavailable(
+          'no clip for ${AudioRepository.instance.clipFileName(s, voice)}',
+          AudioFailure.noClip);
+    }
+    downloading = true;
+    notifyListeners();
+    try {
+      return await AudioRepository.instance.ensureLocal(
+        s,
+        voice,
+        onProgress: (p) {
+          downloadProgress = p;
+          notifyListeners();
+        },
+      );
+    } finally {
+      downloading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Runs a player call that has no result worth reporting. The player can be
+  /// gone, or the platform can refuse the call; neither is worth a crash.
+  Future<void> _quietly(Future<void> Function() action) async {
+    try {
+      await action().timeout(_callTimeout);
+    } catch (e) {
+      debugPrint('Hams player: $e');
+    }
+  }
+
+  /// Leaves the player idle and stops the screen from drawing a story that is
+  /// not playing. The state changes now, and the player is stopped behind it:
+  /// a stop that never answers must not hold up the message the listener is
+  /// waiting for.
+  void _forgetPlayer() {
+    story = null;
+    duration = Duration.zero;
+    position = Duration.zero;
+    unawaited(_stopQuietly());
+  }
+
+  Future<void> _stopQuietly() async {
+    try {
+      await player.stop();
+    } catch (e) {
+      debugPrint('Hams could not stop the player: $e');
     }
   }
 
@@ -184,23 +299,31 @@ class PlayerService extends ChangeNotifier {
     duration = Duration.zero;
     final clip = ContentRepository.instance.clipFor('${s.clipName(voice)}.m4a');
     if (clip == null || !browserSupportsClips) {
-      await player.pause();
+      await _quietly(player.pause);
       failure = clip == null ? AudioFailure.noClip : AudioFailure.unsupported;
       error = 'No playable browser audio for ${s.clipName(voice)}';
     } else {
-      final loaded = await player.setAudioSource(
-          AudioSource.uri(Uri.parse(clip.url)),
-          preload: true);
       try {
-        final prefs = await SharedPreferences.getInstance();
-        final total = await _clipLength(loaded);
-        final start = clipStart(
-          resumeFraction,
-          total,
-          savedMs: prefs.getInt('pos:${s.clipName(voice)}') ?? 0,
-        );
-        if (start != null) await player.seek(start);
-      } catch (_) {/* Playback is still available without browser storage. */}
+        final loaded = await player
+            .setAudioSource(AudioSource.uri(Uri.parse(clip.url)), preload: true)
+            .timeout(_openTimeout);
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final total = await _clipLength(loaded);
+          final start = clipStart(
+            resumeFraction,
+            total,
+            savedMs: prefs.getInt('pos:${s.clipName(voice)}') ?? 0,
+          );
+          if (start != null) await player.seek(start);
+        } catch (_) {/* Playback is still available without browser storage. */}
+      } on TimeoutException {
+        failure = AudioFailure.playback;
+        error = 'the browser did not open the clip';
+      } catch (e) {
+        failure = AudioFailure.playback;
+        error = e.toString();
+      }
     }
     notifyListeners();
   }
@@ -259,14 +382,23 @@ class PlayerService extends ChangeNotifier {
       await startWebVoice();
       return;
     }
-    if (player.audioSource == null || loading && story == null) return;
-    if (player.processingState == ProcessingState.completed) {
-      await player.pause();
-      await player.seek(Duration.zero);
-    } else if (player.playing) {
+    if (_disposed || player.audioSource == null || loading && story == null) {
       return;
     }
-    await player.setVolume(0);
+    try {
+      if (player.processingState == ProcessingState.completed) {
+        await player.pause();
+        await player.seek(Duration.zero);
+      } else if (player.playing) {
+        return;
+      }
+      await player.setVolume(0);
+    } catch (e) {
+      error = e.toString();
+      failure = AudioFailure.playback;
+      notifyListeners();
+      return;
+    }
     unawaited(player.play().catchError((Object e) {
       error = e.toString();
       failure = AudioFailure.playback;
@@ -283,19 +415,30 @@ class PlayerService extends ChangeNotifier {
 
   Future<void> _fadeIn() async {
     for (var i = 0; i <= 15; i++) {
-      await player.setVolume(i / 15);
+      if (_disposed) return;
+      try {
+        await player.setVolume(i / 15);
+      } catch (e) {
+        debugPrint('Hams could not fade in: $e');
+        return;
+      }
       await Future<void>.delayed(const Duration(milliseconds: 100));
-      if (!player.playing) return;
+      if (_disposed || !player.playing) return;
     }
   }
 
   Future<void> pause() async {
     for (var i = 15; i >= 0; i--) {
-      await player.setVolume(i / 15);
+      if (_disposed) return;
+      try {
+        await player.setVolume(i / 15);
+      } catch (e) {
+        break;
+      }
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
-    await player.pause();
-    await player.setVolume(1.0);
+    await _quietly(player.pause);
+    await _quietly(() => player.setVolume(1.0));
     await _savePosition();
   }
 
@@ -322,18 +465,22 @@ class PlayerService extends ChangeNotifier {
   }
 
   Future<void> seekTo(Duration d) async {
-    await player.seek(d);
+    await _quietly(() => player.seek(d));
     await _savePosition();
   }
 
   Future<void> _savePosition() async {
     final s = story;
     final v = voiceId;
-    if (s == null || v == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('pos:${s.clipName(v)}', player.position.inMilliseconds);
-    await prefs.setString('last:story', s.id);
-    await prefs.setString('last:voice', v);
+    if (s == null || v == null || _disposed) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('pos:${s.clipName(v)}', player.position.inMilliseconds);
+      await prefs.setString('last:story', s.id);
+      await prefs.setString('last:voice', v);
+    } catch (e) {
+      debugPrint('Hams could not save the place: $e');
+    }
   }
 
   Future<(String?, String?)> lastPlayed() async {
@@ -343,6 +490,9 @@ class PlayerService extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    sleep.cancel(player, restoreVolume: false);
     _stateSub?.cancel();
     _posSub?.cancel();
     _gainSub?.cancel();

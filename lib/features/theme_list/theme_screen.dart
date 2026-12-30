@@ -59,9 +59,15 @@ class _StoryRowState extends State<_StoryRow> {
   }
 
   Future<void> _check() async {
-    final f = await AudioRepository.instance
-        .existing(widget.story, AppSettings.instance.voiceId);
-    if (mounted) setState(() => _downloaded = f != null);
+    try {
+      final f = await AudioRepository.instance
+          .existing(widget.story, AppSettings.instance.voiceId);
+      if (mounted) setState(() => _downloaded = f != null);
+    } catch (e) {
+      // The download mark is a nicety; a storage read that fails must not take
+      // the story list down with it.
+      debugPrint('Hams could not read the download mark: $e');
+    }
   }
 
   @override

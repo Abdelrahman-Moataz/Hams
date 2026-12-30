@@ -3,6 +3,8 @@ name: Release APK
 # Builds the signed release APK on a runner with enough memory, and publishes
 # it to the apk-<version>-<build> release. The upload key comes from Actions
 # secrets; nothing about it is committed.
+#
+# The tests run first: an APK is only published from a tree that passed them.
 
 on:
   workflow_dispatch:
@@ -44,19 +46,41 @@ jobs:
 
       - run: flutter pub get
 
+      # The play path is what these cover: opening a story with no working
+      # player, and a story whose audio is not there.
+      #
+      # Not the whole suite: voice_coverage_test asks every story to exist in
+      # all six voices, and ar-25 (قنديل على السطوح) was added with Karim's
+      # narration only, so it has been red since that story landed. That is a
+      # narration gap, not a play-path one, and it stays out of this step
+      # until the missing voices are recorded.
+      - name: Test
+        run: |
+          flutter test \
+            test/player_playback_test.dart \
+            test/narration_timeline_test.dart \
+            test/player_scene_test.dart
+
       # arm64 only: that is the build that goes on the link, and it is a third
       # of the work of splitting all three ABIs.
       - run: flutter build apk --release --target-platform android-arm64
 
+      - name: The version this build is
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -1)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=apk-${VERSION%%+*}-${VERSION##*+}" >> "$GITHUB_ENV"
+          echo "FILE=hams-${VERSION%%+*}-${VERSION##*+}.apk" >> "$GITHUB_ENV"
+
       - name: Release notes
         run: |
           {
-            echo "- Hams 1.3.0+2017."
-            echo "- The storyteller now mouths the story: six painted mouths for the man and six for the woman, picked by the clip's own loudness."
-            echo "- Calmer than the first cut. The mouth changes about twice a second, holds each shape for a third of a second and crosses over slowly, so it reads as a face telling a story instead of a mouth tracking every peak."
-            echo "- A start screen, and a quiet band loader while the painting decodes."
-            echo "- New stories arrive without a new build: the app reads the story list from the site."
-            echo "- Same download size per story as 1.2.3: 24 kbps mono AAC. arm64 build for the phone, Android 10 or later."
+            echo "- Hams $VERSION."
+            echo "- Opening a story no longer takes the app down with it. The audio session is opened once, before anything touches the player, and a clip that will not load says so on the screen instead of ending the run."
+            echo "- A story whose audio is missing, half downloaded or not in the index shows a message and a retry button."
+            echo "- The player, the timers and the face stop cleanly when you leave a story, so nothing keeps running behind a closed screen."
+            echo "- Same stories, same voices, same scenes. arm64 build for the phone, Android 10 or later."
           } > /tmp/notes.md
 
       - name: Publish the arm64 APK
@@ -64,9 +88,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          cp build/app/outputs/flutter-apk/app-release.apk hams-1.3.0-2017.apk
-          if gh release view apk-1.3.0-2017 >/dev/null 2>&1; then
-            gh release upload apk-1.3.0-2017 hams-1.3.0-2017.apk --clobber
+          cp build/app/outputs/flutter-apk/app-release.apk "$FILE"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
           else
-            gh release create apk-1.3.0-2017 hams-1.3.0-2017.apk --title "Hams 1.3.0 (2017)" --notes-file /tmp/notes.md
+            gh release create "$TAG" "$FILE" --title "Hams ${VERSION%%+*} (${VERSION##*+})" --notes-file /tmp/notes.md
           fi

@@ -16,20 +16,38 @@ import 'features/home/home_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!kIsWeb) {
-    await AudioService.init(
-      builder: () => HamsAudioHandler(PlayerService.instance),
-      config: const AudioServiceConfig(
-        androidNotificationChannelId: 'com.hekayat.audio',
-        androidNotificationChannelName: 'همس',
-        androidNotificationOngoing: true,
-        androidNotificationIcon: 'drawable/hams_notification',
-      ),
-    );
+    try {
+      await AudioService.init(
+        builder: () => HamsAudioHandler(PlayerService.instance),
+        config: const AudioServiceConfig(
+          androidNotificationChannelId: 'com.hekayat.audio',
+          androidNotificationChannelName: 'همس',
+          androidNotificationOngoing: true,
+          androidNotificationIcon: 'drawable/hams_notification',
+        ),
+      );
+    } catch (e) {
+      // The lock-screen controls are a convenience. An audio service that will
+      // not start must not take the app down with it: the stories still play.
+      debugPrint('Hams could not start the audio service: $e');
+    }
   }
   PlayerService.instance.init();
-  await PlayerService.instance.ambience.restore();
-  await ContentRepository.instance.load();
-  await AudioRepository.instance.load();
+  try {
+    await PlayerService.instance.ambience.restore();
+  } catch (e) {
+    debugPrint('Hams could not restore the scene sounds: $e');
+  }
+  try {
+    await ContentRepository.instance.load();
+  } catch (e) {
+    debugPrint('Hams could not read the story list: $e');
+  }
+  try {
+    await AudioRepository.instance.load();
+  } catch (e) {
+    debugPrint('Hams could not prepare the audio folder: $e');
+  }
   // Refresh in the background: the bundled index already works offline, and a
   // slow network must never hold up the first screen.
   unawaited(ContentRepository.instance.refreshRemote());

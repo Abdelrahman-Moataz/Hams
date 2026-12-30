@@ -29,8 +29,13 @@ class SleepTimer {
         t.cancel();
         _ticker = null;
         _remaining = null;
-        await player.pause();
-        await player.setVolume(1.0);
+        // The player can be gone by the time the countdown ends - the app was
+        // closed, or its audio stack stopped answering. Ending quietly is the
+        // whole point of a sleep timer.
+        try {
+          await player.pause();
+          await player.setVolume(1.0);
+        } catch (_) {/* nothing left to fade */}
         _fading = false;
         onFinished?.call();
       }
@@ -40,7 +45,12 @@ class SleepTimer {
   Future<void> _fadeOut(AudioPlayer player) async {
     const steps = 30;
     for (var i = steps; i >= 0; i--) {
-      await player.setVolume(i / steps);
+      if (_ticker == null) return;
+      try {
+        await player.setVolume(i / steps);
+      } catch (_) {
+        return;
+      }
       await Future<void>.delayed(const Duration(seconds: 1));
       if (_ticker == null) return;
     }
@@ -51,7 +61,11 @@ class SleepTimer {
     _ticker = null;
     _remaining = null;
     _fading = false;
-    if (restoreVolume) player.setVolume(1.0);
+    if (restoreVolume) {
+      try {
+        player.setVolume(1.0);
+      } catch (_) {/* the player may already be disposed */}
+    }
   }
 
   String label(bool isAr) {
