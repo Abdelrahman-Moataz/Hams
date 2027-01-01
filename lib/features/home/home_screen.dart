@@ -121,19 +121,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 28),
                 InkWell(
                   onTap: () => showVoicesSheet(context),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                          top: BorderSide(color: Palette.line, width: 1)),
+                    ),
                     child: Row(
                       children: [
                         Text('${s.voiceLabel}: ',
-                            style: Theme.of(context).textTheme.bodySmall),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: Palette.textSecondary)),
                         Text(
                           narrator?.name(settings.lang) ?? settings.voiceId,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const Spacer(),
                         const Icon(Icons.chevron_left,
-                            size: 18, color: Palette.textMuted),
+                            size: 18, color: Palette.textSecondary),
                       ],
                     ),
                   ),
@@ -208,9 +215,12 @@ class _ThemeRow extends StatelessWidget {
               child: Text(name, style: Theme.of(context).textTheme.titleMedium),
             ),
             Text('$count ${s.storiesCount}',
-                style: Theme.of(context).textTheme.bodySmall),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Palette.textSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500)),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_left, size: 18, color: Palette.textMuted),
+            const Icon(Icons.chevron_left, size: 18, color: Palette.textSecondary),
           ],
         ),
       ),
