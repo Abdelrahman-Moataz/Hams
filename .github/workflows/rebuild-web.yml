@@ -48,5 +48,9 @@ jobs:
           git add -A
           git config user.name 'Abdelrahman Moataz'
           git config user.email 'Abdelrahman-Moataz@users.noreply.github.com'
-          git commit -m "web: rebuild from main"
+          if ! git diff --cached --quiet; then
+            git commit -m "web: rebuild from main"
+          else
+            echo "No published-page changes to commit."
+          fi
           git push origin HEAD:gh-pages
