@@ -6,6 +6,8 @@ name: Rebuild the web build
 # some other way.
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
